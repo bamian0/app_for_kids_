@@ -90,6 +90,17 @@ export function zoneDate(ms: number, tz: string): string {
   }
 }
 
+/** "Nov 27": the day a deal ended, on the space's clock. Reviews are due at midnight, which is still that day to
+ *  everyone, not the next one. */
+export function endDay(ms: number, tz: string): string {
+  return zoneDate(ms - 1, tz)
+}
+
+/** "4 weeks at 90%+ each"; one week needs no "each". */
+function lengthEach(deal: Pick<Deal, 'unit' | 'count'>, threshold: number): string {
+  return `${dealTitle(deal, threshold)}${deal.count > 1 ? ' each' : ''}`
+}
+
 /** "84%" (floored, as every score). */
 export function pct(score: number | null | undefined): string {
   return formatScore(score ?? 0)
@@ -176,7 +187,7 @@ export function runningLine(deal: Pick<Deal, 'unit' | 'count'>, state: Pick<Deal
   const position = positionText(deal.unit, state.position, deal.count)
   // A miss the job hasn't confirmed yet: the note under it says so, so no "all 90%+ so far" beside it.
   if (state.provisional && state.end?.outcome === 'lost') return [position, state.skips > 0 ? added(deal.unit, state.skips) : null].filter(Boolean).join(' · ')
-  const progress = state.passes === 0 ? `every ${deal.unit} needs ${threshold}%+` : `all ${threshold}%+ so far`
+  const progress = state.passes > 0 ? `all ${threshold}%+ so far` : deal.count === 1 ? `needs ${threshold}%+` : `every ${deal.unit} needs ${threshold}%+`
   return [position, progress, state.skips > 0 ? added(deal.unit, state.skips) : null].filter(Boolean).join(' · ')
 }
 
@@ -434,7 +445,7 @@ function liveBlock(deal: Deal, input: DealCardInput): CardBlock {
   if (state.phase === 'scheduled') {
     const start = state.start ?? ''
     const counts = deal.unit === 'week' ? `It counts from ${when(clock.lockOf(start))}.` : `It counts from ${possessive(monthName(start))} first lists.`
-    return { ...base, kind: 'scheduled', title: `Your deal starts ${startPhrase(deal.unit, start, nowMs, space.timezone)}`, text: `${length} at ${t}%+ each. ${counts}`, note }
+    return { ...base, kind: 'scheduled', title: `Your deal starts ${startPhrase(deal.unit, start, nowMs, space.timezone)}`, text: `${lengthEach(deal, t)}. ${counts}`, note }
   }
   return { ...base, kind: 'running', title: 'Your deal', text: runningLine(deal, state, t), note }
 }
@@ -712,7 +723,7 @@ export function dealFooter(deal: Deal, state: DealState, ctx: { me: UID; nowMs: 
   const subject = name(deal.uid)
   const unit = deal.unit
   if (deal.ended) {
-    const ended = `Ended ${zoneDate(deal.ended.at, tz)}.`
+    const ended = `Ended ${endDay(deal.ended.at, tz)}.`
     return mine && ctx.canSameAgain ? `${ended} Same Again proposes it with today’s friends.` : ended
   }
   if (state.phase === 'waiting') {
@@ -774,14 +785,14 @@ export function proposedToast(friends: UID[], name: Name, edit: boolean): { titl
 export function sameAgainConfirm(last: Pick<Deal, 'unit' | 'count' | 'rewardMode' | 'penaltyMode' | 'reward' | 'penalty'>, threshold: number): { title: string; message: string } {
   const make = last.rewardMode === 'group' ? `Make it: ${last.reward}.` : 'Make it: what each friend owed you last time.'
   const miss = last.penaltyMode === 'group' ? `Miss one: ${last.penalty}.` : 'Miss one: what you owed each friend last time.'
-  return { title: 'Same deal again?', message: `${dealLengthText(last.unit, last.count)} at ${threshold}%+ each. ${make} ${miss} Friends have to agree again.` }
+  return { title: 'Same deal again?', message: `${lengthEach(last, threshold)}. ${make} ${miss} Friends have to agree again.` }
 }
 
 /** The Agree confirm on a friend's deal, and the toast after it. */
 export function agreeDealConfirm(deal: Deal, state: DealState, me: UID, name: Name, threshold: number, nowMs: number, tz: string, clock: DealClock): { title: string; lines: string[]; toast: { title: string; message: string } } {
   const subject = name(deal.uid)
   const t = dealPairTerms(deal, me)
-  const lines = [`${dealLengthText(deal.unit, deal.count)}, each at ${threshold}%+.`]
+  const lines = [`${lengthEach(deal, threshold)}.`]
   if (t) {
     lines.push(t.rewardTogether ? `If ${subject} makes it: you all owe “${t.reward}”, together.` : `If ${subject} makes it: you owe “${t.reward}”.`)
     lines.push(t.penaltyTogether ? `If ${subject} misses one: the group gets “${t.penalty}”.` : `If ${subject} misses one: you get “${t.penalty}”.`)
@@ -858,12 +869,12 @@ function startDay(deal: Deal, start: string): string {
   return ''
 }
 
-/** Past Deals' row: "4 weeks · Made it" · "Nov 2 – Nov 28 · Dinner, on us". */
+/** Past Deals' row: "4 weeks · Made it" · "Nov 2 – Nov 27 · Dinner, on us". */
 export function historyRow(deal: Deal, state: DealState, threshold: number, tz: string): { title: string; subtitle: string } {
   const length = dealLengthText(deal.unit, deal.count)
   const end = deal.ended
   if (!end) {
-    if (state.phase === 'waiting') return { title: `${length} · Waiting for agreement`, subtitle: `At ${threshold}%+ each` }
+    if (state.phase === 'waiting') return { title: `${length} · Waiting for agreement`, subtitle: `At ${threshold}%+${deal.count > 1 ? ' each' : ''}` }
     if (state.phase === 'scheduled') {
       const when = !state.start ? 'soon' : deal.unit === 'week' ? periodLabel('week', state.start) : `in ${monthName(state.start)}`
       return { title: `${length} · Starts ${when}`, subtitle: 'Everyone agreed' }
@@ -871,7 +882,7 @@ export function historyRow(deal: Deal, state: DealState, threshold: number, tz: 
     return { title: `${length} · ${positionText(deal.unit, state.position, deal.count)}`, subtitle: state.passes > 0 ? `All ${threshold}%+ so far` : `Every ${deal.unit} needs ${threshold}%+` }
   }
   if (end.outcome === 'won') {
-    const range = state.start ? `${startDay(deal, state.start)} – ${zoneDate(end.at, tz)}` : zoneDate(end.at, tz)
+    const range = state.start ? `${startDay(deal, state.start)} – ${endDay(end.at, tz)}` : endDay(end.at, tz)
     return { title: `${length} · Made it`, subtitle: `${range} · ${deal.rewardMode === 'group' ? deal.reward : 'Different per friend'}` }
   }
   if (end.outcome === 'lost') {
@@ -882,7 +893,7 @@ export function historyRow(deal: Deal, state: DealState, threshold: number, tz: 
     return { title: `${length} · Ended in ${deal.unit} ${passes + 1}`, subtitle: `${what} · ${deal.penaltyMode === 'group' ? deal.penalty : 'Different per friend'}` }
   }
   if (end.outcome === 'off') {
-    return end.reason === 'alone' ? { title: `${length} · Off`, subtitle: 'Everyone else left' } : { title: `${length} · Called off`, subtitle: `Ended ${zoneDate(end.at, tz)}` }
+    return end.reason === 'alone' ? { title: `${length} · Off`, subtitle: 'Everyone else left' } : { title: `${length} · Called off`, subtitle: `Ended ${endDay(end.at, tz)}` }
   }
   return { title: `${length} · Withdrawn`, subtitle: '' }
 }

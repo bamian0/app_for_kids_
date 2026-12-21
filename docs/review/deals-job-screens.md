@@ -16,9 +16,23 @@ One entry per thing checked, added as soon as it is known.
    who has agreed, and a deal that no longer waits, are logged as final and never asked again. Names of people who left
    are still loaded, so nobody reads "a former member" for a friend they made a deal with.
 
+4. **Every deal screen**: looked at all 38 in light and dark at 375 and 430 (the e2e suite's own screenshots, plus the
+   worst case with long texts at 375×667). Nothing cut off, nothing overlapping, no wrong names, no red before a result is
+   final. The 14 deal tests behind them pass.
+5. **Provisional against confirmed**: the card says a miss "ends your deal once it’s confirmed" and drops "all 90%+ so
+   far" beside it; Call Off disappears then; "running late" shows only after a day. The deal screen, the card and Past
+   Deals take the same state (`dealNow`), so they can't disagree.
+
 ## Findings
 
-(none yet)
+1. **An ended deal's date was a day late (wording), fixed.** Reviews are due Friday at midnight, stored as Saturday
+   00:00, so Past Deals said "Nov 9 – Nov 21" and the deal screen "Ended Nov 21." for a week that closed on Friday the
+   20th. `endDay` reads the moment before.
+2. **One-week and one-month deals read oddly (wording), fixed.** "1 week, each at 90%+." and "Week 1 of 1 · every week
+   needs 90%+" now say "1 week at 90%+." and "Week 1 of 1 · needs 90%+".
+3. **"Nothing at stake after December" could turn out false — REAL (money), fix in progress.** The month deals take over
+   is recorded from the first deal anyone makes. Until then it is always "the month after this one", so with no deal
+   made by the end of December the old stakes quietly count for January too, after the card had said they wouldn't.
 
 ## For others
 

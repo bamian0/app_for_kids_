@@ -239,7 +239,7 @@ test('propose a deal, friends agree, and it starts with the first lists a day af
     await snap(sam, 'deals-06b-agree-confirm')
     await answer(sam, 'Agree', [
       'Agree to Lena’s deal?',
-      '2 weeks, each at 90%+.',
+      '2 weeks at 90%+ each.',
       'If Lena makes it: you all owe “Dinner, on us”, together.',
       'If Lena misses one: you get “A coffee”.',
       'It starts next week once Kim agrees too.',
@@ -364,7 +364,7 @@ test('won: one tap settles a together line, Past Deals, and Same Again', async (
     await visibleButton(lena, 'Past Deals').click()
     await expect(lena.getByRole('heading', { name: 'Past Deals' })).toBeVisible()
     await expect(shown(lena, '2 weeks · Made it')).toBeVisible()
-    await expect(shown(lena, 'Nov 9 – Nov 21 · Dinner, on us')).toBeVisible()
+    await expect(shown(lena, 'Nov 9 – Nov 20 · Dinner, on us')).toBeVisible()
     await snap(lena, 'deals-15-past-deals')
     await visibleButton(lena, /^2 weeks · Made it/).click()
     await expect(lena.getByRole('heading', { name: 'Your Deal' })).toBeVisible()

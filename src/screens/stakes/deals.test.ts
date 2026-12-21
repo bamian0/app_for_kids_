@@ -569,6 +569,17 @@ describe('a deal’s screen', () => {
     const ended = running({ ended: { outcome: 'off', at: at('2026-11-12T10:00'), reason: 'called-off' } })
     expect(dealFooter(ended, stateAt(ended, t), { ...base, canSameAgain: true })).toBe('Ended Nov 12. Same Again proposes it with today’s friends.')
     expect(dealFooter(ended, stateAt(ended, t), base)).toBe('Ended Nov 12.')
+    // Reviews are due Friday at midnight: that is Friday, not Saturday.
+    const won = running({ track: [pass(W1), pass(W2)], ended: { outcome: 'won', at: at('2026-11-21T00:00'), period: W2 } })
+    expect(dealFooter(won, stateAt(won, t), base)).toBe('Ended Nov 20.')
+  })
+  it('one week, or one month, needs no "each" or "every"', () => {
+    const now = at('2026-11-11T10:00')
+    const one = running({ count: 1 })
+    expect(runningLine(one, stateAt(one, now), 90)).toBe('Week 1 of 1 · needs 90%+')
+    const asked = deal({ count: 1 })
+    expect(historyRow(asked, stateAt(asked, now), 90, TZ).subtitle).toBe('At 90%+')
+    expect(agreeDealConfirm(asked, stateAt(asked, now), 'sam', name, 90, now, TZ, dealClock(SP, 'week')).lines[0]).toBe('1 week at 90%+.')
   })
 })
 
@@ -600,7 +611,7 @@ describe('confirms', () => {
       message: '4 weeks at 90%+ each. Make it: Dinner, on them. Miss one: Coffee for a week. Friends have to agree again.',
     })
     expect(sameAgainConfirm({ unit: 'month', count: 1, rewardMode: 'each', penaltyMode: 'group', reward: '', penalty: 'Coffee' }, 90).message).toBe(
-      '1 month at 90%+ each. Make it: what each friend owed you last time. Miss one: Coffee. Friends have to agree again.',
+      '1 month at 90%+. Make it: what each friend owed you last time. Miss one: Coffee. Friends have to agree again.',
     )
   })
 
@@ -611,7 +622,7 @@ describe('confirms', () => {
     const first = agreeDealConfirm(d, stateAt(d, now), 'sam', name, 90, now, TZ, clock)
     expect(first.title).toBe('Agree to Lena’s deal?')
     expect(first.lines).toEqual([
-      '2 weeks, each at 90%+.',
+      '2 weeks at 90%+ each.',
       'If Lena makes it: you all owe “Dinner, on us”, together.',
       'If Lena misses one: the group gets “Coffee for a week”.',
       'It starts next week once Kim agrees too.',
@@ -619,7 +630,7 @@ describe('confirms', () => {
     expect(first.toast).toEqual({ title: 'You agreed to Lena’s deal', message: 'It starts once Kim agrees too.' })
     const last = deal({ rewardMode: 'each', penaltyMode: 'each', per: PER, agreed: { kim: now - H } })
     const done = agreeDealConfirm(last, stateAt(last, now), 'sam', name, 90, now, TZ, clock)
-    expect(done.lines).toEqual(['2 weeks, each at 90%+.', 'If Lena makes it: you owe “Lunch”.', 'If Lena misses one: you get “A coffee”.', 'It starts next week.'])
+    expect(done.lines).toEqual(['2 weeks at 90%+ each.', 'If Lena makes it: you owe “Lunch”.', 'If Lena misses one: you get “A coffee”.', 'It starts next week.'])
     expect(done.toast).toEqual({ title: 'You agreed to Lena’s deal', message: 'It starts next week.' })
   })
 
@@ -675,7 +686,7 @@ describe('Past Deals', () => {
   const t = at('2026-12-20T10:00')
   it('reads each deal', () => {
     const won = running({ count: 3, track: [pass(W1), pass(W2), pass('2026-11-23')], ended: { outcome: 'won', at: at('2026-11-28T00:00'), period: '2026-11-23' } })
-    expect(historyRow(won, stateAt(won, t), 90, TZ)).toEqual({ title: '3 weeks · Made it', subtitle: 'Nov 9 – Nov 28 · Dinner, on us' })
+    expect(historyRow(won, stateAt(won, t), 90, TZ)).toEqual({ title: '3 weeks · Made it', subtitle: 'Nov 9 – Nov 27 · Dinner, on us' })
     const lost = running({ unit: 'month', count: 3, start: '2026-11', track: [pass('2026-11'), miss('2026-12', 84)], ended: { outcome: 'lost', at: t, period: '2026-12', score: 84 } })
     expect(historyRow(lost, stateAt(lost, t), 90, TZ)).toEqual({ title: '3 months · Ended in month 2', subtitle: '84% in December · Coffee for a week' })
     const judged = { ...lost, track: [pass('2026-11'), miss('2026-12', null, { why: 'judge' })] }

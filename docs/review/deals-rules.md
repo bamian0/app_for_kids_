@@ -76,6 +76,19 @@ matters is in `tests/rules/deals.test.ts`.
   person from leaving. Fix below. Guard tests added: no client can write the `parties` field the fix needs, or
   change who took part in a week or a list once it has locked.
 
+### 3. Odd content that makes the hourly job fail: **refused or harmless**
+
+- **What**: three spaces filled only with content the rules accept, next to a normal one, and the real job every 6 hours for
+  three and a half weeks (99 runs): tasks called `constructor`, `toString` or `then`, the same id 25 times, full lists with 8 steps
+  each, marks for tasks that don't exist, someone submitting without any review, cross-outs of unknown tasks, deals
+  of 12 months, 14 withdrawn deals in a row, friends listed in another order, per-friend texts, a space on a zone that
+  doesn't exist and one whose zone contradicts its stored offset.
+- **Result**: 0 job errors. The slowest run took half a second, the same as without them. The space without a real zone is
+  skipped with a log line. The normal space's deal, results and 18 pushes were identical to a run on its own.
+- **Texts**: refused when empty, over 120, or only ordinary blanks (spaces, tabs, new lines, control characters). A text of
+  only *invisible* characters (a zero-width space, a non-breaking space) is accepted, so a friend may be asked to agree
+  to a blank line. They see that before they tap Agree, so nobody owes anything they couldn't read. Same as space names today.
+
 ## For others
 
 - **Finding 2, for the job (`scripts/reminders.ts`) and `src/domain/deals.ts`**: write down who was in, once, at the job's

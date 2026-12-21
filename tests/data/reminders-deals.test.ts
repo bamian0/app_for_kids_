@@ -427,6 +427,49 @@ describe('the cutover month (dealsFrom)', () => {
     })
   }
 
+  // The promise the app makes from the ship on ("Nothing at stake after December") holds with no deal at all.
+  it('a ship on Dec 23 and no deal by January: the next run records January; December keeps its stakes, January has none', async () => {
+    const shipped = at('2026-12-23T12:00:00Z')
+    await seedSpace(db, 's1', ['a', 'b', 'c'])
+    await people(['a', 'b', 'c'])
+    await settledBefore('s1', ['2026-10', '2026-11'])
+    const push = fakePush()
+    const keys = { publicKey: 'pub', privateKey: 'priv' }
+    const run = async (iso: string) => {
+      const logs: string[] = []
+      await runReminders({ db, send: push.send, nowMs: at(iso), log: (m) => logs.push(m), dealsFrom: (await ensureVapidKeys(db, () => keys)).dealsFrom, dealsShippedAt: shipped })
+      return logs.filter((l) => l.startsWith('dealsFrom'))
+    }
+    // The commit that carries the ship time can be on the job's branch before that time: nothing yet.
+    expect(await run('2026-12-23T11:17:00Z')).toEqual([])
+    expect((await db.doc('public/config').get()).get('dealsFrom')).toBeUndefined()
+    expect(await run('2026-12-23T12:17:00Z')).toEqual(['dealsFrom 2027-01 recorded from the ship'])
+    await playWeek('s1', '2026-12-21', ['a', 'b', 'c'], { c: 0 })
+    expect(await run('2027-01-01T10:17:00Z')).toEqual([])
+    await playWeek('s1', '2027-01-04', ['a', 'b', 'c'], { c: 0 })
+    // Recorded once: a first deal in January doesn't move it.
+    await db.doc('spaces/s1').update({ hasDeals: true })
+    await seedDeal('s1', 'a', 1, ['b', 'c'], { createdAt: ts(at('2027-01-20T09:00:00Z')) })
+    expect(await run('2027-02-01T10:17:00Z')).toEqual([])
+    expect((await ensureVapidKeys(db, () => keys)).dealsFrom).toBe('2027-01')
+    expect(push.lines().filter((l) => l.includes('December in s1'))).toEqual([
+      'a | You made it: 100% | December in s1 is done. Collect: Dinner on me',
+      'b | You made it: 100% | December in s1 is done. Collect: Dinner on me',
+      'c | You fell short: 0% | December in s1 is done. Pay up: Coffee for a week',
+    ])
+    expect(push.lines().filter((l) => l.includes('January in s1'))).toEqual([
+      'a | You made it: 100% | January in s1 is done.',
+      'b | You made it: 100% | January in s1 is done.',
+      'c | You fell short: 0% | January in s1 is done.',
+    ])
+  })
+
+  it('a ship after December closed leaves January its stakes', async () => {
+    await seedSpace(db, 's1', ['a', 'b'])
+    await runReminders({ db, send: noPush, nowMs: at('2026-12-27T10:17:00Z'), log: quiet, dealsFrom: null, dealsShippedAt: at('2026-12-27T09:00:00Z') })
+    expect((await db.doc('public/config').get()).get('dealsFrom')).toBe('2027-02')
+  })
+
   it('a stray flag without deal docs records nothing', async () => {
     await seedSpace(db, 's1', ['a', 'b'], { hasDeals: true })
     await runReminders({ db, send: noPush, nowMs: at('2026-11-06T03:17:00Z'), log: quiet, dealsFrom: null })

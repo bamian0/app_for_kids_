@@ -131,6 +131,13 @@ export const DEAL_LOADS_PER_RUN = 16
 /** The deals whose end the `deal-end` push may still tell (SPEC §12.11): ended in the last 3 days. */
 const DEAL_RECENT_MS = 3 * DAY_MS
 
+/**
+ * When the app with deals went live (an ISO time, set in the commit that deploys it; null before that). From then on the
+ * first run records the month stakes cutover by itself, so what the app says ("From January, stakes don’t renew on
+ * their own.") holds even if nobody has made a deal by then (SPEC §12.3).
+ */
+const DEALS_SHIPPED_AT: string | null = null
+
 const MONTH_ID = /^\d{4}-(0[1-9]|1[0-2])$/
 
 /** A stored `dealsFrom`: a 'YYYY-MM' at or after DEALS_FROM_MONTH (the floor), else null (absent or malformed). */
@@ -160,6 +167,9 @@ export interface RunOptions {
    * recorded.
    */
   dealsFrom?: MonthId | null
+  /** When deals went live (DEALS_SHIPPED_AT): with `dealsFrom` null, the first run from then on records the month after
+   *  the one in progress at that moment, whether or not there is a deal. Absent or null: only the first deal does. */
+  dealsShippedAt?: number | null
 }
 
 export interface RunSummary {
@@ -438,6 +448,7 @@ export async function runReminders({
   sendTimeoutMs = SEND_TIMEOUT_MS,
   spaceBudgetMs = SPACE_BUDGET_MS,
   dealsFrom: givenDealsFrom,
+  dealsShippedAt = null,
 }: RunOptions): Promise<RunSummary> {
   const summary: RunSummary = {
     spaces: 0, windows: 0, sent: 0, devices: 0, skipped: 0, expiredSubscriptions: 0, failedDeliveries: 0, skippedSpaces: 0, errors: 0, results: 0, reads: 0,
@@ -1095,31 +1106,36 @@ export async function runReminders({
     }
   }
 
+  /** Writes the month stakes cutover to public/config, in a transaction and only while it has none (another run's value
+   *  wins and is used). Dry run: logged, not written. */
+  const writeDealsFrom = async (month: MonthId, from: string): Promise<MonthId> => {
+    if (dryRun) {
+      log(`[dry run] would record dealsFrom ${month} in public/config (from ${from})`)
+      return month
+    }
+    const ref = db.doc('public/config')
+    const used = await db.runTransaction(async (tx) => {
+      summary.reads += 1
+      const had = storedDealsFrom((await tx.get(ref)).get('dealsFrom'))
+      if (had) return had
+      tx.set(ref, { dealsFrom: month, dealsFromAt: Timestamp.fromMillis(nowMs) }, { merge: true })
+      return month
+    })
+    log(`dealsFrom ${used}${used === month ? ' recorded' : ' (recorded by another run)'} from ${from}`)
+    return used
+  }
+
   /**
-   * Records the month stakes cutover (SPEC §12.3, §12.11) when main read none: the first space with `hasDeals` (in the
-   * loop's order) whose deal queries find a deal gives `dealsFromAt(space, earliest createdAt)`, written to
-   * public/config in a transaction only while it has none (another run's value wins and is used). A stray flag
-   * without deal docs records nothing (null). Dry run: logged, not written.
+   * Records the month stakes cutover (SPEC §12.3, §12.11) when main read none. Once deals are live (`shipped`), the month
+   * after the one in progress at that moment, with no deal needed. Before that, the first space with `hasDeals` (in the
+   * loop's order) whose deal queries find a deal gives `dealsFromAt(space, earliest createdAt)`; a stray flag without
+   * deal docs records nothing (null).
    */
-  const recordDealsFrom = async (spaces: Space[]): Promise<MonthId | null> => {
+  const recordDealsFrom = async (spaces: Space[], shipped: number | null): Promise<MonthId | null> => {
+    if (shipped !== null) return writeDealsFrom(dealsFromAt({ timezone: 'UTC' }, shipped), 'the ship')
     for (const space of spaces) {
       const deals = [...(await dealsOpen(space.id)), ...(await dealsRecent(space.id))]
-      if (deals.length === 0) continue
-      const month = dealsFromAt(space, Math.min(...deals.map((d) => d.createdAt)))
-      if (dryRun) {
-        log(`[dry run] would record dealsFrom ${month} in public/config (from space ${space.id})`)
-        return month
-      }
-      const ref = db.doc('public/config')
-      const used = await db.runTransaction(async (tx) => {
-        summary.reads += 1
-        const had = storedDealsFrom((await tx.get(ref)).get('dealsFrom'))
-        if (had) return had
-        tx.set(ref, { dealsFrom: month, dealsFromAt: Timestamp.fromMillis(nowMs) }, { merge: true })
-        return month
-      })
-      log(`dealsFrom ${used}${used === month ? ' recorded' : ' (recorded by another run)'} from space ${space.id}`)
-      return used
+      if (deals.length > 0) return writeDealsFrom(dealsFromAt(space, Math.min(...deals.map((d) => d.createdAt))), `space ${space.id}`)
     }
     return null
   }
@@ -1328,13 +1344,15 @@ export async function runReminders({
 
   const spaces = await readQuery(db.collection('spaces'))
   summary.spaces = spaces.size
-  // The month stakes cutover (SPEC §12.3): when main found none recorded, the first deal records it, before any space
-  // is planned, so the whole run follows it. Only spaces with `hasDeals` are read for it. With no deal yet (or a failed
-  // record, retried next run), each space keeps the cutover the first deal would record now (cutoverOf).
+  // The month stakes cutover (SPEC §12.3): when main found none recorded, the ship records it (or, before one is given,
+  // the first deal: only spaces with `hasDeals` are read for that), before any space is planned, so the whole run follows
+  // it. With neither (or a failed record, retried next run), each space keeps the cutover the first deal would record now
+  // (cutoverOf).
   if (givenDealsFrom === null) {
+    const shipped = dealsShippedAt !== null && dealsShippedAt <= nowMs ? dealsShippedAt : null
     const withDeals = spaces.docs.map(toSpace).filter((space) => space.hasDeals === true && IANAZone.isValidZone(space.timezone))
-    if (withDeals.length > 0) {
-      dealsFrom = await recordDealsFrom(withDeals).catch((e: unknown) => {
+    if (shipped !== null || withDeals.length > 0) {
+      dealsFrom = await recordDealsFrom(withDeals, shipped).catch((e: unknown) => {
         summary.errors++
         log(`recording dealsFrom failed: ${message(e)}`)
         return null
@@ -1429,6 +1447,7 @@ async function main(): Promise<void> {
       nowMs,
       dryRun,
       dealsFrom: vapid.dealsFrom,
+      dealsShippedAt: DEALS_SHIPPED_AT === null ? null : Date.parse(DEALS_SHIPPED_AT),
       // web-push's own socket timeout; runReminders also races each send against the same limit.
       send: (sub, payload, options) => webpush.sendNotification(sub, payload, options),
     })

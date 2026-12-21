@@ -30,9 +30,12 @@ One entry per thing checked, added as soon as it is known.
    20th. `endDay` reads the moment before.
 2. **One-week and one-month deals read oddly (wording), fixed.** "1 week, each at 90%+." and "Week 1 of 1 · every week
    needs 90%+" now say "1 week at 90%+." and "Week 1 of 1 · needs 90%+".
-3. **"Nothing at stake after December" could turn out false — REAL (money), fix in progress.** The month deals take over
-   is recorded from the first deal anyone makes. Until then it is always "the month after this one", so with no deal
-   made by the end of December the old stakes quietly count for January too, after the card had said they wouldn't.
+3. **"Nothing at stake after December" could turn out false — REAL (money), fixed.** The month deals take over was
+   recorded only from the first deal anyone made. Until then it was always "the month after this one", so with no deal
+   made by the end of December the old stakes would have quietly counted for January too, after the card had said they
+   wouldn't. Now the commit that deploys the app carries the time (`DEALS_SHIPPED_AT`), and the job's first run after it
+   records the month, deal or no deal. Two tests in `tests/data/reminders-deals.test.ts`: a ship on Dec 23 with no deal
+   until Jan 20 (December's result names its debts, January's names none), and one on Dec 27 (February).
 
 ## For others
 

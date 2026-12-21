@@ -42,6 +42,7 @@ import {
   waitingFor,
   wasMemberAt,
 } from './stakes.ts'
+import { dealClock, firstPeriodAfter } from './deals.ts'
 import { weekBounds, weekIdsInMonth } from './time.ts'
 import type { MemberStakes, MonthlyList, MonthResults, MonthStakes, PairTerms, Settlement, Space, TermsInForce, UID, Week } from './types.ts'
 
@@ -1142,6 +1143,32 @@ describe('the cutover month (dealsFrom)', () => {
       const { results, terms, tierRuns } = randomMonth(rand, monthId)
       const debts = monthDebts(monthId, results, terms, tierRuns)
       expect(stakesDebts(monthId, results, terms, tierRuns, dealsFrom), `month ${i}`).toEqual(monthId === '2026-11' ? debts : debts.filter((d) => d.kind === 'tier'))
+    }
+  })
+
+  it('the switch at New Year 2027, whenever the first deal is made: December owes its stakes, January has only deals, in every zone', () => {
+    // What the job records at the ship (SPEC §12.3), any time before December completes.
+    for (const iso of ['2026-12-22T06:00:00Z', '2026-12-23T12:00:00Z', '2026-12-25T23:59:00Z']) expect(dealsFromAt({ timezone: 'UTC' }, at(iso))).toBe('2027-01')
+    for (const timezone of ['Pacific/Kiritimati', 'Pacific/Auckland', 'Asia/Kolkata', TZ, 'America/New_York', 'Pacific/Pago_Pago']) {
+      const here = space(['marco', 'lena'], { timezone })
+      const [lastWeek, january] = [weekBounds('2026-12-21', timezone), weekBounds('2027-01-04', timezone)]
+      // A first deal on Dec 22 at 10:00, Dec 25 at 23:59, Dec 26 at 00:01 and Jan 5 at 10:00 there, and twice a day between.
+      const deals = [lastWeek.startAt + 34 * H, lastWeek.deadlineAt - 60_000, lastWeek.deadlineAt + 60_000, january.startAt + 34 * H]
+      for (let t = lastWeek.startAt + 25 * H; t < january.deadlineAt; t += 12 * H) deals.push(t)
+      for (const t of deals) {
+        const when = `${timezone} ${new Date(t).toISOString()}`
+        const dealsFrom = cutoverAt(here, t, '2027-01')
+        expect(oldStakesMonth(here, t, null, null, dealsFrom), when).toBe(t < lastWeek.deadlineAt ? '2026-12' : null)
+        // A months deal agreed then starts in a month without month stakes.
+        expect(monthHasStakes(firstPeriodAfter(here, 'month', t, dealClock(here, 'month')), dealsFrom), when).toBe(false)
+      }
+    }
+    const rand = rng(1223)
+    for (let i = 0; i < 200; i++) {
+      const monthId = i % 2 === 0 ? '2026-12' : '2027-01'
+      const { results, terms, tierRuns } = randomMonth(rand, monthId)
+      const debts = monthDebts(monthId, results, terms, tierRuns)
+      expect(stakesDebts(monthId, results, terms, tierRuns, '2027-01'), `month ${i}`).toEqual(monthId === '2026-12' ? debts : debts.filter((d) => d.kind === 'tier'))
     }
   })
 })

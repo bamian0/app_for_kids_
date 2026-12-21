@@ -15,8 +15,9 @@ friendly UI in the app's own design language.
 | 3 | How is food entered? | A built-in list plus your own foods | Barcodes: an outside service (Open Food Facts) and a bundled scanner, as a later update |
 | 4 | Which sugar counts? | Added or free sugar, as the WHO counts it | Count `total` instead of `counted`: both are stored |
 
-Settled without asking: metric only (kg, km, ml); no nudges through the day (the job runs every 1 to 4 hours, and it would
-have to read private data); no Apple Health (a web app can't); one workout a day, with room for extra exercises.
+Settled without asking: metric only (kg, km, ml); no nudges through the day (the job runs every 6 to 9 hours, sometimes only
+once a day, and it would have to read private data); no Apple Health (a web app can't); one workout a day, with room for extra
+exercises.
 
 ## 1. Data: owner only, like money (SPEC §6.3)
 

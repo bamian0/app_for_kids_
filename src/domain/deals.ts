@@ -350,7 +350,8 @@ export interface DealState {
   /** The stamp, else firstPeriodAfter(agreedAt); waiting: firstPeriodAfter(now) (where it would start). Null when
    *  withdrawn without a stamp. */
   start: string | null
-  /** Scheduled on: agreed friends in membersAt(space, lockOf(start)) (before that lock: agreed and still members). */
+  /** Scheduled on: the job's stamp, else agreed friends in membersAt(space, lockOf(start)) (before that lock: agreed and
+   *  still members). */
   parties: UID[]
   /** Call Off: who tapped (its person, then parties, in order); who still has to (the person and the parties still in
    *  the space, without a tap); when it became off (null until it is). Empty while waiting. */
@@ -378,57 +379,81 @@ export type DealSpace = Pick<Space, 'memberIds' | 'leftAt' | 'joinedAt' | 'timez
 type Members = DealSpace
 
 /**
- * When the deal became fully agreed (SPEC §12.2): its person is a current member, every friend still in the space
- * agreed, and at least one is: the latest of their Agrees and of the `leftAt` of friends who left without agreeing
- * after it was proposed. Else null.
+ * Whether `u` was out of the space at `t`, as far as its doc tells: from their last leave on, for a member until they
+ * came back. The doc keeps one leave per person, so an earlier one is forgotten (the job's stamps keep what mattered).
  */
-function computedAgreedAt(deal: Deal, space: Members, needed: UID[]): number | null {
-  if (!space.memberIds.includes(deal.uid) || needed.length === 0) return null
-  if (!needed.every((f) => typeof deal.agreed[f] === 'number')) return null
-  let at = Math.max(...needed.map((f) => deal.agreed[f]))
+function awayAt(space: Members, u: UID, t: number): boolean {
+  const left = space.leftAt?.[u]
+  if (!space.memberIds.includes(u)) return typeof left !== 'number' || t >= left
+  const back = space.joinedAt?.[u]
+  return typeof left === 'number' && typeof back === 'number' && t >= left && t < back
+}
+
+/** The first moment from `t` on when `u` was in the space; null when they had left by then and aren't back. */
+function inFrom(space: Members, u: UID, t: number): number | null {
+  if (!awayAt(space, u, t)) return t
+  return space.memberIds.includes(u) ? (space.joinedAt?.[u] ?? null) : null
+}
+
+/**
+ * When the deal became fully agreed (SPEC §12.2), or null while it waits: every friend in the space agreed, and at least
+ * one is there. That is the latest of the Agrees (a friend's who left since counts: the deal waited for it) and of the
+ * `leftAt` of friends who left without agreeing after it was proposed, once its person and a friend who agreed are both
+ * in the space. When its person has left, what stood as they left counts (nobody can agree after that): leaving an
+ * agreed deal is a miss, also before the job stamped it.
+ */
+function computedAgreedAt(deal: Deal, space: Members): number | null {
+  const until = space.memberIds.includes(deal.uid) ? Infinity : space.leftAt?.[deal.uid]
+  if (typeof until !== 'number') return null
+  const here = (f: UID) => !awayAt(space, f, until - 1)
+  const agreed = deal.friends.filter((f) => typeof deal.agreed[f] === 'number')
+  if (!agreed.some(here)) return null
+  let at = Math.max(...agreed.map((f) => deal.agreed[f]))
   for (const f of deal.friends) {
-    if (space.memberIds.includes(f) || typeof deal.agreed[f] === 'number') continue
+    if (agreed.includes(f)) continue
+    if (here(f)) return null
     const left = space.leftAt?.[f]
     if (typeof left === 'number' && left > deal.createdAt && left > at) at = left
   }
-  return at
+  for (;;) {
+    const mine = inFrom(space, deal.uid, at)
+    if (mine === null) return null
+    const theirs = agreed.map((f) => inFrom(space, f, mine)).filter((t) => t !== null)
+    if (theirs.length === 0) return null
+    at = Math.min(...theirs)
+    if (at === mine) return at
+  }
 }
 
-/** Agreed friends in the space at the start's lock (before it: agreed and still members). */
+/** Agreed friends in the space at the start's lock (before it: agreed and still members); the job's stamp once it is
+ *  there, since the space doc forgets who was in it when someone leaves again. */
 function partiesOf(deal: Deal, space: Members, lock: number, nowMs: number): UID[] {
+  if (deal.parties) return deal.parties
   const agreed = deal.friends.filter((f) => typeof deal.agreed[f] === 'number')
   if (nowMs < lock) return agreed.filter((f) => space.memberIds.includes(f))
   const at = membersAt(space, lock)
   return agreed.filter((f) => at.includes(f))
 }
 
-/** A party was in the space at `t`: a current member (who tapped while one), or a former one who left after `t`. */
-function partyInAt(space: Members, p: UID, t: number): boolean {
-  if (space.memberIds.includes(p)) return true
-  const left = space.leftAt?.[p]
-  return typeof left === 'number' && left > t
-}
-
 /**
- * Call Off (SPEC §12.2). Takers: the person and the parties (other taps are ignored). It completes once the person and
- * every party still in the space tapped, at the latest of the takers' taps and of the `leftAt` of parties who left
- * without tapping after the first tap (a party leaving can't date it back to before a miss), provided some party was
- * still in the space then (the person alone can't call it off).
+ * Call Off (SPEC §12.2). Takers: the person and the parties (other taps are ignored). It completes at the first moment
+ * the person and every party in the space then have tapped, with at least one party there (the person alone can't call
+ * it off): the last tap, the leave of the last party who hadn't tapped, or the return of one who had. What happens after
+ * that doesn't undo it. Before the start's lock (`lock`) every friend who agreed counts as a party.
  */
-function callOffOf(deal: Deal, space: Members, parties: UID[]): DealState['callOff'] {
+function callOffOf(deal: Deal, space: Members, parties: UID[], lock: number): DealState['callOff'] {
   const tapped = (u: UID) => typeof deal.off[u] === 'number'
   const asked = [deal.uid, ...parties].filter(tapped)
   const waitingFor = [deal.uid, ...parties.filter((p) => space.memberIds.includes(p))].filter((u) => !tapped(u))
-  if (asked.length === 0 || waitingFor.length > 0) return { asked, waitingFor, completeAt: null }
-  const taps = asked.map((u) => deal.off[u])
-  const first = Math.min(...taps)
-  let at = Math.max(...taps)
-  for (const p of parties) {
-    if (tapped(p) || space.memberIds.includes(p)) continue
-    const left = space.leftAt?.[p]
-    if (typeof left === 'number' && left > first && left > at) at = left
+  if (!tapped(deal.uid)) return { asked, waitingFor, completeAt: null }
+  const agreed = deal.friends.filter((f) => typeof deal.agreed[f] === 'number')
+  const first = deal.off[deal.uid]
+  const moments = agreed.flatMap((f) => [deal.off[f], space.leftAt?.[f], space.joinedAt?.[f]]).filter((t) => typeof t === 'number' && t > first)
+  for (const t of [first, ...(moments as number[]).sort((x, y) => x - y)]) {
+    const there = (t < lock ? agreed : parties).filter((p) => !awayAt(space, p, t))
+    if (there.length > 0 && there.every((p) => tapped(p) && deal.off[p] <= t)) return { asked, waitingFor: [], completeAt: t }
   }
-  return { asked, waitingFor, completeAt: parties.some((p) => partyInAt(space, p, at)) ? at : null }
+  return { asked, waitingFor, completeAt: null }
 }
 
 interface Walked {
@@ -565,7 +590,7 @@ export function dealState(deal: Deal, space: Members, nowMs: number, clock: Deal
     pending: null,
     late: false,
   }
-  const agreedAt = typeof deal.agreedAt === 'number' ? deal.agreedAt : computedAgreedAt(deal, space, needed)
+  const agreedAt = typeof deal.agreedAt === 'number' ? deal.agreedAt : computedAgreedAt(deal, space)
 
   if (deal.ended?.outcome === 'withdrawn') {
     return { ...state, phase: 'withdrawn', start: deal.start ?? null, end: deal.ended }
@@ -582,7 +607,7 @@ export function dealState(deal: Deal, space: Members, nowMs: number, clock: Deal
   const start = deal.start ?? (agreedAt !== null ? firstPeriodAfter(space, deal.unit, agreedAt, clock) : null)
   const lock = start !== null ? clock.lockOf(start) : Infinity
   const parties = start !== null ? partiesOf(deal, space, lock, nowMs) : []
-  const callOff = callOffOf(deal, space, parties)
+  const callOff = callOffOf(deal, space, parties, lock)
   state.agreedAt = agreedAt
   state.start = start
   state.parties = parties

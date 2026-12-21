@@ -469,6 +469,61 @@ describe('agreement', () => {
   })
 })
 
+// ---------- Leaving and coming back before the job's next run ----------
+
+describe('agreed, then someone leaves before the job stamped it', () => {
+  it('its person leaves right after the last Agree: still agreed, so it is lost at the start’s lock and the friends are owed', () => {
+    const gone = space({ memberIds: ['sam', 'kim'], leftAt: { lena: KIM_AGREE + H } })
+    const s = dealState(agreedDeal(), gone, KIM_AGREE + 2 * H, WEEKS)
+    expect([s.phase, s.agreedAt, s.start, s.parties]).toEqual(['scheduled', KIM_AGREE, W1, ['sam', 'kim']])
+    const lost = dealState(agreedDeal(), gone, lock(W1) + H, WEEKS)
+    expect(lost.end).toEqual({ outcome: 'lost', at: lock(W1), period: W1, score: null })
+    expect(lost.track).toEqual([{ id: W1, result: 'miss', score: null, why: 'left' }])
+    expect(dealDebtLines({ ...agreedDeal(), ended: lost.end }, lost.parties)[0]).toMatchObject({ kind: 'penalty', debtors: ['lena'], creditors: ['sam', 'kim'] })
+    // Back before the lock: it goes on as agreed.
+    const back = space({ leftAt: { lena: KIM_AGREE + H }, joinedAt: { ...SP.joinedAt, lena: KIM_AGREE + 2 * H } })
+    expect(dealState(agreedDeal(), back, KIM_AGREE + 3 * H, WEEKS)).toMatchObject({ phase: 'scheduled', agreedAt: KIM_AGREE, start: W1 })
+  })
+
+  it('its person leaves while someone still has to agree: it only waited, whoever leaves or comes back after that', () => {
+    const left = KIM_AGREE + H
+    const waits = deal({ agreed: { sam: SAM_AGREE } })
+    const phase = (x: Partial<Space>) => dealState(waits, space({ memberIds: ['sam', 'kim'], leftAt: { lena: left }, ...x }), left + D, WEEKS).phase
+    expect(phase({})).toBe('waiting')
+    // Kim leaves later, or at the same moment (a deleted space): Lena wasn't there when nobody was left to agree.
+    expect(phase({ memberIds: ['sam'], leftAt: { lena: left, kim: left + H } })).toBe('waiting')
+    expect(phase({ memberIds: ['sam'], leftAt: { lena: left, kim: left } })).toBe('waiting')
+    // Kim left before Lena did: agreed from then, also when Kim comes back after Lena left.
+    const agreed = { phase: 'scheduled', agreedAt: left - H, start: W1 }
+    const kimGone = space({ memberIds: ['sam'], leftAt: { lena: left, kim: left - H } })
+    expect(dealState(waits, kimGone, left + H, WEEKS)).toMatchObject(agreed)
+    const kimBack = space({ memberIds: ['sam', 'kim'], leftAt: { lena: left, kim: left - H }, joinedAt: { ...SP.joinedAt, kim: left + H } })
+    expect(dealState(waits, kimBack, left + 2 * H, WEEKS)).toMatchObject(agreed)
+    // Every friend gone before Lena left: nothing was agreed with anyone still there.
+    expect(phase({ memberIds: [], leftAt: { lena: left, kim: left - H, sam: left - 2 * H } })).toBe('waiting')
+  })
+
+  it('the friend who agreed last leaves: their Agree still dates it (it can’t start with a week that locked before)', () => {
+    // Sam agreed on Saturday, Kim on Tuesday at 10:00 (the lists locked at 00:00), and Kim leaves at 11:00.
+    const kim = lock(W1) + 10 * H
+    const d = deal({ agreed: { sam: SAM_AGREE, kim } })
+    const s = dealState(d, space({ memberIds: ['lena', 'sam'], leftAt: { kim: kim + H } }), kim + 2 * H, WEEKS)
+    expect([s.phase, s.agreedAt, s.start, s.parties]).toEqual(['scheduled', kim, W2, ['sam']])
+    // The week in progress, with nothing planned, isn't in it.
+    expect(dealState(d, space({ memberIds: ['lena', 'sam'], leftAt: { kim: kim + H } }), dl(W1) + H, WEEKS, [wk(W1, { tasks: 0 })]).end).toBeNull()
+  })
+
+  it('agreed only once its person and a friend who agreed are both in the space', () => {
+    // Sam agreed and left, Kim left without agreeing; Sam is back on Tuesday: agreed from then, not from a moment alone.
+    const back = lock(W1) + 10 * H
+    const sam = space({ memberIds: ['lena', 'sam'], leftAt: { sam: SAM_AGREE + H, kim: SAM_AGREE + 2 * H }, joinedAt: { ...SP.joinedAt, sam: back } })
+    expect(dealState(deal({ agreed: { sam: SAM_AGREE } }), sam, back + H, WEEKS)).toMatchObject({ phase: 'scheduled', agreedAt: back, start: W2, end: null })
+    // Lena was away when Kim left without agreeing (and the job hasn't withdrawn it): agreed from Lena's return.
+    const lena = space({ memberIds: ['lena', 'sam'], leftAt: { lena: SAM_AGREE + H, kim: SAM_AGREE + 2 * H }, joinedAt: { ...SP.joinedAt, lena: SAM_AGREE + 3 * H } })
+    expect(dealState(deal({ agreed: { sam: SAM_AGREE } }), lena, SAM_AGREE + 4 * H, WEEKS)).toMatchObject({ phase: 'scheduled', agreedAt: SAM_AGREE + 3 * H, start: W1 })
+  })
+})
+
 describe('parties', () => {
   it('agreed friends in the space at the start’s lock; left before it: not a party; after it: still one', () => {
     const before = space({ memberIds: ['lena', 'sam', 'kim', 'ana'] })
@@ -485,6 +540,21 @@ describe('parties', () => {
     expect(s.needed).toEqual(['sam', 'ana'])
     const won = { ...d, ended: { outcome: 'won' as const, at: dl(W2), period: W2 } }
     expect(dealDebtLines(won, dealState(won, kimLeft, dl(W2) + H, WEEKS).parties)[0].debtors).toEqual(['sam', 'kim', 'ana'])
+  })
+
+  it('the job’s stamp settles who’s in it: leaving again later puts nobody on the debt lines of a deal they weren’t in', () => {
+    // Kim agreed and left before the first lists locked, came back, and leaves again once the deal is over.
+    const lost = { ...agreedDeal({ ...STAMPED, count: 1, parties: ['sam'] }), track: [{ id: W1, result: 'miss' as const, score: 0 }], ended: { outcome: 'lost' as const, at: dl(W1), period: W1, score: 0 } }
+    const again = space({ memberIds: ['lena', 'sam'], leftAt: { kim: at('2026-11-25T12:00') }, formerJoinedAt: { kim: at('2026-11-20T12:00') } })
+    const s = dealState(lost, again, at('2026-11-26T12:00'), WEEKS)
+    expect(s.parties).toEqual(['sam'])
+    expect(dealDebtLines(lost, s.parties).map((l) => l.creditors)).toEqual([['sam']])
+    // The other way round: Kim was in it, whatever the space doc says later. Off alone only when no party is left.
+    const both = agreedDeal({ ...STAMPED, parties: ['sam', 'kim'] })
+    const kimAway = space({ memberIds: ['lena', 'sam', 'kim'], leftAt: { kim: at('2026-11-08T12:00') }, joinedAt: { ...SP.joinedAt, kim: at('2026-11-20T12:00') } })
+    expect(dealState(both, kimAway, at('2026-11-21T12:00'), WEEKS).parties).toEqual(['sam', 'kim'])
+    // Nobody was in it at the start's lock.
+    expect(dealState(agreedDeal({ ...STAMPED, parties: [] }), again, lock(W1) + H, WEEKS).end).toEqual({ outcome: 'off', at: lock(W1), reason: 'alone' })
   })
 })
 
@@ -817,6 +887,32 @@ describe('call off', () => {
     // Both tapped, then both left: it was off while Sam and Kim were still in.
     const both = space({ memberIds: ['lena'], leftAt: { sam: tue + 5 * H, kim: tue + 6 * H } })
     expect(dealState({ ...d, off: { lena: tue, sam: tue + H, kim: tue + 2 * H } }, both, lock(W2) + H, WEEKS).end).toEqual({ outcome: 'off', at: tue + 2 * H, reason: 'called-off' })
+  })
+
+  it('a tap made with nobody else in the space counts only once a friend in it is back (a miss before that stands)', () => {
+    // Sam taps and leaves, Kim leaves; Lena taps alone on Wednesday and misses the week. Sam comes back after it closed.
+    const one = { ...d, off: { sam: tue, lena: tue + D } }
+    const sam = (back: number) => space({ memberIds: ['lena', 'sam'], leftAt: { sam: tue + H, kim: tue + 2 * H }, joinedAt: { ...SP.joinedAt, sam: back } })
+    const missed = dealState(one, sam(dl(W1) + H), dl(W1) + 2 * H, WEEKS, [wk(W1, { tasks: 0 })])
+    expect(missed.callOff.completeAt).toBe(dl(W1) + H)
+    expect(missed.end).toEqual({ outcome: 'lost', at: dl(W1), period: W1, score: 0 })
+    // Back before it closed: off from Sam's return.
+    expect(dealState(one, sam(tue + 2 * D), dl(W1) + 2 * H, WEEKS, [wk(W1, { tasks: 0 })]).end).toEqual({ outcome: 'off', at: tue + 2 * D, reason: 'called-off' })
+  })
+
+  it('off once the last one who hadn’t tapped leaves, even if they come back before the job confirms it', () => {
+    const taps = { ...d, off: { lena: tue, sam: tue } }
+    const kimBack = space({ leftAt: { kim: tue + H }, joinedAt: { ...SP.joinedAt, kim: tue + 3 * H } })
+    const s = dealState(taps, kimBack, dl(W1) + H, WEEKS, [wk(W1, { tasks: 0 })])
+    expect(s.callOff).toEqual({ asked: ['lena', 'sam'], waitingFor: [], completeAt: tue + H })
+    expect(s.end).toEqual({ outcome: 'off', at: tue + H, reason: 'called-off' })
+    // Kim was away before the others tapped, and is back: still asked.
+    const early = space({ leftAt: { kim: lock(W1) + H }, joinedAt: { ...SP.joinedAt, kim: lock(W1) + 2 * H } })
+    expect(dealState(taps, early, tue + H, WEEKS).callOff).toEqual({ asked: ['lena', 'sam'], waitingFor: ['kim'], completeAt: null })
+    // Before the start too: Kim leaves on Monday at 10:00, after the others tapped: off from then, not from the taps.
+    const monday = { ...d, off: { lena: at('2026-11-09T08:00'), sam: at('2026-11-09T09:00') } }
+    const gone = space({ memberIds: ['lena', 'sam'], leftAt: { kim: at('2026-11-09T10:00') } })
+    expect(dealState(monday, gone, at('2026-11-09T11:00'), WEEKS).end).toEqual({ outcome: 'off', at: at('2026-11-09T10:00'), reason: 'called-off' })
   })
 
   it('the person must tap: one who left without tapping keeps it from completing', () => {

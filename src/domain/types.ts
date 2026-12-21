@@ -536,6 +536,10 @@ export interface Deal extends DealInput {
   /** The first period (WeekId or MonthId): the first one whose lists lock at least DEAL_NOTICE_MS (a day) after
    *  `agreedAt`. */
   start?: string
+  /** Who is in it: the friends who agreed and were in the space when its first period locked, stamped by the job's first
+   *  run after that lock. The space doc keeps only each person's last leave, so once someone leaves again it can't tell
+   *  who was there; absent, it is read off the space doc. */
+  parties?: UID[]
   /** Finished periods from `start`, in order. */
   track?: DealPeriod[]
   /** The job's last change to it (written only together with another change, never on its own). */

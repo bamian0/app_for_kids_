@@ -733,6 +733,10 @@ export function decodeDeal(id: string, d: unknown, spaceId: string, toMs: ToMs):
     const agreedAt = time(o.agreedAt, toMs)
     if (agreedAt !== null) deal.agreedAt = agreedAt
     if (isPeriodId(unit, o.start)) deal.start = o.start
+    if (Array.isArray(o.parties)) {
+      const parties = strictUids(o.parties)
+      deal.parties = deal.friends.filter((f) => parties.includes(f))
+    }
     if (Array.isArray(o.track)) deal.track = dealTrack(o.track, unit)
     const checkedAt = time(o.checkedAt, toMs)
     if (checkedAt !== null) deal.checkedAt = checkedAt

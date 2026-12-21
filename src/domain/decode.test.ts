@@ -824,6 +824,12 @@ describe('decodeDeal (SPEC §12.4, §12.8)', () => {
     ).toEqual({ sam: { settled: true, by: 'lena', at: C }, lee: { settled: false, by: 'lena', at: C + 9 } })
   })
 
+  it('parties: the job’s stamp, only friends of the deal, in their order; absent when it isn’t a list', () => {
+    expect(dec({ parties: ['kim', 'sam', 'kim', 'ana', 'lena', 7] })?.parties).toEqual(['sam', 'kim'])
+    expect(dec({ parties: [] })?.parties).toEqual([])
+    for (const v of ['sam', null, 5, { sam: true }]) expect(Object.keys(dec({ parties: v }) ?? {}), JSON.stringify(v)).not.toContain('parties')
+  })
+
   it('ended: each valid shape as itself; an off reason other than called-off or alone reads called-off; anything else is off at createdAt', () => {
     expect(dec({ ended: null })?.ended).toBeNull()
     expect(dec({ ended: undefined })?.ended).toBeNull()

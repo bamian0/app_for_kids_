@@ -89,9 +89,65 @@ matters is in `tests/rules/deals.test.ts`.
   only *invisible* characters (a zero-width space, a non-breaking space) is accepted, so a friend may be asked to agree
   to a blank line. They see that before they tap Agree, so nobody owes anything they couldn't read. Same as space names today.
 
+### 4. The owner empties the space during their own deal: **worked, for the owner to decide**
+
+- **What**: only the space's owner can do this, and only by removing every friend. Alice owns the space, has a deal running and did
+  nothing all week.
+  - She removes everyone after the lock and before the reviews, then ticks her own list: nobody can review her, so her own
+    ticks count and the deal is **won** (90%). If she also changes the invite code, nobody can come back in time to review.
+  - She removes everyone before the next lock: the deal is **off**, nothing owed.
+  - She removes everyone and pauses the week alone: the week is skipped.
+- **How far it goes**: the friends can't see the deal any more and get no push; only Alice reads "Collect from Bob and Carol". A friend who
+  comes back with the code before Friday midnight can still review her (played: 0%, lost).
+- **Compared with §12.16**: that section accepts an owner making *someone else's* deal lost by removing them, and a party ending
+  a deal by leaving. An owner winning their *own* deal isn't in it.
+- **Not a rules fix**: the rules can't look up whether the owner has a deal in play, and an owner must be able to remove people.
+  A small fix is possible in `src/domain/deals.ts`: a week no friend of the deal was still there for at its deadline,
+  and nobody reviewed, ends the deal as "alone" (off) instead of counting the person's own ticks. That takes away the win, not the escape.
+
+### 5. The hours between the last Agree and the job's stamp: **harmless**
+
+- Alice can't take back a deal everyone agreed to, also not in the same commit as a removal (refused, now a test). As the owner she can
+  remove *every* friend first and then withdraw. Nothing has started and nothing is owed, the same as never having proposed it.
+
+### 6. Several writes in one commit, two devices: **refused or harmless**
+
+- Refused: two first deals together, a deal born withdrawn followed by the next, two Edits in one commit, a third deal beside an
+  Edit, a second deal while one is open, proposing to only the friends you keep while removing the other, agreeing to a
+  withdrawn deal, agreeing and calling off in one write.
+- Accepted but the same as doing it one after the other: becoming a judge and proposing (a week they judge is a miss, as always), leaving
+  and proposing (nobody can agree, the job withdraws it), removing a friend and proposing to everyone (the removed one can't
+  agree and isn't in it), leaving and agreeing (they aren't in it unless they come back).
+- A Call Off tap while the deal waits stays on it, and still needs everyone's tap. A re-proposed deal starts without the old
+  Agrees and taps. The space's deals flag can't be taken off again.
+
+### 7. Reading: **refused**
+
+- Someone with the invite code, someone who wrote a `joins` doc without joining, someone who left, signed out, collection-group
+  queries (also for deals that name you): all refused. A deal holds nothing private beyond what its friends must see to agree.
+
+### 8. Today's live app (`4387b10`) on the new rules: **works**
+
+- Its own data tests, which make the app's real writes: 232 of 232 pass. Its own rules tests: 433 pass, 2 skipped, 1 fails, and that one
+  fails the same way on the old rules ("early freeze of this month": the old test depends on the date). Costs unchanged: 895, 325, 482.
+
+### 9. Random play: **nothing found**
+
+- **Random walk**: 20 runs of 700 steps by five people in two spaces, allowed and forbidden writes mixed, with the real job in
+  between: 6,012 commits accepted, 7,814 refused (2,758 of them all were several writes in one commit), 3,736 job runs, 0 job errors.
+  399 deals ended (142 lost, 21 won, 116 withdrawn, 120 off), and every deal that began came to its end. After each commit every deal was checked: one in play per person, terms never change,
+  only you write your Agree and your tap, only the job ends a deal, an ended deal never changes except its Settled marks.
+- **Random proposals**: 1,200 with up to three odd changes each, against a model written from §12.2 and §12.4. The rules
+  took exactly the 267 valid ones, and the app read each back unchanged.
+
+### 10. Filling a space with withdrawn deals: **possible, not worse than today** (by reading, not measured)
+
+- Each costs two writes, and the job reads it again on every daytime run for a few days; friends' phones read it for 60 days. A few
+  thousand would eat into the free plan's 50,000 reads a day. Any signed-in person can already do that by reading alone, so this isn't new.
+
 ## For others
 
-- **Finding 2, for the job (`scripts/reminders.ts`) and `src/domain/deals.ts`**: write down who was in, once, at the job's
+- **Done in `65287b4` and `cf0264f`**: finding 2, both parts, and the text slip below. What was asked: write down who was in, once, at the job's
   first run after a lock, and never work it out again. No rules change is needed.
   1. When a deal's first lock has passed, stamp `parties` (the uids `partiesOf` gives then) beside `start`. `decodeDeal`
      reads it, and `dealState` uses it instead of `partiesOf` when it's there. Fixes b, c and d, also after the deal has
@@ -102,6 +158,9 @@ matters is in `tests/rules/deals.test.ts`.
      the app does ask for the review.
   - Don't use `formerJoinedAt` for this: it opens the opposite hole (someone really in the deal could shed their debt by
     leaving twice after the lock), and a leave may omit it.
+- **Optional**: a limit on the two queries of ended deals (`dealsRecent` in `scripts/reminders.ts`, `useDeals` in `src/data/deals.ts`), newest
+  first, for entry 10.
+- **For the owner**: entry 4.
 - **`dealCopy` in `scripts/reminders-plan.ts`**, a small text slip seen on the way: a 0% week with a missed review reads "was 0% for your
   deal (5%, minus 5 for a missed review)". The 5% is the deal score plus the penalty, which is wrong when the score was cut off
   at 0.

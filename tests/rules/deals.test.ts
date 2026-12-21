@@ -5,10 +5,10 @@
 // withdrawal. Nobody deletes a deal. The worst cases' costs are measured in budget.test.ts.
 import { describe, expect, test } from 'vitest'
 import {
-  arrayUnion, collection, collectionGroup, deleteDoc, deleteField, doc, FieldPath, getDoc, getDocs, query, runTransaction, serverTimestamp,
-  setDoc, Timestamp, updateDoc, where, writeBatch, type DocumentData, type Firestore,
+  arrayRemove, arrayUnion, collection, collectionGroup, deleteDoc, deleteField, doc, FieldPath, getDoc, getDocs, query, runTransaction, serverTimestamp,
+  setDoc, Timestamp, updateDoc, where, writeBatch, type DocumentData, type Firestore, type WriteBatch,
 } from 'firebase/firestore'
-import { allDenied, allowed, DAY, denied, HOUR, monthlyDoc, profileDoc, spaceDoc, ts, useRulesEnv, weekDoc } from './helpers.ts'
+import { allDenied, allowed, CODE, DAY, denied, HOUR, inviteDoc, monthlyDoc, profileDoc, spaceDoc, ts, useRulesEnv, weekDoc } from './helpers.ts'
 
 const { db, seed, clear } = useRulesEnv()
 
@@ -793,5 +793,64 @@ describe('deals: who was in at a lock is not a client\'s to write', () => {
         }
       }
     }
+  })
+})
+
+describe('deals: several writes in one commit', () => {
+  const back = { ended: { outcome: 'withdrawn', at: serverTimestamp(), by: 'alice' } }
+  const second = proposal('alice', 2, ['bob', 'carol'])
+  const commit = (fs: Firestore, ops: (b: WriteBatch) => void) => {
+    const b = writeBatch(fs)
+    ops(b)
+    return b.commit()
+  }
+  /** The owner's removal of `who`, as the app writes it. */
+  const removes = (b: WriteBatch, fs: Firestore, who: string) =>
+    b.update(doc(fs, 'spaces/s1'), 'memberIds', arrayRemove(who), new FieldPath('joinedAt', who), deleteField(), new FieldPath('leftAt', who), serverTimestamp())
+
+  test('never two deals in play, nor a chain made of deals nobody saw', async () => {
+    const fs = db('alice')
+    const first = proposal('alice', 1, ['bob', 'carol'])
+    await setup()
+    await allDenied({
+      'the first two together': () => commit(fs, (b) => b.set(dealRef(fs), first).set(dealRef(fs, 'alice_2'), second)),
+      'a first one born withdrawn, and the next': () => commit(fs, (b) => b.set(dealRef(fs), { ...first, ...back }).set(dealRef(fs, 'alice_2'), second)),
+      'a first one made and withdrawn, and the next': () => commit(fs, (b) => b.set(dealRef(fs), first).update(dealRef(fs), back).set(dealRef(fs, 'alice_2'), second)),
+    })
+    await setup({}, { 'deals/alice_1': storedDeal() })
+    const third = { ...second, seq: 3 }
+    await allDenied({
+      'an Edit and one more': () => commit(fs, (b) => b.update(dealRef(fs), back).set(dealRef(fs, 'alice_2'), second).set(dealRef(fs, 'alice_3'), third)),
+      'two Edits': () => commit(fs, (b) => b.update(dealRef(fs), back).set(dealRef(fs, 'alice_2'), second).update(dealRef(fs, 'alice_2'), back).set(dealRef(fs, 'alice_3'), third)),
+      'two Edits, the middle one born withdrawn': () => commit(fs, (b) => b.update(dealRef(fs), back).set(dealRef(fs, 'alice_2'), { ...second, ...back }).set(dealRef(fs, 'alice_3'), third)),
+    })
+    expect((await stored()).ended).toBe(null)
+  })
+
+  test('removing a friend in the same commit neither leaves them out of a new deal nor frees an agreed one', async () => {
+    const fs = db('alice')
+    await setup()
+    await denied(commit(fs, (b) => {
+      removes(b, fs, 'bob')
+      b.set(dealRef(fs), proposal('alice', 1, ['carol']))
+    }))
+    await setup({}, { 'deals/alice_1': storedDeal({ agreed: { bob: ago(DAY), carol: ago(DAY) } }) })
+    await denied(commit(fs, (b) => {
+      removes(b, fs, 'bob')
+      b.update(dealRef(fs), back)
+    }))
+    // The removal itself is fine, and carol, still in, holds alice to it.
+    await allowed(commit(fs, (b) => removes(b, fs, 'bob')))
+    await denied(withdraw(fs))
+  })
+
+  test('the invite code, or a joins doc without joining, shows no deal', async () => {
+    await setup({}, { 'deals/alice_1': storedDeal() })
+    await seed({ [`invites/${CODE}`]: inviteDoc('s1', 'alice') })
+    const zoe = db('zoe')
+    await allowed(getDoc(doc(zoe, `invites/${CODE}`)))
+    await allowed(setDoc(doc(zoe, 'spaces/s1/joins/zoe'), { code: CODE, createdAt: serverTimestamp() }))
+    await denied(getDoc(dealRef(zoe)))
+    await denied(getDocs(collection(zoe, 'spaces/s1/deals')))
   })
 })

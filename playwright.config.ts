@@ -25,7 +25,11 @@ export default defineConfig({
     browserName: 'chromium',
     ...iPhone,
     // Software GL, so backdrop blurs render like on a device instead of leaving text sharp.
-    launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-gpu-rasterization'] },
+    launchOptions: {
+      args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-gpu-rasterization'],
+      // A machine whose browser isn't the one this Playwright version downloads: E2E_CHROMIUM=/path/to/chromium.
+      ...(process.env.E2E_CHROMIUM ? { executablePath: process.env.E2E_CHROMIUM } : {}),
+    },
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },

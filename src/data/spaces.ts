@@ -340,10 +340,26 @@ export async function leaveSpace(spaceId: string): Promise<void> {
   }
 }
 
-/** Leaves every space the user is in (account deletion). */
+/**
+ * Leaves every space the user is in (account deletion). A refused leave is looked at again: Firestore sends a
+ * write once more when its answer got lost, and that second leave is refused because we're already out; or the
+ * space changed since the copy we left with (its owner left, say).
+ */
 export async function leaveAllSpaces(uid: string): Promise<void> {
   const snap = await getDocs(query(collection(getFirebase().db, 'spaces'), where('memberIds', 'array-contains', uid)))
-  for (const space of snap.docs) await leave(space, uid)
+  for (const space of snap.docs) {
+    try {
+      await leave(space, uid)
+    } catch (e) {
+      if (!isDenied(e)) throw e
+      // Only members can read a space, so a refused read means we're out.
+      const fresh = await getDocFromServer(space.ref).catch((again: unknown) => {
+        if (isDenied(again)) return null
+        throw again
+      })
+      if (fresh) await leave(fresh, uid)
+    }
+  }
 }
 
 /**

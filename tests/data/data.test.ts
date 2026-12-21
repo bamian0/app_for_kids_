@@ -29,7 +29,7 @@ import { monthListCounts, startMonthData } from '../../src/data/monthly.ts'
 import { startMonthStakes } from '../../src/data/months.ts'
 import { authState } from '../../src/data/session.ts'
 import { startSettlements } from '../../src/data/settlements.ts'
-import { startMySpaces, startSpace } from '../../src/data/spaces.ts'
+import { leaveAllSpaces, startMySpaces, startSpace } from '../../src/data/spaces.ts'
 import { combine, peek, watch } from '../../src/data/store.ts'
 import { startWeek } from '../../src/data/weeks.ts'
 import { now } from '../../src/domain/clock.ts'
@@ -56,6 +56,7 @@ import {
   seed,
   setClock,
   setupEmulators,
+  spaceDoc,
   teardownEmulators,
   ts,
   weekDoc,
@@ -751,6 +752,33 @@ describe('account deletion', () => {
   it('needs the right password', async () => {
     await as(kim)
     await rejectsWith(deleteMyAccount('not-it'), 'Wrong password.')
+  })
+
+  // Firestore sends a write again when its answer got lost (a phone changing networks, a renewed sign-in), and the
+  // second leave is refused: only members can leave.
+  it('goes on when a leave already went through, or the space changed since it was read', async () => {
+    const lou = await createUser('Lou')
+    const out = 'lou-is-already-out'
+    const passedOn = 'lou-became-owner'
+    await seed({
+      [`spaces/${out}`]: spaceDoc({ ownerId: alex.uid, memberIds: [alex.uid, lou.uid] }),
+      [`spaces/${passedOn}`]: spaceDoc({ ownerId: alex.uid, memberIds: [alex.uid, lou.uid, sam.uid] }),
+    })
+    await as(lou)
+    const { db } = getFirebase()
+    const live = observe(startMySpaces(lou.uid))
+    await live.until((l) => l.data?.length === 2)
+    await disableNetwork(db)
+    const leaving = leaveAllSpaces(lou.uid)
+    await seed({
+      [`spaces/${out}`]: spaceDoc({ ownerId: alex.uid, memberIds: [alex.uid] }),
+      [`spaces/${passedOn}`]: spaceDoc({ ownerId: lou.uid, memberIds: [lou.uid, sam.uid] }),
+    })
+    await enableNetwork(db)
+    await leaving
+    live.stop()
+    expect((await adminGet(`spaces/${out}`))?.memberIds).toEqual([alex.uid])
+    expect(await adminGet(`spaces/${passedOn}`)).toMatchObject({ memberIds: [sam.uid], ownerId: sam.uid })
   })
 
   it('leaves every space and deletes the user\'s docs and auth user', async () => {

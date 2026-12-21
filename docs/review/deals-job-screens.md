@@ -37,6 +37,14 @@ One entry per thing checked, added as soon as it is known.
    records the month, deal or no deal. Two tests in `tests/data/reminders-deals.test.ts`: a ship on Dec 23 with no deal
    until Jan 20 (December's result names its debts, January's names none), and one on Dec 27 (February).
 
+4. **From the other two reviews, done here** (their files have the stories): the job stamps `parties` on a deal at its
+   first run after the first lock (deals-money 4, deals-rules 2 b–d), and takes whoever had left before the lock off the
+   week and the month's list (deals-rules 2 a). Tests: "who is in a deal is written down after its first lock…" and
+   "someone who was out at the lock but stayed on the week…" in `tests/data/reminders-deals.test.ts`. Costs 2 more reads
+   a run in a space with deals, none elsewhere.
+5. **A 0% week with a missed review said it had scored 5% (wording), fixed** in the push, the card and the deal screen:
+   at 0% the week's own score isn't known, so only the 0% is shown.
+
 ## For others
 
 (nothing yet)

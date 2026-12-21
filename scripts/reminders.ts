@@ -24,11 +24,11 @@ import { decodeTasks } from '../src/data/tasks.ts'
 import { dealClock, dealPeriodsToLoad, dealState, monthDealPeriod, weekDealPeriod } from '../src/domain/deals.ts'
 import { decodeCheckin, decodeDeal, decodeMemberStakes, decodeMonthResults, decodeScores, decodeSharedGoal, decodeSpaceExtras, decodeWeekExtras } from '../src/domain/decode.ts'
 import { boundsFor } from '../src/domain/schedule.ts'
-import { computeMonth, judgesOf, monthEndsAt, monthEndsAtFor } from '../src/domain/scoring.ts'
+import { computeMonth, judgesOf, membersAt, monthEndsAt, monthEndsAtFor } from '../src/domain/scoring.ts'
 import { isGoalId } from '../src/domain/shared.ts'
 import { ringOf, statsOf } from '../src/domain/showcase.ts'
 import { buildMonthResults, cutoverAt, DEALS_FROM_MONTH, dealsFromAt, FIRST_RESULTS_MONTH, freezeBinds, monthTerms, type House } from '../src/domain/stakes.ts'
-import { addMonths, addWeeks, firstMonthOf, weekIdFor, weekIdsInMonth } from '../src/domain/time.ts'
+import { addMonths, addWeeks, firstMonthOf, monthIdForWeek, weekIdFor, weekIdsInMonth } from '../src/domain/time.ts'
 import type {
   Deal,
   DealEnd,
@@ -1011,6 +1011,12 @@ export async function runReminders({
       patch.start = state.start
       next.start = state.start
     }
+    // Who is in it, once its first lists have locked: the space doc keeps only each person's last leave, so when someone
+    // leaves again it can't tell any more who was there (who owes whom would change, even after the deal ended).
+    if (deal.parties === undefined && state.start !== null && nowMs >= clock.lockOf(state.start)) {
+      patch.parties = state.parties
+      next.parties = state.parties
+    }
     const added = state.track.slice((deal.track ?? []).length)
     if (added.length > 0) {
       // Appended to the track exactly as stored (a concurrent run's entries are kept as they are).
@@ -1057,6 +1063,28 @@ export async function runReminders({
     if (!done) return
     count(done.next, done.patch)
     if (done.next.ended) log(`deal ${space.id}/${deal.id} ended: ${done.next.ended.outcome}`)
+  }
+
+  /**
+   * Who is in this week and this month's list, written down once they have locked (SPEC §12.11), only in a space with
+   * `hasDeals`. Someone who was out at the lock but still on the doc (the app's leave takes them off it, a tampered one
+   * may not), came back and leaves again would from then on read as having been in, since the space doc keeps only the
+   * last leave: friends would lose points for a review the app never asked them for. Where everyone uses the app there is
+   * never anything to write.
+   */
+  const ensureMembers = async (space: Space, load: Loader) => {
+    if (!space.hasDeals) return
+    const weekId = weekIdFor(nowMs, space.timezone)
+    for (const [coll, id] of [['weeks', weekId], ['monthly', monthIdForWeek(weekId)]] as const) {
+      const period = await load.period(coll, id)
+      if (!period || nowMs < period.lockAt) continue
+      const counted = membersAt(space, period.lockAt)
+      const out = period.members.filter((uid) => !counted.includes(uid))
+      if (out.length === 0) continue
+      const path = `spaces/${space.id}/${coll}/${id}`
+      if (!dryRun) await db.doc(path).update({ members: FieldValue.arrayRemove(...out) })
+      log(`${dryRun ? '[dry run] would take' : 'took'} ${out.length} who left before the lock off ${path}`)
+    }
   }
 
   /**
@@ -1175,6 +1203,10 @@ export async function runReminders({
     }
 
     // A failure here is logged and counted, but doesn't hold up the space's reminders.
+    await ensureMembers(space, load).catch((e: unknown) => {
+      summary.errors++
+      log(`space ${space.id} members failed: ${message(e)}`)
+    })
     await ensureResults(space, load, stored).catch((e: unknown) => {
       summary.errors++
       log(`space ${space.id} results failed: ${message(e)}`)

@@ -143,6 +143,8 @@ export function dealNow(deal: Deal, space: Space, nowMs: number, weeks?: Array<W
 export function weekOwnScore(entry: DealPeriod, space: Pick<Space, 'latePenalty'>, live?: { data: WeekData; score: number | null } | null): number | null {
   if (entry.score === null) return null
   if (live && live.data.weekId === entry.id && live.score !== null) return live.score
+  // Cut off at 0 by the missed reviews: what the week itself scored isn't known.
+  if (entry.score === 0 && entry.missed) return null
   return Math.min(100, entry.score + space.latePenalty * (entry.missed ?? 0))
 }
 
@@ -225,8 +227,9 @@ export function dealNote(
     if (entry?.why === 'left') return { text: `${mine ? 'You weren’t' : `${w.name} wasn’t`} in ${label}, so it counts as a miss. That ${ends}` }
     const score = end.score ?? entry?.score ?? 0
     const missed = entry?.missed ?? 0
-    if (missed > 0 && entry) {
-      const own = ctx.own?.(entry) ?? Math.min(100, score + ctx.latePenalty * missed)
+    // Cut off at 0%, the week's own score isn't known: only the 0% then.
+    const own = missed > 0 && entry ? (ctx.own?.(entry) ?? (score > 0 ? Math.min(100, score + ctx.latePenalty * missed) : null)) : null
+    if (own !== null) {
       return {
         text: `${cap(label)} was ${pct(score)} for ${theDeal(w)}: ${pct(own)}, minus ${ctx.latePenalty * missed} for ${missedReviews(missed)}. That’s under ${ctx.threshold}%, so it ${ends}`,
       }

@@ -212,6 +212,10 @@ describe('the deal-end push', () => {
     expect(after(lost(82, { missed: 2 }), at)[0]).toBe(
       'a | Your deal ended | The week of Nov 16 in Film Club was 82% for your deal (92%, minus 10 for 2 missed reviews). Pay up to Sam and Kim: Coffee for a week.',
     )
+    // Cut off at 0% by the missed review: the week's own score (0 to 5) isn't known, so it isn't made up.
+    expect(after(lost(0, { missed: 1 }), at)[0]).toBe(
+      'a | Your deal ended | The week of Nov 16 in Film Club was 0%. Pay up to Sam and Kim: Coffee for a week.',
+    )
     expect(after(lost(null, { why: 'judge' }), at)).toEqual([
       'a | Your deal ended | You judged the week of Nov 16 in Film Club, so it counts as a miss. Pay up to Sam and Kim: Coffee for a week.',
       'b | Lena’s deal ended | Lena judged the week of Nov 16 in Film Club, so it counts as a miss. Lena owes you: Coffee for a week.',

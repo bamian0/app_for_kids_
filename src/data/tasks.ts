@@ -6,7 +6,8 @@ import { decodeCancels } from '../domain/decode.ts'
 import { MAX_SUBTASKS } from '../domain/ids.ts'
 import type { Subtask, Task } from '../domain/types.ts'
 
-/** Task and step ids, as the rules check them (also review mark keys and check-off keys). */
+/** Task and step ids (also review mark keys and check-off keys). The rules also refuse a task id that starts with `_`,
+ *  since friends' marks couldn't be stored under one like `__x__`; the app's own ids start with a letter (newTaskId). */
 export const TASK_ID = /^[A-Za-z0-9_-]{1,64}$/
 
 export interface StoredTask {

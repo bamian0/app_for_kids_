@@ -47,6 +47,7 @@ import {
   streakWaiting,
   streaksWaitOnMe,
   waitingOnYouFooter,
+  weekOwnScore,
   WITHDRAW_CONFIRM,
   yourDealFooter,
 } from './deals.ts'
@@ -509,6 +510,11 @@ describe('a deal’s screen', () => {
     expect(periodDetail('week', miss(W1, null, { why: 'left' }), null)).toBe('Left · counts as a miss')
     expect(periodDetail('week', miss(W1, 0, { why: 'empty' }), null)).toBe('Nothing planned · 0%')
     expect(periodDetail('week', miss(W1, 87, { missed: 1 }), 92)).toBe('87% · 92%, 1 missed review')
+    // Cut off at 0% by a missed review: the week's own score (0 to 5) isn't known, so it isn't made up.
+    expect(weekOwnScore(miss(W1, 87, { missed: 1 }), { latePenalty: 5 })).toBe(92)
+    expect(weekOwnScore(miss(W1, 0, { missed: 1 }), { latePenalty: 5 })).toBeNull()
+    expect(weekOwnScore(miss(W1, 0), { latePenalty: 5 })).toBe(0)
+    expect(periodDetail('week', miss(W1, 0, { missed: 1 }), null)).toBe('0%')
     expect(periodDetail('week', pass(W1, 90.5), null)).toBe('90%')
   })
 

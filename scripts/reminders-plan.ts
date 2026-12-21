@@ -1081,8 +1081,9 @@ function dealCopy(ctx: Context, c: DealCandidate): { title: string; body: string
       if (why === 'judge') return { title: 'Your deal ended', body: `You judged ${label} in ${space.name}, so it counts as a miss. ${payUp}` }
       const score = end.score ?? 0
       const missed = deal.track?.find((e) => e.id === end.period)?.missed ?? 0
+      // At 0% the week's own score can't be told from the deal's (the missed reviews cut it off there): just the 0%.
       const was =
-        missed > 0
+        missed > 0 && score > 0
           ? `was ${formatPercent(score)} for your deal (${formatPercent(score + space.latePenalty * missed)}, ${missedText(space, missed)})`
           : `was ${formatPercent(score)}`
       return { title: 'Your deal ended', body: `${capital(label)} in ${space.name} ${was}. ${payUp}` }

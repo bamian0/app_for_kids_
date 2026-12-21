@@ -176,6 +176,57 @@ describe('deal results', () => {
     expect(judged.ended).toEqual({ outcome: 'lost', at: ts(at('2026-12-12T00:00:00Z')), period: '2026-12-07', score: null })
   })
 
+  // The space doc keeps only a person's last leave, so who was in at an earlier lock can't be worked out later on.
+  it('who is in a deal is written down after its first lock, and a second leave changes nobody’s debt', async () => {
+    await seedSpace(db, 's1', ['a', 'b', 'c'], { hasDeals: true })
+    await people(['a', 'b', 'c'])
+    await settledBefore('s1', ['2026-10'])
+    await seedDeal('s1', 'a', 1, ['b', 'c'], running({ count: 1 }))
+    // Kim agreed, left on Monday Nov 2 (the lists lock that midnight) and came back on Tuesday: not in the deal.
+    await seedWeek(db, 's1', '2026-11-02', { members: ['a', 'b'], plans: { a: 1, b: 1 }, submittedBy: ['a', 'b'], reviews: allReviews(['a', 'b']) })
+    await db.doc('spaces/s1').update({ 'leftAt.c': ts(at('2026-11-02T20:00:00Z')), 'joinedAt.c': ts(at('2026-11-03T08:00:00Z')) })
+    await runReminders({ db, send: noPush, nowMs: at('2026-11-02T21:17:00Z'), log: quiet })
+    expect(await deal('s1', 'a_1')).not.toHaveProperty('parties')
+    await runReminders({ db, send: noPush, nowMs: at('2026-11-03T09:17:00Z'), log: quiet })
+    expect((await deal('s1', 'a_1')).parties).toEqual(['b'])
+    // Kim leaves again on Friday: from the space doc alone they'd now look as if they had been there all along.
+    await db.doc('spaces/s1').update({ memberIds: ['a', 'b'], 'leftAt.c': ts(at('2026-11-06T12:00:00Z')) })
+    const push = fakePush()
+    await runReminders({ db, send: push.send, nowMs: at('2026-11-07T10:17:00Z'), log: quiet })
+    const won = await deal('s1', 'a_1')
+    expect(won.ended).toMatchObject({ outcome: 'won', period: '2026-11-02' })
+    expect(won.parties).toEqual(['b'])
+    expect(push.lines().filter((l) => l.includes('made it'))).toEqual([
+      'a | You made it: 1 week at 90%+ | Your deal in s1 is done. Collect from Sam: Dinner, on us.',
+      'b | Lena made it | 1 week at 90%+ in s1. You owe Lena: Dinner, on us.',
+    ])
+  })
+
+  it('someone who was out at the lock but stayed on the week can’t cost anyone a missed review by leaving again', async () => {
+    const play = async (honest: boolean) => {
+      await clear()
+      await seedSpace(db, 's1', ['a', 'b', 'c'], { hasDeals: true })
+      await settledBefore('s1', ['2026-10'])
+      await seedDeal('s1', 'a', 1, ['b'], running({ count: 1, agreed: agreed('b') }))
+      // Kim leaves on Monday evening without taking themselves off the week (the app always does), and is back on
+      // Tuesday. The app never asks Lena to review them, and she doesn't.
+      const members = honest ? ['a', 'b'] : ['a', 'b', 'c']
+      await seedWeek(db, 's1', '2026-11-02', { members, plans: { a: 1, b: 1, ...(honest ? {} : { c: 1 }) }, submittedBy: ['a', 'b'], reviews: allReviews(['a', 'b']) })
+      await db.doc('spaces/s1').update({ 'leftAt.c': ts(at('2026-11-02T20:00:00Z')), 'joinedAt.c': ts(at('2026-11-03T08:00:00Z')) })
+      const logs: string[] = []
+      await runReminders({ db, send: noPush, nowMs: at('2026-11-03T09:17:00Z'), log: (m) => logs.push(m) })
+      expect((await db.doc('spaces/s1/weeks/2026-11-02').get()).get('members')).toEqual(['a', 'b'])
+      expect(logs.filter((l) => l.includes('left before the lock'))).toEqual(honest ? [] : ['took 1 who left before the lock off spaces/s1/weeks/2026-11-02'])
+      // Friday, after everyone's reviews, Kim leaves again.
+      await db.doc('spaces/s1').update({ memberIds: ['a', 'b'], 'leftAt.c': ts(at('2026-11-06T22:00:00Z')) })
+      await runReminders({ db, send: noPush, nowMs: at('2026-11-07T03:17:00Z'), log: quiet })
+      return (await deal('s1', 'a_1')).track
+    }
+    const honest = await play(true)
+    expect(honest).toEqual([{ id: '2026-11-02', result: 'pass', score: 100 }])
+    expect(await play(false)).toEqual(honest)
+  })
+
   it('weeks: 5 pending weeks → 4 loads this run, the rest the next', async () => {
     await seedSpace(db, 's1', ['a', 'b', 'c'], { hasDeals: true })
     await settledBefore('s1', ['2026-10', '2026-11'])
@@ -192,7 +243,7 @@ describe('deal results', () => {
     expect(won.ended).toMatchObject({ outcome: 'won', period: '2026-11-30' })
   })
 
-  it('a week’s load is shared with the scores writer: the deal adds its query and its write’s re-read', async () => {
+  it('a week’s load is shared with the scores writer: the deal adds its query, its write’s re-read and the month’s list', async () => {
     const night = at('2026-11-14T03:17:00Z')
     const reads = async (withDeal: boolean) => {
       await clear()
@@ -205,7 +256,7 @@ describe('deal results', () => {
       return (await runReminders({ db, send: noPush, nowMs: night, log: quiet })).reads
     }
     const base = await reads(false)
-    expect(await reads(true)).toBe(base + 2)
+    expect(await reads(true)).toBe(base + 3)
     expect((await deal('s1', 'a_1')).track).toHaveLength(2)
   })
 
@@ -518,7 +569,7 @@ describe('the deal pushes', () => {
     await seedSpace(db, 's1', ['a', 'b', 'c'], { hasDeals: true })
     await people(['a', 'b', 'c'])
     await settledBefore('s1', ['2026-10'])
-    await seedDeal('s1', 'a', 1, ['b', 'c'], running({ count: 4, checkedAt: ts(at('2026-10-31T00:00:00Z')) }))
+    await seedDeal('s1', 'a', 1, ['b', 'c'], running({ count: 4, parties: ['b', 'c'], checkedAt: ts(at('2026-11-03T03:17:00Z')) }))
     await playWeek('s1', '2026-11-02', ['a', 'b', 'c'])
     await scoresWritten(db, 's1', ['2026-10-26'])
     const reads: Record<string, number> = {}
@@ -527,9 +578,10 @@ describe('the deal pushes', () => {
     reads.close = (await runReminders({ db, send: noPush, nowMs: at('2026-11-07T10:17:00Z'), log: quiet })).reads
     reads.after = (await runReminders({ db, send: noPush, nowMs: at('2026-11-07T11:17:00Z'), log: quiet })).reads
     console.log(`deals reads: ${JSON.stringify(reads)}`)
-    // Night: spaces, results, scores marker, the open deals (1). Day: + the recent ends query and the stakes query.
-    expect(reads.night).toBe(4)
-    expect(reads.day).toBe(6)
+    // Night: spaces, results, scores marker, the open deals (1), this week and the month's list (who is in them).
+    // Day: + the recent ends query and the stakes query.
+    expect(reads.night).toBe(6)
+    expect(reads.day).toBe(8)
     expect(reads.after).toBeLessThan(reads.close)
   })
 

@@ -1,0 +1,630 @@
+/* Health: the week's rings, water in glasses, sugar in cubes, workouts as checklists. Tokens come from the design system. */
+
+/* ---------- The week ---------- */
+
+.h-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  margin: -2px calc(8px + var(--ui-safe-right)) 18px calc(8px + var(--ui-safe-left));
+}
+.h-week__day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 0 2px;
+  border-radius: 16px;
+  -webkit-tap-highlight-color: transparent;
+}
+.h-week__letter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  font: 600 12px/1 var(--font);
+  color: var(--secondary-label);
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+.h-week__day.is-today .h-week__letter {
+  color: var(--label);
+}
+.h-week__day.is-selected .h-week__letter {
+  background: var(--label);
+  color: var(--on-label);
+}
+.h-week__day:disabled {
+  opacity: 0.45;
+}
+.h-week__day .ui-ring {
+  transition: transform 0.35s var(--ease-out);
+}
+.h-week__day:active .ui-ring {
+  transform: scale(0.92);
+}
+
+/* ---------- Shared type ---------- */
+
+.h-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font: 400 15px/20px var(--font);
+  letter-spacing: -0.006em;
+  color: var(--secondary-label);
+}
+.h-value {
+  font: 700 34px/40px var(--font);
+  letter-spacing: -0.024em;
+  color: var(--label);
+  white-space: nowrap;
+}
+.h-value small {
+  font: 400 17px/22px var(--font);
+  letter-spacing: -0.012em;
+  color: var(--secondary-label);
+}
+.h-line {
+  font: 400 13px/18px var(--font);
+  color: var(--secondary-label);
+}
+
+/* ---------- Water ---------- */
+
+.h-card {
+  padding: 14px 16px 14px;
+  border-radius: var(--radius-group);
+  background: var(--secondary-system-grouped-background);
+  box-shadow: var(--card-shadow);
+}
+.h-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.h-card__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.h-card__buttons {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.h-round {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.h-round--gray {
+  background: var(--tertiary-system-fill);
+  color: var(--label);
+}
+.h-round--filled {
+  width: 54px;
+  height: 54px;
+  background: var(--label);
+  color: var(--on-label);
+}
+.h-round[data-pressed] {
+  transform: scale(0.9);
+  transition-duration: 0.1s;
+}
+.h-round:disabled {
+  opacity: 0.35;
+}
+
+.h-glasses {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 28px));
+  justify-content: space-between;
+  gap: 4px;
+  margin: 14px 0 9px;
+}
+.h-glass {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.h-glass__back {
+  fill: var(--quaternary-system-fill);
+}
+.h-glass__rim {
+  fill: none;
+  stroke: var(--system-gray3);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.h-glass[data-full] .h-glass__rim {
+  stroke: transparent;
+}
+.h-glass__water {
+  transition: transform 0.7s cubic-bezier(0.3, 1.35, 0.45, 1), fill 0.6s ease;
+}
+.h-glass__water:not([data-level]) {
+  visibility: hidden;
+  transition: transform 0.35s ease, visibility 0s linear 0.35s;
+}
+.h-glass__water[data-level] .h-glass__surface {
+  transform-origin: 12px 3px;
+  animation: h-slosh 0.95s ease-out both;
+}
+@keyframes h-slosh {
+  0% { transform: rotate(0) }
+  22% { transform: rotate(-9deg) }
+  46% { transform: rotate(6deg) }
+  70% { transform: rotate(-3deg) }
+  100% { transform: rotate(0) }
+}
+
+/* ---------- Food ---------- */
+
+.h-meters {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 14px 0 15px;
+}
+.h-meters.is-one {
+  grid-template-columns: minmax(0, 1fr);
+}
+.h-meters::after {
+  content: "";
+  position: absolute;
+  left: 16px;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--separator);
+  transform: scaleY(0.5);
+  transform-origin: bottom;
+}
+.h-meter {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0 14px 0 16px;
+}
+.h-meter + .h-meter {
+  border-left: 0.5px solid var(--separator);
+}
+.h-meter .h-line {
+  margin-top: 7px;
+}
+.h-meter__bar {
+  display: flex;
+  align-items: center;
+  height: 24px;
+  margin-top: 4px;
+}
+.h-meter__bar .ui-progress {
+  width: 100%;
+  height: 8px;
+  border-radius: 4px;
+}
+
+.h-cubes {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 24px;
+  margin: 4px 0 0 -1px;
+}
+.h-cube {
+  display: block;
+  flex-shrink: 1;
+  min-width: 0;
+  overflow: visible;
+}
+.h-cube path {
+  stroke-linejoin: round;
+}
+.h-cube__ghost {
+  fill: none;
+  stroke: var(--system-gray4);
+  stroke-width: 1.2;
+}
+.h-cube__top { fill: var(--cube-top) }
+.h-cube__left { fill: var(--cube-left) }
+.h-cube__right { fill: var(--cube-right) }
+.h-cube__edge {
+  fill: none;
+  stroke: var(--cube-edge);
+  stroke-width: 1.1;
+}
+:root {
+  /* Water is the one thing here with a colour of its own: the prism's sky, held back. */
+  --water: color-mix(in oklab, var(--iris-5) 78%, var(--system-gray));
+  --cube-top: #ffffff;
+  --cube-left: #d9d9df;
+  --cube-right: #b4b4bc;
+  --cube-edge: #8e8e96;
+}
+:root[data-theme="dark"] {
+  --cube-top: #ffffff;
+  --cube-left: #c9c9d0;
+  --cube-right: #95959d;
+  --cube-edge: transparent;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --cube-top: #ffffff;
+    --cube-left: #c9c9d0;
+    --cube-right: #95959d;
+    --cube-edge: transparent;
+  }
+}
+.h-cube__solid {
+  animation: h-drop 0.5s cubic-bezier(0.34, 1.5, 0.6, 1) both;
+}
+@keyframes h-drop {
+  from { transform: translateY(-9px); opacity: 0 }
+  40% { opacity: 1 }
+  to { transform: translateY(0); opacity: 1 }
+}
+.h-cubes__more {
+  margin-left: 4px;
+  font: 600 13px/18px var(--font);
+  color: var(--label);
+}
+
+.h-food .ui-row__main {
+  align-items: flex-start;
+}
+.h-food__end {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  align-items: flex-end;
+  font: 400 17px/22px var(--font);
+  letter-spacing: -0.012em;
+  color: var(--label);
+}
+.h-food__sugar {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font: 400 15px/20px var(--font);
+  letter-spacing: -0.006em;
+  color: var(--secondary-label);
+}
+
+/* ---------- Training ---------- */
+
+.h-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.h-dots__row {
+  display: inline-flex;
+  gap: 4px;
+}
+.h-dots__row i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--system-gray4);
+  transition: background-color 0.3s ease;
+}
+.h-dots__row i.is-on {
+  background: var(--label);
+}
+.h-dots__text {
+  font: 400 15px/20px var(--font);
+  color: var(--secondary-label);
+}
+
+.h-workout {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px 12px;
+}
+.h-workout::after {
+  content: "";
+  position: absolute;
+  left: 16px;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--separator);
+  transform: scaleY(0.5);
+  transform-origin: bottom;
+}
+.h-workout__icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--tertiary-system-fill);
+}
+.h-workout__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.h-workout__name {
+  font: 600 20px/25px var(--font);
+  letter-spacing: -0.017em;
+}
+.h-workout__menu {
+  margin-right: -7px;
+}
+.h-ex__press {
+  border: 0;
+  margin: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.h-ex:has(.h-ex__press:active),
+.h-find:has(.h-ex__press:active) {
+  background: var(--row-highlight);
+  transition: none;
+}
+
+.h-pick .m-note__text {
+  margin-bottom: 14px;
+}
+.h-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.h-chips button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 0 17px;
+  border-radius: 999px;
+  background: var(--tertiary-system-fill);
+  color: var(--label);
+  font: 600 16px/20px var(--font);
+  letter-spacing: -0.01em;
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  -webkit-tap-highlight-color: transparent;
+}
+.h-chips button:active {
+  transform: scale(0.95);
+}
+.h-chips--ideas {
+  justify-content: flex-start;
+  margin: -14px calc(var(--gutter) + var(--ui-safe-right)) 30px calc(var(--gutter) + var(--ui-safe-left));
+}
+.h-chips--ideas button {
+  min-height: 40px;
+  padding: 0 14px 0 11px;
+  background: var(--secondary-system-grouped-background);
+  font-weight: 500;
+  font-size: 15px;
+}
+
+/* ---------- Sheets ---------- */
+
+.h-stepper .ui-row__main {
+  gap: 12px;
+}
+.h-stepper__value {
+  flex-shrink: 0;
+  font: 600 17px/22px var(--font);
+  letter-spacing: -0.012em;
+}
+.h-stepper__buttons {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  border-radius: 999px;
+  background: var(--tertiary-system-fill);
+}
+.h-stepper__buttons button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 36px;
+  position: relative;
+  color: var(--label);
+  -webkit-tap-highlight-color: transparent;
+}
+/* 44pt to the finger, 36 to the eye. */
+.h-stepper__buttons button::before {
+  content: "";
+  position: absolute;
+  inset: -4px 0;
+}
+.h-stepper__buttons button:active svg {
+  transform: scale(0.82);
+}
+.h-stepper__buttons button:disabled {
+  color: var(--tertiary-label);
+}
+.h-stepper__buttons i {
+  width: 1px;
+  height: 18px;
+  background: var(--separator);
+}
+
+.h-search {
+  position: relative;
+  margin: 4px calc(var(--gutter) + var(--ui-safe-right)) 24px calc(var(--gutter) + var(--ui-safe-left));
+}
+.h-search > .ui-icon {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 14px;
+  color: var(--secondary-label);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.h-search .ui-field {
+  padding-left: 42px;
+  border-radius: 999px;
+}
+.h-find {
+  padding-right: 0;
+}
+.h-find__add {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  width: 58px;
+  height: 52px;
+  color: var(--label);
+  -webkit-tap-highlight-color: transparent;
+}
+.h-find__add::before {
+  content: "";
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--tertiary-system-fill);
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.h-find__add:active::before {
+  transform: scale(0.86);
+}
+.h-find__add svg {
+  position: relative;
+}
+
+.h-detail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 26px 24px 22px;
+  text-align: center;
+}
+.h-detail__icon {
+  margin-bottom: 10px;
+}
+.h-detail__big {
+  font: 700 28px/34px var(--font);
+  letter-spacing: -0.02em;
+}
+.h-detail__text {
+  max-width: 290px;
+  font: 400 15px/20px var(--font);
+  letter-spacing: -0.006em;
+  color: var(--secondary-label);
+  text-wrap: balance;
+}
+.h-pile {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 5px;
+  max-width: 236px;
+  margin-bottom: 14px;
+}
+.h-pile__cube {
+  animation: h-fall 0.55s cubic-bezier(0.34, 1.45, 0.6, 1) both;
+}
+.h-pile__cube .h-cube__solid {
+  animation: none;
+}
+@keyframes h-fall {
+  from { transform: translateY(-34px) rotate(-8deg); opacity: 0 }
+  45% { opacity: 1 }
+  to { transform: none; opacity: 1 }
+}
+.h-with {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 13px 16px 16px;
+}
+.h-with .ui-progress {
+  height: 8px;
+  border-radius: 4px;
+}
+.h-with__line {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font: 600 17px/22px var(--font);
+}
+.h-with__line small {
+  font: 400 15px/20px var(--font);
+  color: var(--secondary-label);
+}
+
+.h-private {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  margin: 0 24px 26px;
+  font: 400 13px/18px var(--font);
+  color: var(--secondary-label);
+}
+
+.h-sample {
+  margin: -16px 32px 26px;
+  font: 400 13px/18px var(--font);
+  text-align: center;
+  color: var(--secondary-label);
+}
+
+.h-aim {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 18px 24px 20px;
+}
+.h-aim__now {
+  font: 700 34px/38px var(--font);
+  letter-spacing: -0.024em;
+}
+.h-aim__now small {
+  margin-left: 3px;
+  font: 400 17px/22px var(--font);
+  letter-spacing: -0.012em;
+  color: var(--secondary-label);
+}
+.h-aim__best {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .h-glass__water,
+  .h-round,
+  .h-chips button {
+    transition: none;
+  }
+  .h-glass__water[data-level] .h-glass__surface,
+  .h-cube__solid,
+  .h-pile__cube {
+    animation: none;
+  }
+}

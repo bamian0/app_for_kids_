@@ -124,6 +124,11 @@
   min-width: min(80px, calc((100vw - 48px) / 4));
   padding: 0 6px;
 }
+/* Five fill it edge to edge. */
+.ui-tab-bar__items[data-count="5"] .ui-tab-bar__item {
+  min-width: min(76px, calc((100vw - 48px) / 5));
+  padding: 0 2px;
+}
 .ui-tab-bar__glyph {
   position: relative;
   display: inline-flex;

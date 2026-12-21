@@ -40,6 +40,12 @@ export const FIRST_RESULTS_MONTH: MonthId = '2026-10'
  *  keeps its stakes; the reminders job may record a later month (public/config.dealsFrom) from the first deal. Code
  *  takes `dealsFrom` as a value (the functions below default to this), never decides by the constant alone. */
 export const DEALS_FROM_MONTH: MonthId = '2026-11'
+
+/**
+ * What a phone takes until it has read what is recorded (its first session, or offline without a copy): the month the
+ * ship records (SPEC §12.15). It goes with DEALS_SHIPPED_AT in scripts/reminders.ts; a test keeps the two together.
+ */
+export const DEALS_FROM_ASSUMED: MonthId = '2027-01'
 /** A freeze made this close before a month's completion still counts as made at completion: the rules' hour of
  *  slack plus the anchor's DST hour. */
 export const HOUSE_SLACK_MS = 2 * 3_600_000

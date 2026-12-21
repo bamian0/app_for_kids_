@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useSyncExternalStore } from 'react'
 import { now } from '../domain/clock.ts'
 import { isGoalId } from '../domain/shared.ts'
+import { DEALS_FROM_ASSUMED } from '../domain/stakes.ts'
 import type {
   Checkin,
   Deal,
@@ -303,13 +304,13 @@ export type { StakesInput } from './stakes.ts'
  * the `dealsFrom` every screen that decides by month passes on (stakesDebts, monthHasStakes, oldStakesMonth): the
  * recorded month (the reminders job writes it once, from the first deal; an earlier one reads as DEALS_FROM_MONTH);
  * null when nothing valid is recorded (then the month in progress keeps its stakes: cutoverAt takes the month after
- * it); undefined until known (no answer yet, or offline without this device's copy: cutoverAt takes the floor).
+ * it); until known (no answer yet, or offline without this device's copy) the month the ship records, DEALS_FROM_ASSUMED.
  * This device's copy answers first, then one getDoc per session (store key `config|dealsFrom`).
  */
-export function useDealsFrom(): MonthId | null | undefined {
+export function useDealsFrom(): MonthId | null {
   const { uid } = useAuth()
   const live = useLive<DealsFromRecord>(uid ? DEALS_FROM_KEY : null, startDealsFrom)
-  return live.data?.month
+  return live.data ? live.data.month : DEALS_FROM_ASSUMED
 }
 
 const NO_DEALS: Live<DealsView> = Object.freeze({ data: Object.freeze({ open: {}, ended: [] }) as DealsView, loading: false, error: null })

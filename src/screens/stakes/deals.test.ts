@@ -195,7 +195,7 @@ describe('the stakes card: your block', () => {
         expect(octoberHeader(oldMonth!)).toBe('November’s stakes')
         expect(octoberFooter(oldMonth!)).toBe('These count for November, as agreed by now. From December nothing renews on its own: make a deal.')
       }
-      // Not read yet (loading, offline without this device's copy): the floor, as before.
+      // Given nothing (the job's tests): the floor.
       expect(oldStakesMonth(SP, t, null, null, cutoverAt(SP, t, undefined))).toBeNull()
     }
     // After a ship in time (recorded November), November has no window.

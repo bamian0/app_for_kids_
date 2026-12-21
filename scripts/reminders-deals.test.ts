@@ -3,10 +3,12 @@
 // is in scripts/reminders-deals-sweep-*.test.ts.
 import { DateTime } from 'luxon'
 import { describe, expect, it } from 'vitest'
+import { DEALS_FROM_ASSUMED, dealsFromAt } from '../src/domain/stakes.ts'
 import { DEFAULT_SCHEDULE, monthlyBounds, weekBounds, weekIdsInMonth } from '../src/domain/time.ts'
 import type { Deal, Mark, MemberStakes, MonthId, MonthlyData, MonthResults, PairTerms, Space, TermsInForce, UID, WeekData, WeekId, WeekSchedule } from '../src/domain/types.ts'
 import { planSpace as oraclePlanSpace, type SpaceInput as OracleSpaceInput } from './reminders-predeals-oracle.ts'
 import { dealCandidates, planSpace, stakesCandidates, type PlanResult, type Reminder, type SpaceInput } from './reminders-plan.ts'
+import { DEALS_SHIPPED_AT } from './reminders.ts'
 
 const HOUR = 3_600_000
 const DAY = 24 * HOUR
@@ -380,5 +382,14 @@ describe('from the cutover', () => {
     expect(stakesCandidates(four, { b: lines2 }, at)).toEqual([])
     // With dealsFrom December, November's changes are stakes as before.
     expect(stakesCandidates(four, { b: lines2 }, at, '2026-12').map((c) => [c.friend, c.tiers])).toEqual([['a', undefined], ['c', undefined], ['d', undefined]])
+  })
+})
+
+describe('the ship (SPEC §12.15)', () => {
+  it('records the month phones assume until they have read it; a mistyped time fails here, not silently in the job', () => {
+    // Null until the commit that ships deals: then any time in the planned window.
+    for (const t of DEALS_SHIPPED_AT === null ? ['2026-12-22T06:00:00Z', '2026-12-25T09:59:00Z'] : [DEALS_SHIPPED_AT]) {
+      expect(dealsFromAt({ timezone: 'UTC' }, Date.parse(t)), t).toBe(DEALS_FROM_ASSUMED)
+    }
   })
 })

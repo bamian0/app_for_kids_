@@ -191,7 +191,7 @@ function readDealsFrom(): Promise<DealsFromRecord> {
 }
 
 /** useDealsFrom's source: this device's copy of public/config first (so a later session knows at once), then the
- *  session's read of it; on an error with nothing known, no data (the screens then take DEALS_FROM_MONTH). */
+ *  session's read of it; on an error with nothing known, no data (useDealsFrom then gives DEALS_FROM_ASSUMED). */
 export const startDealsFrom: Start<DealsFromRecord> = (emit) => {
   let live = true
   let read = false

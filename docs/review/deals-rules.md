@@ -48,8 +48,50 @@ matters is in `tests/rules/deals.test.ts`.
 - **Test**: "every list can be reviewed" in `deals.test.ts` (failed before, passes now). It also checks that every
   kind of id that is still accepted can really be marked.
 
+### 2. Leaving twice rewrites who was in: **worked, for others** (the job and `src/domain`)
+
+- **Why it's possible**: the space doc keeps only a person's *last* leave and join. Who was in the space at an
+  earlier lock (`membersAt`) is worked out from that, again and again, until the deal ends and after. Someone who
+  was out at the lock (left before it, came back after) and then leaves once more has a last leave that is after the
+  lock, so from then on they count as having been in.
+- **a) Turning a friend's win into a loss.** Bob is about to owe Alice. He plans a task, leaves the space before the
+  lock without taking himself off the week (the rules allow that; the app always does both), and joins again
+  after it. The app never asks Alice to review him. She submits her reviews, then Bob leaves again. Now
+  he counts, and Alice has "missed" his review: minus 5 points.
+  - A weeks deal: 90% became 85%, **won became lost**, and Bob, who owed a dinner, is owed the penalty.
+  - A months deal is worse, because the job recounts every week at the month's end: Alice had a perfect month
+    (100%), did everything the app asked, and it was recorded as **80%, lost**, "minus 20 for 4 missed reviews".
+  - The month's own result has the same weakness today, without deals.
+- **b) Choosing a side afterwards.** A friend who agreed but sat out the start isn't in the deal (§12.2). If Alice loses, they
+  leave once more and are owed the penalty; if she wins, they don't, and owe nothing. Needs only the app's own buttons.
+- **c) Making someone owe.** The other way round: Alice owns the space and wins. She removes a friend who had sat out
+  the start, and that friend now owes her the reward.
+- **d) Without anyone cheating.** The start's lock is also worked out again, from the space's current times. In an ended deal,
+  the owner moving the lock from Monday midnight to 6 PM put a friend who had left that Monday at 8 PM back in the deal.
+- **How I know**: a, b and c were each played through the rules and the real job, next to an honest twin; the lines above
+  are from the job's `track` and its pushes. b again with the app's whole leave, and d, from the app's own `dealState` on the
+  stored docs.
+- **Why not in the rules**: they can't tell the two histories apart either, and the only rule that would help (a leave must
+  also take you off every unlocked week) would refuse leaves today's app can send, and could keep an honest
+  person from leaving. Fix below. Guard tests added: no client can write the `parties` field the fix needs, or
+  change who took part in a week or a list once it has locked.
+
 ## For others
 
+- **Finding 2, for the job (`scripts/reminders.ts`) and `src/domain/deals.ts`**: write down who was in, once, at the job's
+  first run after a lock, and never work it out again. No rules change is needed.
+  1. When a deal's first lock has passed, stamp `parties` (the uids `partiesOf` gives then) beside `start`. `decodeDeal`
+     reads it, and `dealState` uses it instead of `partiesOf` when it's there. Fixes b, c and d, also after the deal has
+     ended.
+  2. In a space with deals, at the first run after a week's or monthly list's lock, take out of its `members`
+     whoever `membersAt(space, its lockAt)` leaves out. Then nobody can be charged for not reviewing them, whatever
+     they do later. Fixes a, for month results too. A leave between the lock and that run changes nothing that matters: from then on
+     the app does ask for the review.
+  - Don't use `formerJoinedAt` for this: it opens the opposite hole (someone really in the deal could shed their debt by
+    leaving twice after the lock), and a leave may omit it.
+- **`dealCopy` in `scripts/reminders-plan.ts`**, a small text slip seen on the way: a 0% week with a missed review reads "was 0% for your
+  deal (5%, minus 5 for a missed review)". The 5% is the deal score plus the penalty, which is wrong when the score was cut off
+  at 0.
 - `src/data/tasks.ts`: `TASK_ID` ("as the rules check them") still allows a leading `_`. Harmless, since the
   app never makes such an id, but the comment is no longer true: `/^[A-Za-z0-9-][A-Za-z0-9_-]{0,63}$/`. That pattern is
   also used for step ids, which may still start with `_` in the rules. `docs/SPEC.md` line 129 lists the old one.

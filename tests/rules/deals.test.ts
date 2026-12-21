@@ -753,3 +753,45 @@ describe('deals: every list can be reviewed', () => {
     }
   })
 })
+
+// The space doc keeps only a person's last leave and join, so who was in at an earlier lock can look different after
+// they leave once more. The record that can't be rewritten has to be the job's (docs/review/deals-rules.md, finding 2).
+describe('deals: who was in at a lock is not a client\'s to write', () => {
+  test('nobody writes a deal\'s parties: not with the proposal, not later', async () => {
+    await setup()
+    await allDenied({
+      'proposed with parties': () => propose(db('alice'), proposal('alice', 1, ['bob', 'carol'], 'group', 'group', { parties: ['bob'] })),
+      'parties instead of a key': () => propose(db('alice'), { ...omit(proposal('alice', 1, ['bob', 'carol']), 'settled'), parties: ['bob'] }),
+    })
+    for (const [tag, d] of [['waiting', storedDeal()], ['running', agreedDeal({ parties: ['bob', 'carol'] })], ['lost', agreedDeal({ parties: ['bob'], ended: LOST })]] as const) {
+      await setup({}, { 'deals/alice_1': d })
+      for (const who of ['alice', 'bob', 'dan']) {
+        const ref = dealRef(db(who))
+        await allDenied({
+          [`${tag}, ${who}: parties`]: () => updateDoc(ref, { parties: ['carol'] }),
+          [`${tag}, ${who}: parties emptied or dropped`]: () => updateDoc(ref, { parties: 'parties' in d ? deleteField() : [] }),
+          [`${tag}, ${who}: a tap with parties`]: () => updateDoc(ref, new FieldPath('off', who), serverTimestamp(), 'parties', []),
+          [`${tag}, ${who}: a mark with parties`]: () => updateDoc(ref, new FieldPath('settled', 'bob'), { settled: true, by: who, at: serverTimestamp() }, 'parties', ['bob', 'dan']),
+        })
+      }
+    }
+  })
+
+  test('nobody rewrites who took part in a week or a monthly list once it has locked', async () => {
+    const left = without(['carol'])
+    for (const phase of ['active', 'review', 'closed'] as const) {
+      await setup(left, { 'weeks/2026-12-21': weekDoc(phase, S1), 'monthly/2026-12': monthlyDoc(phase, S1, ['dan']) })
+      for (const who of ['alice', 'bob', 'carol']) {
+        for (const period of ['weeks/2026-12-21', 'monthly/2026-12']) {
+          const ref = doc(db(who), `spaces/s1/${period}`)
+          await allDenied({
+            [`${phase} ${period}, ${who}: without carol`]: () => updateDoc(ref, { members: S1.filter((u) => u !== 'carol') }),
+            [`${phase} ${period}, ${who}: without bob`]: () => updateDoc(ref, { members: S1.filter((u) => u !== 'bob') }),
+            [`${phase} ${period}, ${who}: with someone more`]: () => updateDoc(ref, { members: [...S1, 'erin'] }),
+            [`${phase} ${period}, ${who}: a field of its own`]: () => updateDoc(ref, { counted: ['alice', 'bob'] }),
+          })
+        }
+      }
+    }
+  })
+})

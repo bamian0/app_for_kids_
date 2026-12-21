@@ -623,6 +623,15 @@ test('the October window: October’s stakes read-only, then gone; November owes
     await sheet(lena).getByRole('button', { name: 'Cancel' }).click()
   })
 
+  await test.step('The Spaces list: the house reward while October counts, then no more', async () => {
+    const listed = lena.locator('.s-space-card').first()
+    for (const [when, count] of [['2026-10-26T15:00', 1], ['2026-11-03T10:00', 0]] as const) {
+      await lena.goto(`/?now=${iso(at(when))}`)
+      await expect(listed.locator('.s-space-card__count')).toHaveText('You + 2')
+      await expect(listed.getByText(SPACE.reward)).toHaveCount(count)
+    }
+  })
+
   await test.step('November: October’s rows are gone', async () => {
     await travel(lena, at('2026-11-03T10:00'))
     await expectBlock(lena, 'Nothing at stake')

@@ -70,7 +70,10 @@ ever reads them and the decoder drops anything malformed. No other rule changes,
 
 About 300 everyday foods in household portions from USDA FoodData Central (FNDDS, public domain), with calories, total and
 counted sugar per portion, and search words. Counted sugar: added sugars from the USDA's Food Patterns Equivalents Database
-where it covers the food, all sugar for 100% juice, honey and syrup, none for whole fruit, vegetables, plain milk and yogurt.
+2021-2023, which covers the same foods (`ADD_SUGARS`, teaspoon equivalents per 100 g, 4.2 g each; honey and syrups are in
+it), plus all the sugar of 100% juice, which it lists as fruit but the WHO counts. Whole fruit, vegetables, plain milk and
+yogurt come out as none. Files: https://www.ars.usda.gov/Services/docs.htm?docid=24615 (its pages state no licence; works of
+the US government are generally in the public domain, to be confirmed before shipping).
 Spot-checked by hand against labels: 30 foods, differences listed in the review note.
 
 ## 5. Screens

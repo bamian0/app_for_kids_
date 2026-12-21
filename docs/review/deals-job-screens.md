@@ -16,12 +16,16 @@ One entry per thing checked, added as soon as it is known.
    who has agreed, and a deal that no longer waits, are logged as final and never asked again. Names of people who left
    are still loaded, so nobody reads "a former member" for a friend they made a deal with.
 
-4. **Every deal screen**: looked at all 38 in light and dark at 375 and 430 (the e2e suite's own screenshots, plus the
-   worst case with long texts at 375×667). Nothing cut off, nothing overlapping, no wrong names, no red before a result is
+4. **Every deal screen**: looked at all 60 (the e2e suites' own screenshots) at 375 in light and dark and at 430 in light,
+   a sample at 430 in dark, and the worst case with long texts at 375×667. Nothing cut off, nothing overlapping, no wrong names, no red before a result is
    final. The 14 deal tests behind them pass.
 5. **Provisional against confirmed**: the card says a miss "ends your deal once it’s confirmed" and drops "all 90%+ so
    far" beside it; Call Off disappears then; "running late" shows only after a day. The deal screen, the card and Past
    Deals take the same state (`dealNow`), so they can't disagree.
+6. **The code behind the screens** (`StakesCard`, `StakesScreen`, `DealScreen`, `DealEditorSheet`, `DealHistoryScreen`,
+   `dealActions`, `deals.ts`): read in full. Every action has its confirm, its failure message and a guard against a
+   second tap; a deal that isn't in the loaded lists is looked up in the whole history before "This deal is gone"; the
+   editor asks before throwing changes away; nothing on the card waits for a load.
 
 ## Findings
 
@@ -44,6 +48,10 @@ One entry per thing checked, added as soon as it is known.
    a run in a space with deals, none elsewhere.
 5. **A 0% week with a missed review said it had scored 5% (wording), fixed** in the push, the card and the deal screen:
    at 0% the week's own score isn't known, so only the 0% is shown.
+
+6. **The Spaces list kept promising the old reward (medium), fixed.** Each card shows a trophy with the house reward. From
+   the cutover the house stakes only start new deals, so the list would have said "Dinner, on us" about a space whose own
+   card says "Nothing at stake". The line now shows only while the month in progress still has stakes of its own.
 
 ## For others
 

@@ -6,7 +6,7 @@ import { enablePush, isIOS, isPushEnabled, isStandalone, preloadPushConfig, push
 import { isWeekPaused, pauseView } from '../domain/pause.ts'
 import { boundsFor } from '../domain/schedule.ts'
 import { computeMonth, computeWeek, joinedAfterLock, judgesOf, membersAt, spaceJudges } from '../domain/scoring.ts'
-import { cutoverAt } from '../domain/stakes.ts'
+import { cutoverAt, oldStakesMonth } from '../domain/stakes.ts'
 import { addWeeks, isMonthlyReviewWeek, monthIdForWeek, weekIdFor, weekPhase } from '../domain/time.ts'
 import type { Space, UID, WeekData, WeekId } from '../domain/types.ts'
 import { Avatar, AvatarStack, Button, EmptyState, GlassButton, Icon, Row, ScoreRing, Screen, Section, cx, useAlert, useNav, useSheet, useTabBar, useToast } from '../ui/index.ts'
@@ -213,6 +213,8 @@ function SpaceCard({ space, uid, onOpen }: { space: Space; uid: UID; onOpen: () 
   }
 
   const verdictLine = fresh && verdict ? verdictStatus(fresh, verdict, uid, name, dealsFrom, space.threshold) : null
+  // The house reward, only while this month still has stakes of its own: from deals on it only starts new ones.
+  const oldStakes = oldStakesMonth(space, nowMs, weekDoc, month.data?.monthly?.monthly, dealsFrom) !== null
   const seen = (key: string) => readLocal(key) !== null
   const request = space.pause
   const pause = request ? pauseView(space, uid, nowMs, weekFor(space, request.weekId, [weekDoc])) : null
@@ -255,10 +257,12 @@ function SpaceCard({ space, uid, onOpen }: { space: Space; uid: UID; onOpen: () 
       <span className="s-space-card__top">
         <span className="s-space-card__info">
           <span className="s-space-card__name">{space.name}</span>
-          <span className="s-space-card__stakes">
-            <Icon name="trophy" size={14} weight={2} />
-            <span className="s-space-card__stakes-text">{space.reward}</span>
-          </span>
+          {oldStakes && (
+            <span className="s-space-card__stakes">
+              <Icon name="trophy" size={14} weight={2} />
+              <span className="s-space-card__stakes-text">{space.reward}</span>
+            </span>
+          )}
           <span className="s-space-card__people">
             <AvatarStack people={people} size={24} max={5} />
             <span className="s-space-card__count">{others === 0 ? 'Just you' : `You + ${others}`}</span>

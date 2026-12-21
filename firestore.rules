@@ -816,11 +816,14 @@ service cloud.firestore {
       // list (join() fails on anything but strings), so every step starts with a valid id. It can't
       // tell a step whose title hides a newline before more step-like text (counting lines costs
       // more than the budget has); that only garbles the writer's own step title.
+      // A task id never starts with '_' (the app's start with a letter): friends' marks are keyed by it,
+      // and Firestore refuses a map key like `__x__`, so nobody could submit a review of that list and
+      // its owner's own ticks would decide the week, and any deal on it (docs/review/deals-rules.md).
       function validTask(t) {
         return (t.size() == 3
             ? t.subs.join('\n').matches('[A-Za-z0-9_-]{1,64}[|][^\\n]{1,120}(\\n[A-Za-z0-9_-]{1,64}[|][^\\n]{1,120}){0,7}')
             : t.size() == 2)
-          && t.id.matches('[A-Za-z0-9_-]{1,64}')
+          && t.id.matches('[A-Za-z0-9-][A-Za-z0-9_-]{0,63}')
           && t.title.matches('(?s).{1,120}');
       }
       // Rules have no loops, so each of the 25 slots is checked explicitly. p is the list followed by

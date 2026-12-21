@@ -5,10 +5,10 @@
 // withdrawal. Nobody deletes a deal. The worst cases' costs are measured in budget.test.ts.
 import { describe, expect, test } from 'vitest'
 import {
-  collection, collectionGroup, deleteDoc, deleteField, doc, FieldPath, getDoc, getDocs, query, runTransaction, serverTimestamp, setDoc,
-  Timestamp, updateDoc, where, writeBatch, type DocumentData, type Firestore,
+  arrayUnion, collection, collectionGroup, deleteDoc, deleteField, doc, FieldPath, getDoc, getDocs, query, runTransaction, serverTimestamp,
+  setDoc, Timestamp, updateDoc, where, writeBatch, type DocumentData, type Firestore,
 } from 'firebase/firestore'
-import { allDenied, allowed, DAY, denied, HOUR, profileDoc, spaceDoc, ts, useRulesEnv } from './helpers.ts'
+import { allDenied, allowed, DAY, denied, HOUR, monthlyDoc, profileDoc, spaceDoc, ts, useRulesEnv, weekDoc } from './helpers.ts'
 
 const { db, seed, clear } = useRulesEnv()
 
@@ -727,5 +727,29 @@ describe('deals: read', () => {
       'signed out lists': () => getDocs(coll(db())),
       'a collection-group query': () => getDocs(query(collectionGroup(db('alice'), 'deals'), where('uid', '==', 'alice'))),
     })
+  })
+})
+
+// Found in the review of December 2026 (docs/review/deals-rules.md). A week or month nobody reviewed counts by its
+// person's own ticks, so a list that friends can't review would win any deal.
+describe('deals: every list can be reviewed', () => {
+  test('a task id that can\'t be the key of a mark is refused; every id accepted on a list can be marked', async () => {
+    // Firestore refuses a map key like `__x__`, so the app\'s one batch with every review would fail for everyone.
+    const reserved = ['__x__', '____', '__proto__', `__${'x'.repeat(60)}__`]
+    const fine = ['a1b2c3d4e5', 'a', 'a_b', 'a__', '-', '-a-', '9', 'constructor', 'toString', 'x'.repeat(64)]
+    for (const [period, doc_] of [['weeks/2026-12-21', weekDoc], ['monthly/2026-12', (phase: 'planning' | 'review', ms: string[]) => monthlyDoc(phase, ms, ['dan'])]] as const) {
+      await setup({}, { [period]: doc_('planning', S1) })
+      const alice = db('alice')
+      const plan = (ids: string[]) => setDoc(doc(alice, `spaces/s1/${period}/plans/alice`), { tasks: ids.map((id) => ({ id, title: 'Run' })), updatedAt: serverTimestamp() })
+      await allDenied(Object.fromEntries(reserved.map((id) => [`${period}: ${id}`, () => plan([id])])))
+      await allDenied({ [`${period}: hidden behind a normal one`]: () => plan(['a', '__x__']) })
+      await allowed(plan(fine))
+      await seed({ [`spaces/s1/${period}`]: doc_('review', S1) })
+      const bob = db('bob')
+      const batch = writeBatch(bob)
+      batch.set(doc(bob, `spaces/s1/${period}/reviews/bob_alice`), { reviewerId: 'bob', revieweeId: 'alice', marks: Object.fromEntries(fine.map((id) => [id, 0])), submittedAt: serverTimestamp() })
+      batch.update(doc(bob, `spaces/s1/${period}`), { submittedBy: arrayUnion('bob') })
+      await allowed(batch.commit())
+    }
   })
 })

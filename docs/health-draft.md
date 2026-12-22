@@ -119,3 +119,19 @@ moves a goal, links ticking once, account deletion), domain (above), end to end 
 - The numbers are only as good as what gets logged, and a portion is an estimate.
 - Two devices changing the same day's water at the same moment, both offline: the last one to reconnect wins.
 - A day is the device's local day; crossing time zones can make one shorter.
+
+## 10. Apple Health, looked into on December 22, 2026 (nothing decided)
+
+- **What it would add**: Apple Health knows workouts, steps, weight and sleep. Water, calories and sugar are only in it when
+  another app logs them, so of the four things asked for it could fill in training.
+- **An iPhone app**: 99 USD a year for the Apple Developer Program, for as long as the app should exist. No Mac: GitHub's
+  macOS runners are free for public repositories. The work: a native shell around this build (Capacitor), a Health reader
+  (`@capgo/capacitor-health` 8.7 reads workouts, steps, weight, sleep and calories burned, but not water, calories eaten or
+  sugar), notifications through APNs (Web Push doesn't work inside an app) with the job sending both kinds, and links that
+  open the app. TestFlight: up to 10,000 people by link, a review of the first build, and every build ends after 90 days. The
+  App Store also asks for report, block and a contact (guideline 1.2, for what users post), a privacy policy, and more than a
+  "repackaged website" (4.2). Android friends stay on the web app.
+- **Without an app**: Apple's Shortcuts can read Health samples and POST them as JSON ("Find Health Samples", "Get Contents of
+  URL"); Intervals.icu users do this today. It needs an inbox document only the holder of a long random code can write, and a
+  settings screen with the steps. To test on a real phone first: whether it runs while the iPhone is locked (Health data is
+  encrypted then), and whether it asks before each run.

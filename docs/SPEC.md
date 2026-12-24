@@ -2371,3 +2371,162 @@ Rejected in the critique round, with the reason:
 - *A push to the person when everyone has agreed*: the card shows it, the start is at least a day away, and the plan push reminds anyone whose list is empty before the lock.
 - *A deploy-time guard that blocks a late deploy until the constant is bumped*: superseded by recording the cutover from data (18).
 - *A per-space cutover stamped by each space's first new client*: needs a new branch on the space rules and a guess for spaces created after the ship; the one global record needs neither.
+
+## 13. Health
+
+Asked for by the owner on December 16, 2026 ("health oriented goal … training oriented goals … checklists with what exercises he did the day … water intake, calorie counter, sugar counter (i want to follow a minimum sugar diet …)"). A fifth tab, **Health**: water, food and training for a day, one tap to log, private by default.
+
+**The owner's four answers (December 24, 2026)** to the questions the draft asked:
+1. Private, and "you can share your health data only with friends you approve to see it" (§13.4).
+2. Training, water and low sugar may tick tasks in Spaces, task by task. Calories never (§13.8).
+3. A built-in food list plus your own foods. No barcode scanner yet (§13.6).
+4. Only added sugar counts, "lower the limit to around 20g and push for a low processed sugar diet" (§13.7).
+
+Settled without asking: metric only (kg, km, ml, g); no nudges through the day (the job runs too rarely, and it would have to read private data); one workout a day, with room for extra exercises; no Apple Health (§13.16).
+
+### 13.1 What changes in §1–§12
+
+- §2: new owner-only collections under `users/{uid}` and one top-level collection, `healthShares`. Nothing existing changes shape, no index, no change to the reminders job.
+- §6.4 / §11.2 navigation: five tabs, `spaces | overview | health | goals | friends`. Health (`heart`) sits in the middle: it is opened every day, and it keeps Goals next to Friends as before.
+- §6.7: a weekly task's sheet gains **Ticks Itself From Health** (§13.8).
+- §11.9.3: the page of a friend who shares with you has a **Health** row.
+- `removeFriend` and `deleteMyAccount` also delete shares; `deleteMyAccount` deletes all health data, with the money, first (§13.11).
+
+### 13.2 Data
+
+```
+users/{uid}/health/targets       { water: ml, glass: ml, sugar: g, kcal: int, countKcal: bool, train: 1..7, updatedAt }
+users/{uid}/healthDays/{date}    { water?: ml, workout?: Workout | null, rest?: bool, t: { water, train }, updatedAt }
+users/{uid}/healthFood/{date}    { eaten?: { [key]: Entry } (≤ 60), t: { sugar, kcal: int | null }, updatedAt }
+users/{uid}/foods/{id}           { name, portion, kcal, sugar, total, createdAt }            # your own foods (≤ 200)
+users/{uid}/workouts/{id}        { name, exercises: Exercise[] (1..25), createdAt, updatedAt }                     # ≤ 20
+users/{uid}/aims/{id}            { name, unit: 'kg' | 'km', from, target, log: { [date]: value } (≤ 400), createdAt }
+users/{uid}/healthLinks/{id}     { spaceId, title, kind: 'train' | 'water' | 'sugar', days: 1..7, week: weekId | null, updatedAt }
+healthShares/{owner}_{viewer}    { owner, viewer, level: 'training' | 'all', pairAt: ts, at: ts }
+
+Entry    = { f: foodId, n: name, p: portion, k: kcal, s: counted sugar, g: all sugar, q: 0.25..20, at: 'HH:MM' }   # k, s, g: ints
+Workout  = { from: workoutId | null, name, exercises: Exercise[], done: { [exerciseId]: true } }
+Exercise = { id, name, sets?, reps?, kg?, min?, km?, on?: date }      # in `workouts`, `on` = the day these numbers were done
+```
+
+- `{date}` is the device's local day, `YYYY-MM-DD`.
+- **Two docs a day**, because friends can be shown one without the other: training and water in `healthDays`, food in `healthFood`.
+- An entry copies the food's name and numbers **for the amount eaten**, rounded to whole kcal and grams, so a day's total is always the sum of the rows shown, and editing a food later never rewrites a past day. Its key is the log time in base 36 plus two random characters: unique across devices, sorted by when it was logged.
+- Water is stored as the new total, never as an increment: Firestore resends a write whose answer was lost, and an increment would count twice. Quick taps read the device's own latest copy.
+- `eaten` and `workout.done` are maps written key by key (merge), so two devices, or one that was offline, add and remove without overwriting each other. Fields may therefore be missing; the decoders fill in the defaults.
+- `t` is that day's targets. A past day keeps its own when it is edited, so a new sugar limit in March doesn't repaint January; today always follows the current targets, and saving targets updates today's docs too.
+- Starting a workout copies its exercises into the day. Ticking one is its own write; then, best effort, its numbers and the date go to the workout (unless it holds a later date) and to the training goal of the same exercise. "Last time" is the copy made at the start, so it stays the previous one all day. Unticking takes that date's goal entry away again.
+- Reads on opening the tab: the targets, the week's 14 docs, the workouts, the goals, the links and the shares, then only what changed. Your own foods load with Add Food, and so do the 14 days your usuals come from.
+
+### 13.3 Domain (`src/domain/health.ts`, `src/domain/foods.ts`, pure)
+
+- `dayTotals(food)`: kcal, counted sugar, all sugar. `trained(day)`: at least one exercise ticked.
+- `dayValue(day, food, targets)`, a day's ring, equal shares of: water; sugar (full while at or under the limit, once something was eaten); training (the share of exercises ticked, full on a rest day); and, if counted, calories (full from 80% to 105% of the target, in proportion below, half above: eating too little never earns a full ring). A day with nothing logged has no ring.
+- `lowSugarDays(week)`: days that are over, had something logged, and stayed at or under their limit; today is shown as on track, not counted.
+- `sugarSources(week)`: the week's foods by counted sugar, summed per food.
+- `aimNow(aim)`, `aimShare(aim)`: the best value so far; a target below the start counts downwards.
+- `reached(kind, days, window)` for §13.8. `linkId(spaceId, title)`: the title in lower case, spaces collapsed, hashed.
+- `searchFoods(foods, own, usuals, text)`: name first, then the other words; among equals the one with less counted sugar first. `swapsFor(food)`: the food's `swaps`, with the grams saved.
+- `SUGAR_FACTS`, `factFor(date)`: one a day, in turn. A fact's numbers are checked against the food list by a test.
+- Decoders (`src/domain/healthDecode.ts`) for every doc drop what is malformed, because friends may read `healthDays`, `healthFood` and `aims` written by someone else's app.
+
+### 13.4 Sharing
+
+- **Off by default.** Your Targets and the foot of the Health tab lead to **Share With Friends**: every friend with **Off**, **Training and Water** or **Everything** (also food, sugar and calories). Only friends can be picked, one by one; nobody can ask for it in the app.
+- One doc per approval, `healthShares/{owner}_{viewer}`. Friends read the owner's docs directly, so there is no second copy to forget.
+- **It is tied to that friendship.** `pairAt` is the friendship's `at` (since when you've been friends). The rules let a friend read only while the pair is still `friends` with that same `at`: removing a friend ends it at once, also from an older app, and becoming friends again doesn't bring it back.
+- Either side can end it: the owner sets Off, the friend taps **Stop Seeing This**.
+- What a friend sees: your week (rings from what is shared), each day's sections read-only, and your training goals. Past weeks too, and the app says so. Never your targets page, own foods, saved workouts or links.
+- No ranking and no comparing, least of all of calories. If you don't count calories, friends don't see them either.
+- Changing the setting needs a connection (it is checked against the friendship on the server) and fails at once without one, like removing a friend.
+
+### 13.5 Security rules
+
+```
+function seesHealth(uid, food)     // 2 reads
+  = share.pairAt == pair.at && pair.state == 'friends' && (!food || share.level == 'all')
+      where share = get(healthShares/{uid}_{me}), pair = get(friendPath(uid, me))
+```
+
+| Path | Read | Write |
+|---|---|---|
+| `users/{uid}/healthDays/*`, `aims/*` | owner, or `seesHealth(uid, false)` | owner |
+| `users/{uid}/healthFood/*` | owner, or `seesHealth(uid, true)` | owner |
+| `users/{uid}/health/targets`, `foods/*`, `workouts/*`, `healthLinks/*` | owner | owner |
+| `healthShares/{sid}` | `get`: me in the id; `list`: `owner == me` or `viewer == me` | below |
+
+- Owner writes check the keys (`hasOnly`, and `t`, `updatedAt` present), types and ranges of the top level: `water` 0..20,000, `eaten` at most 60, `exercises` 1..25, `log` at most 400, `kcal` 1,200..6,000, sugar 0..200, ids and dates by pattern, `updatedAt == request.time`. What is inside the maps isn't checked item by item (rules can't loop); decoders drop what is malformed.
+- `healthShares` create and update: exact keys; `owner == me`; the id is `owner_viewer`; `level` one of two; `at == request.time`; the pair is `friends` and `pairAt` equals its `at` (1 read). Update may change `level`, `pairAt`, `at`. Delete: me in the id, also when the doc is missing (`removeFriend` deletes both directions blindly).
+- Everything is in new match blocks at the end of the file: existing requests cost what they cost before.
+
+### 13.6 Foods (`src/data/foods.json`)
+
+411 everyday foods in household portions, in a chunk of their own that a deploy only re-downloads when the list changed (not loaded on demand: an app left open would lose it with the next deploy). Calories and all sugar come from the USDA's FNDDS 2021-2023, counted sugar from its Food Patterns Equivalents Database (added sugars, 4.2 g per teaspoon equivalent; honey and syrups are in it) plus all the sugar of juice, which it lists as fruit but the WHO counts. Whole fruit, vegetables, plain milk and yogurt come out as none. FoodData Central is in the public domain (CC0 1.0); the health help names it as the source.
+
+- `tools/foods/picks.txt` lists every food with its portion, USDA code, search words and swaps; `tools/foods/build.py` writes the JSON. 25 foods are entered by hand, each with its reason in the file (the USDA has no such food, or its number is far from the labels: baklava, brioche, frozen yogurt, ice cream bars).
+- Every food with 8 g or more of counted sugar has one or two **swaps** with at least 40% less (tested). Water comes before diet soda: the WHO advises against sweeteners for weight control.
+- **Your own foods**: name, portion, calories, sugar, and **Natural Sugar** (fruit, vegetables, plain milk: shown, not counted).
+
+### 13.7 Less processed sugar
+
+The limit starts at **20 g** a day: five sugar cubes of 4 g. How the app pushes it, without red, warnings or shame:
+- Sugar is the first card of the day: the grams, the cubes left, and one short fact a day.
+- **Low-Sugar Days**: how many finished days this week stayed under the limit. A count, not a streak: one bad Tuesday doesn't erase Monday.
+- Before you add a food with 8 g or more, its page offers a **swap** and what it saves ("Sparkling Water, 34 g less"). One tap opens it instead.
+- **Where It Came From**: the week's three biggest sources, each with its swap.
+- Add Food opens with your usuals and a few ideas with **no added sugar** that fit the time of day; search puts the less sweet of two equals first.
+- The help lists the names sugar hides behind on a label.
+- Over the limit it says "8 g over 20", in gray. Calories can't be set below 1,200 ("one for a doctor").
+
+### 13.8 Tasks that tick themselves
+
+- In your own weekly task's sheet (no steps): **Ticks Itself From Health** → Off, Training, Water, Low Sugar, and on how many days. Not for monthly lists.
+- The link belongs to the space and the task's **title**, so next week's task with the same title is linked by itself, and the same switches are listed in Your Targets.
+- A day counts when its target was met: at least one exercise ticked, the water full, or, for sugar, the day over with something logged and the limit kept. An empty day isn't a sugar-free day.
+- Days counted: from the week's start to its deadline (Monday to Friday with the usual times), so a sugar Friday can't count before a Friday deadline.
+- Your phone ticks the task (`setTaskDone`) when the count is reached, once a week: `week` is set with it. After that the tick is yours; taking it back by hand is never overruled. Crossed-out tasks and closed weeks are left alone.
+- Friends see the tick, as today, never a number. They still review on Friday: the tick is a claim, not a score.
+- Calories can't be linked: nobody should owe a friend for eating.
+
+### 13.9 Data layer (`src/data/health.ts`, re-exported by `api.ts`)
+
+Hooks: `useHealthTargets()`, `useHealthWeek(uid, monday, level)`, `useWorkouts()`, `useAims(uid)`, `useHealthLinks()`, `useHealthShares()` (`{ mine, theirs }`), `useMyFoods()`, `useUsuals()`. Writes, all but the sharing ones queued offline like the money's: `saveHealthTargets`, `setWater`, `eat`, `uneat`, `startWorkout`, `clearWorkout`, `setRestDay`, `tickExercise`, `saveExercise`, `saveWorkout`, `deleteWorkout`, `saveFood`, `deleteFood`, `saveAim`, `deleteAim`, `saveHealthLink`, `shareHealth(uid, level | null)`, `stopSeeingHealth(uid)`. `useHealthLinkSync()` runs once, in `SignedIn`.
+
+### 13.10 Screens and copy (`src/screens/health/**`)
+
+- **Health** (root, large title, "Today, December 24"): `?` left, targets (`gear`) right. `‹ This Week ›` and the week strip with a ring a day; past days can be edited, future ones can't. Then **Sugar**, **Food**, **Water**, **Training**, **Aiming For**, **Friends** (those who share with you) and the line "Only you see this." or "Shared with Ana and 2 more", which opens Share With Friends.
+- First open: one card, "Start with these", with the default targets (20 g of sugar, 2 L of water, 2,000 kcal, 4 training days), a switch for calories, **Looks Good** and **Change**.
+- The prism only for a full day or a finished target.
+
+### 13.11 Account deletion and removing a friend
+
+- `deleteMyAccount`: every `healthShares` doc with you in it first (friends lose access even if deletion stops halfway), then the seven collections, with the money, before anything else.
+- `removeFriend`: the pair and both directions' shares in one transaction.
+
+### 13.12 Module map additions (§3)
+
+`src/domain/health.ts`, `healthDecode.ts`, `foods.ts`, `sugarFacts.ts` (each with its test beside it); `src/data/health.ts`, `foods.ts`, `foods.json`; `src/screens/health/**`; `tools/foods/**`; tests `tests/rules/health.test.ts`, `tests/data/health.test.ts`, `tests/e2e/health.spec.ts`.
+
+### 13.13 Deploy order and old clients
+
+The owner publishes `firestore.rules` first, then the app deploys. Old clients don't know Health and are unaffected; an old client that removes a friend leaves the shares behind, but the rules no longer honor them (§13.4) and the app shows them as Off.
+
+### 13.14 Known limits
+
+- The numbers are only as good as what gets logged, and a portion is an estimate. The list holds typical values; a label is better.
+- What a friend has already seen can't be unseen. An open page closes when the share ends; until their app next connects, its offline copy stays on their phone.
+- Two devices changing the same day's water at the same moment, both offline: the last one to reconnect wins. The same goes for editing the same workout.
+- A day is the device's local day; crossing time zones can make one shorter.
+- A link follows the title: renaming the task ends it, and two tasks with the same title in one space tick together.
+
+### 13.15 Decisions made in this contract
+
+- Two levels of sharing instead of one switch: many people would show a friend their training who wouldn't show what they ate.
+- Direct reads instead of showcase-style copies: a copy can go stale or be forgotten, and an approval must end when it ends.
+- 20 g is the starting point the owner chose; the WHO's own numbers (under 50 g, better under 25 g on 2,000 kcal) are in the help.
+
+### 13.16 Later: Apple Health (looked into on December 22, 2026; nothing decided)
+
+- **What it would add**: Apple Health knows workouts, steps, weight and sleep. Water, calories and sugar are only in it when another app logs them, so of the four things asked for it could fill in training.
+- **An iPhone app**: 99 USD a year for the Apple Developer Program, for as long as the app should exist. No Mac: GitHub's macOS runners are free for public repositories. The work: a native shell around this build (Capacitor), a Health reader (`@capgo/capacitor-health` 8.7 reads workouts, steps, weight, sleep and calories burned, but not water, calories eaten or sugar), notifications through APNs (Web Push doesn't work inside an app) with the job sending both kinds, and links that open the app. TestFlight: up to 10,000 people by link, a review of the first build, and every build ends after 90 days. The App Store also asks for report, block and a contact (guideline 1.2, for what users post), a privacy policy, and more than a "repackaged website" (4.2). Android friends stay on the web app.
+- **Without an app**: Apple's Shortcuts can read Health samples and POST them as JSON ("Find Health Samples", "Get Contents of URL"); Intervals.icu users do this today. It needs an inbox document only the holder of a long random code can write, and a settings screen with the steps. To test on a real phone first: whether it runs while the iPhone is locked (Health data is encrypted then), and whether it asks before each run.

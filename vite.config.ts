@@ -49,6 +49,8 @@ export default defineConfig({
             { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/ },
             { name: 'motion', test: /node_modules[\\/](motion|motion-dom|motion-utils|framer-motion)[\\/]/ },
             { name: 'luxon', test: /node_modules[\\/]luxon[\\/]/ },
+            // The food list changes less often still, and is most of the size of Health.
+            { name: 'foods', test: /src[\\/]data[\\/]foods\.json/ },
           ],
         },
       },

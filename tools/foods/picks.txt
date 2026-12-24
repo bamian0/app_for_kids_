@@ -1,0 +1,473 @@
+# The foods Add Food knows (SPEC §13.6). One a line:
+#   id | Name | portion | grams | source | words | swaps
+# source: a USDA FNDDS 2021-2023 food code; "code !" counts all of its sugar (juice, cider); "= kcal total counted" is per
+# portion, from the source named in the comment above it. words: what else people type. swaps: ids with less sugar, best first.
+# build.py joins this with the USDA's files and writes src/data/foods.json. A "@" line starts a group.
+
+@ drink
+sparkling | Sparkling Water | 1 glass, 250 ml | 250 | 92410210 | soda club mineral seltzer fizzy
+flavoredwater | Flavored Sparkling Water | 330 ml can | 330 | 92410250 | lemon seltzer zero unsweetened
+coffee | Black Coffee | 1 cup, 240 ml | 240 | 92101000 | americano filter long unsweetened
+espresso | Espresso | 1 shot, 60 ml | 60 | 92101610 | coffee short double
+cappuccino | Cappuccino | 1 cup, 240 ml | 240 | 92161000 | coffee flat white milk
+latte | Latte | 360 ml | 360 | 92101900 | coffee flat white milk caffe
+icedlatte | Iced Latte | 360 ml | 360 | 92102500 | coffee cold milk
+oatlatte | Oat Latte | 360 ml | 360 | 92101903 | coffee oat plant milk | latte
+vanillalatte | Vanilla Latte | 360 ml | 372 | 92101904 | coffee caramel hazelnut syrup flavored pumpkin spice | latte cappuccino
+mocha | Mocha | 360 ml | 372 | 92101950 | coffee chocolate | cappuccino latte
+frappe | Blended Iced Coffee | 480 ml | 496 | 92101920 | frappe frappuccino frozen coffee drink | icedlatte coffee
+bottledcoffee | Bottled Iced Coffee | 250 ml | 258 | 92171000 | canned coffee drink cold | icedlatte coffee
+tea | Black Tea | 1 cup, 240 ml | 240 | 92302000 | earl grey english breakfast unsweetened
+greentea | Green Tea | 1 cup, 240 ml | 240 | 92303010 | matcha jasmine unsweetened
+herbaltea | Herbal Tea | 1 cup, 240 ml | 240 | 92306000 | mint chamomile rooibos ginger infusion
+sweetmilktea | Sweet Milk Tea | 1 cup, 240 ml | 240 | 92306800 | chai karak latte tea with milk and sugar | tea herbaltea
+# "Calories and Sugars in Boba Milk Tea", Food Science & Nutrition, 2017: 38 g and 299 kcal in 16 fl oz.
+bubbletea | Bubble Tea | 1 cup, 470 ml | 470 | = 299 38 38 | boba tapioca milk tea | greentea icedteaplain
+icedtea | Iced Tea, Sweetened | 330 ml | 341 | 92308000 | ice tea bottled peach lemon | icedteaplain sparkling
+icedteaplain | Iced Tea, Unsweetened | 330 ml | 330 | 92308020 | ice tea cold brew plain
+cola | Cola | 330 ml can | 346 | 92410310 | coke pepsi soda pop soft drink fizzy | sparkling colazero
+colazero | Cola Zero | 330 ml can | 330 | 92410320 | coke diet light pepsi max sugar free soda
+lemonsoda | Lemon-Lime Soda | 330 ml can | 346 | 92410510 | sprite 7up seven up fizzy soft drink | sparkling flavoredwater
+orangesoda | Orange Soda | 330 ml can | 346 | 92410510 | fanta fizzy soft drink | sparkling orange
+gingerale | Ginger Ale | 330 ml can | 346 | 92410610 | soda soft drink beer | sparkling herbaltea
+tonic | Tonic Water | 1 glass, 250 ml | 250 | 92410110 | schweppes soda | sparkling
+energy | Energy Drink | 250 ml can | 258 | 95311000 | red bull monster | energyzero coffee
+energyzero | Energy Drink, Sugar-Free | 250 ml can | 250 | 95312500 | red bull monster zero diet
+sports | Sports Drink | 500 ml bottle | 524 | 95321000 | gatorade powerade isotonic electrolyte | sportszero sparkling
+sportszero | Sports Drink, Zero Sugar | 500 ml bottle | 507 | 95322500 | gatorade powerade electrolyte light
+lemonade | Lemonade | 1 glass, 250 ml | 258 | 92510955 | lemon drink | sparkling flavoredwater
+fruitdrink | Fruit Drink | 1 glass, 250 ml | 258 | 92530610 | juice drink punch squash cordial nectar | sparkling orange
+orangejuice | Orange Juice | 1 glass, 250 ml | 262 | 61210220 ! | oj fresh squeezed | orange sparkling
+applejuice | Apple Juice | 1 glass, 250 ml | 262 | 64104010 ! | cider pressed | apple sparkling
+grapejuice | Grape Juice | 1 glass, 250 ml | 262 | 64116020 ! | red white | grapes sparkling
+pineapplejuice | Pineapple Juice | 1 glass, 250 ml | 262 | 64124020 ! | tropical | pineapple sparkling
+pomegranatejuice | Pomegranate Juice | 1 glass, 250 ml | 262 | 64126000 ! | | pomegranate sparkling
+tomatojuice | Tomato Juice | 1 glass, 250 ml | 256 | 74301100 | vegetable
+carrotjuice | Carrot Juice | 1 glass, 250 ml | 256 | 73105010 | vegetable
+smoothie | Fruit Smoothie, Bottled | 250 ml | 258 | 64134200 ! | innocent juice | berries yogurtberries
+homesmoothie | Smoothie, Homemade | 1 glass, 300 ml | 324 | 64134015 | whole fruit blended shake
+coconutwater | Coconut Water | 1 glass, 250 ml | 250 | 42403010 | unsweetened
+milk | Whole Milk | 1 glass, 250 ml | 257 | 11111000 | full fat cow
+milk2 | Semi-Skimmed Milk | 1 glass, 250 ml | 257 | 11112110 | 2% reduced low fat cow
+skimmilk | Skimmed Milk | 1 glass, 250 ml | 257 | 11113000 | fat free 0% nonfat
+chocomilk | Chocolate Milk | 1 glass, 250 ml | 257 | 11511100 | cocoa nesquik | milk
+hotchocolate | Hot Chocolate | 1 cup, 250 ml | 257 | 11512010 | cocoa | cappuccino milk
+oatmilk | Oat Milk | 1 glass, 250 ml | 257 | 11360200 | plant barista oatly | almondmilk soymilk
+soymilk | Soy Milk, Unsweetened | 1 glass, 250 ml | 257 | 11320100 | soya plant
+soymilksweet | Soy Milk, Sweetened | 1 glass, 250 ml | 257 | 11320000 | soya plant | soymilk
+almondmilk | Almond Milk, Unsweetened | 1 glass, 250 ml | 257 | 11350020 | plant nut
+kefir | Kefir | 1 glass, 250 ml | 257 | 11115400 | plain fermented milk
+# Half plain yogurt, half water.
+ayran | Ayran | 1 glass, 250 ml | 250 | = 98 5.2 0 | doogh buttermilk yogurt drink salted
+milkshake | Milkshake | 400 ml | 405 | 11542200 | vanilla strawberry chocolate shake | kefir homesmoothie
+proteinshake | Protein Shake, Bottled | 330 ml bottle | 341 | 95106000 | ready to drink muscle milk
+beer | Beer | 330 ml bottle | 330 | 93101000 | lager ale pils
+lightbeer | Light Beer | 330 ml bottle | 330 | 93102000 | lager low calorie
+cider | Cider | 330 ml bottle | 330 | 93106500 ! | apple hard | beer seltzer
+seltzer | Hard Seltzer | 330 ml can | 330 | 93106600 | white claw spiked
+redwine | Red Wine | 1 glass, 150 ml | 150 | 93401010 | merlot cabernet
+whitewine | White Wine | 1 glass, 150 ml | 150 | 93401020 | chardonnay rose
+prosecco | Sparkling Wine | 1 glass, 150 ml | 150 | 93401005 | prosecco champagne cava
+gintonic | Gin and Tonic | 1 glass, 225 ml | 225 | 93301060 | g&t cocktail | seltzer prosecco
+margarita | Margarita | 1 glass, 225 ml | 225 | 93301100 | cocktail tequila | seltzer prosecco
+rumcola | Rum and Cola | 1 glass, 225 ml | 225 | 93301190 | cuba libre whiskey coke cocktail | seltzer
+
+@ fruit
+apple | Apple | 1 medium | 200 | 63101000 | green red
+banana | Banana | 1 medium | 126 | 63107010 |
+orange | Orange | 1 medium | 154 | 61119010 | citrus
+clementine | Clementine | 2, 170 g | 170 | 61100600 | mandarin tangerine satsuma citrus
+pear | Pear | 1 medium | 180 | 63137010 |
+peach | Peach | 1 medium | 150 | 63135010 |
+nectarine | Nectarine | 1 medium | 140 | 63131010 |
+plum | Plums | 2, 150 g | 150 | 63143010 |
+apricot | Apricots | 3, 105 g | 105 | 63103010 |
+grapes | Grapes | 1 bowl, 150 g | 150 | 63123000 |
+strawberries | Strawberries | 1 bowl, 150 g | 150 | 63223020 | berries
+blueberries | Blueberries | 1 small bowl, 100 g | 100 | 63203010 | berries
+raspberries | Raspberries | 1 small bowl, 100 g | 100 | 63219000 | berries
+blackberries | Blackberries | 1 small bowl, 100 g | 100 | 63201010 | berries
+# Half strawberries, a quarter raspberries, a quarter blueberries: the USDA's numbers for each.
+berries | Mixed Berries | 1 bowl, 150 g | 150 | = 72 8.2 0 | frozen forest fruit red
+cherries | Cherries | 1 bowl, 150 g | 150 | 63115010 |
+watermelon | Watermelon | 1 slice, 300 g | 300 | 63149010 | melon
+melon | Melon | 1 bowl, 155 g | 155 | 63109010 | cantaloupe honeydew
+pineapple | Pineapple | 1 bowl, 165 g | 165 | 63141010 |
+mango | Mango | 1 bowl, 165 g | 165 | 63129010 |
+kiwi | Kiwi | 2, 150 g | 150 | 63126500 |
+pomegranate | Pomegranate | half, 125 g | 125 | 63145010 | seeds
+fig | Figs | 2, 100 g | 100 | 63119010 |
+grapefruit | Grapefruit | half, 150 g | 150 | 61101010 | citrus
+papaya | Papaya | 1 bowl, 165 g | 165 | 63133010 |
+persimmon | Persimmon | 1 medium | 170 | 63139010 | kaki sharon
+fruitsalad | Fruit Salad | 1 bowl, 150 g | 150 | 63311050 | mixed fresh
+dates | Dates | 3, 25 g | 24 | 62110100 | medjool dried
+raisins | Raisins | 1 handful, 30 g | 30 | 62125100 | sultanas dried
+driedapricots | Dried Apricots | 5, 40 g | 40 | 62104100 |
+prunes | Prunes | 5, 40 g | 40 | 62122100 | dried plums
+driedfigs | Dried Figs | 4, 32 g | 32 | 62113100 |
+driedcranberries | Dried Cranberries | 1 handful, 30 g | 30 | 62109100 | sweetened craisins | raisins walnuts
+cannedpeaches | Peaches in Syrup | 1 bowl, 125 g | 125 | 63135140 | canned tinned fruit cocktail | peach
+applesauce | Applesauce, Unsweetened | 1 small bowl, 120 g | 120 | 63101120 | puree compote
+bananachips | Banana Chips | 1 handful, 30 g | 30 | 62107200 | dried
+coconut | Coconut | 1 piece, 30 g | 30 | 42106000 | fresh
+avocado | Avocado | half, 75 g | 75 | 63105010 | guacamole toast
+
+@ vegetable
+tomato | Tomato | 1 medium, 120 g | 120 | 74101000 | tomatoes raw
+cherrytomatoes | Cherry Tomatoes | 10, 100 g | 100 | 74101000 | grape
+cucumber | Cucumber | half, 100 g | 100 | 75111000 | gherkin
+greensalad | Green Salad | 1 bowl, 75 g | 75 | 75143000 | lettuce mixed leaves side
+# The salad with a tablespoon of olive oil, added up.
+greeksalad | Greek Salad | 1 plate, 250 g | 250 | = 235 6.4 0 | feta olives tomato cucumber horiatiki
+# The salad with two tablespoons of dressing, added up.
+caesarsalad | Chicken Caesar Salad | 1 plate, 290 g | 286 | = 340 3.7 0.6 | parmesan croutons
+spinach | Spinach, Cooked | 1 portion, 90 g | 90 | 72125211 | leaves
+kale | Kale, Cooked | 1 portion, 90 g | 90 | 72119211 | leaves chard
+broccoli | Broccoli | 1 portion, 100 g | 100 | 72201211 | cooked steamed
+cauliflower | Cauliflower | 1 portion, 100 g | 100 | 75214011 | cooked steamed
+carrots | Carrots | 1 large, 80 g | 80 | 73101010 | raw sticks
+bellpepper | Bell Pepper | 1 medium, 120 g | 120 | 75122000 | red green yellow sweet capsicum raw
+mushrooms | Mushrooms, Cooked | 1 portion, 80 g | 80 | 75219011 |
+zucchini | Zucchini | 1 portion, 100 g | 100 | 75233011 | courgette squash cooked
+eggplant | Eggplant, Cooked | 1 portion, 100 g | 100 | 75217020 | aubergine fried grilled
+asparagus | Asparagus | 1 portion, 90 g | 90 | 75202011 | cooked
+greenbeans | Green Beans | 1 portion, 100 g | 100 | 75205021 | cooked string french
+peas | Peas | 1 portion, 80 g | 80 | 75224021 | green cooked
+corn | Corn on the Cob | 1 ear, 105 g | 105 | 75216111 | sweetcorn maize
+cabbage | Cabbage | 1 portion, 90 g | 90 | 75103000 | raw white slaw
+beets | Beets | 1 portion, 85 g | 85 | 75208011 | beetroot cooked
+brusselssprouts | Brussels Sprouts | 1 portion, 100 g | 100 | 75209011 | cooked
+pumpkin | Pumpkin, Cooked | 1 portion, 150 g | 150 | 73303010 | winter squash butternut
+celery | Celery | 2 sticks, 80 g | 80 | 75109000 | raw
+roastvegetables | Roasted Vegetables | 1 portion, 150 g | 150 | 75317010 | ratatouille mixed grilled
+sauerkraut | Sauerkraut | 1 portion, 70 g | 70 | 75230000 | fermented cabbage
+kimchi | Kimchi | 1 small bowl, 75 g | 75 | 75502520 | fermented cabbage korean
+pickles | Pickles | 1 large, 80 g | 80 | 75503010 | dill gherkin
+olives | Olives | 10, 45 g | 45 | 75510000 | green black
+edamame | Edamame | 1 small bowl, 80 g | 80 | 41420020 | soy beans
+boiledpotatoes | Boiled Potatoes | 1 portion, 180 g | 180 | 71103010 | potato new
+bakedpotato | Baked Potato | 1 medium, 230 g | 230 | 71101000 | jacket
+mashedpotatoes | Mashed Potatoes | 1 portion, 200 g | 200 | 71501000 | puree
+roastpotatoes | Roasted Potatoes | 1 portion, 170 g | 170 | 71104030 | potato oven wedges
+sweetpotato | Sweet Potato | 1 medium, 150 g | 150 | 73403010 | baked yam batata
+fries | French Fries | 1 medium, 120 g | 120 | 71400990 | chips potato fast food
+hashbrowns | Hash Browns | 2 patties, 110 g | 110 | 71404000 | potato breakfast
+potatosalad | Potato Salad | 1 portion, 140 g | 138 | 71601010 | mayonnaise
+coleslaw | Coleslaw | 1 portion, 110 g | 110 | 75140990 | cabbage salad slaw | cabbage greensalad
+tabbouleh | Tabbouleh | 1 portion, 120 g | 120 | 58175110 | bulgur parsley salad
+
+@ dairy
+eggs | Boiled Eggs | 2 eggs | 100 | 31103010 | egg hard soft poached
+friedegg | Fried Eggs | 2 eggs | 110 | 31105030 | egg oil
+scrambled | Scrambled Eggs | 2 eggs | 110 | 32130020 | egg butter
+# Two eggs and a slice of cheddar, added up.
+omelet | Cheese Omelet | 2 eggs, 145 g | 145 | = 320 1.2 0 | omelette egg
+eggwhite | Egg Whites | 3, 100 g | 100 | 31108110 | egg
+yogurt | Plain Yogurt | 1 bowl, 170 g | 170 | 11411100 | natural yoghurt whole
+greekyogurt | Greek Yogurt | 1 bowl, 170 g | 170 | 11411400 | yoghurt plain skyr full fat
+greekyogurt0 | Greek Yogurt, 0% Fat | 1 bowl, 170 g | 170 | 11411420 | yoghurt plain skyr nonfat quark
+# 170 g of plain Greek yogurt and 75 g of mixed berries, added up.
+yogurtberries | Greek Yogurt with Berries | 1 bowl, 245 g | 245 | = 196 9.6 0 | yoghurt fruit
+fruityogurt | Fruit Yogurt | 1 cup, 150 g | 150 | 11432000 | yoghurt strawberry peach flavored | yogurtberries yogurt
+greekfruityogurt | Greek Yogurt, Fruit | 1 cup, 150 g | 150 | 11434010 | yoghurt strawberry flavored | yogurtberries greekyogurt
+yogurtdrink | Yogurt Drink | 1 bottle, 150 g | 150 | 11436000 | yoghurt drinkable actimel danone | kefir ayran
+soyyogurt | Soy Yogurt | 1 cup, 150 g | 150 | 41420380 | yoghurt soya plant vegan | yogurtberries
+coconutyogurt | Coconut Yogurt | 1 cup, 150 g | 150 | 42401100 | yoghurt plant vegan | yogurtberries
+cottagecheese | Cottage Cheese | 1 small bowl, 110 g | 110 | 14204010 | low fat protein quark
+ricotta | Ricotta | 2 tablespoons, 60 g | 60 | 14201500 | cheese
+cheddar | Cheddar | 1 slice, 25 g | 25 | 14104100 | cheese hard
+gouda | Gouda | 1 slice, 25 g | 25 | 14105010 | cheese edam semi hard
+swiss | Swiss Cheese | 1 slice, 25 g | 25 | 14109010 | emmental gruyere
+mozzarella | Mozzarella | 1 portion, 60 g | 60 | 14107010 | cheese caprese
+parmesan | Parmesan | 2 tablespoons, 10 g | 10 | 14108010 | cheese grated
+feta | Feta | 1 slice, 40 g | 40 | 14104400 | cheese white telemea
+# USDA SR Legacy 173435, soft.
+goatcheese | Goat Cheese | 1 portion, 30 g | 30 | = 79 0 0 | soft chevre
+brie | Brie | 1 portion, 30 g | 30 | 14103020 | cheese camembert
+creamcheese | Cream Cheese | 1 tablespoon, 15 g | 15 | 14301010 | philadelphia spread
+butter | Butter | 1 teaspoon, 5 g | 5 | 81101000 |
+sourcream | Sour Cream | 1 tablespoon, 15 g | 15 | 12310100 | creme fraiche smantana
+cream | Cream | 1 tablespoon, 15 g | 15 | 12130100 | heavy whipping
+whippedcream | Whipped Cream | 2 tablespoons, 10 g | 10 | 12220200 | topping sweetened
+
+@ bread
+whitebread | White Bread | 1 slice, 30 g | 30 | 51101000 | toast sandwich
+wheatbread | Whole Wheat Bread | 1 slice, 36 g | 36 | 51300110 | brown wholemeal toast
+multigrain | Multigrain Bread | 1 slice, 36 g | 36 | 51601020 | seeded toast
+ryebread | Rye Bread | 1 slice, 32 g | 32 | 51401010 | black pumpernickel
+sourdough | Sourdough Bread | 1 slice, 50 g | 50 | 51133010 | toast
+baguette | Baguette | 1 piece, 60 g | 60 | 51107010 | french bread
+roll | Bread Roll | 1 medium, 56 g | 56 | 51153000 | bun hard kaiser
+pita | Pita | 1 medium | 57 | 51109100 | bread flatbread lebanese
+naan | Naan | 1 piece, 88 g | 88 | 51108100 | bread flatbread indian
+roti | Roti | 1 medium, 40 g | 40 | 51300175 | chapati flatbread lavash
+tortilla | Tortilla | 1 medium, 45 g | 45 | 52215200 | wrap flour
+bagel | Bagel | 1, 105 g | 105 | 51180010 | bread
+# USDA SR Legacy 172739, rye.
+crispbread | Crispbread | 2 slices, 20 g | 20 | = 73 0.2 0 | rye crackers wasa knackebrod
+ricecakes | Rice Cakes | 2, 18 g | 18 | 54318500 | crackers plain
+crackers | Crackers | 6, 18 g | 18 | 54204020 | wheat salted
+croissant | Croissant | 1 medium | 57 | 51166000 | pastry butter | baguette wheatbread
+painauchocolat | Pain au Chocolat | 1, 70 g | 70 | 51166200 | chocolate croissant pastry | croissant wheatbread
+# Labels of plain sliced brioche: 12 to 16.5 g of sugar per 100 g. The USDA only has a home recipe, with 3.
+brioche | Brioche | 2 slices, 70 g | 70 | = 260 8.4 8.4 | bun sweet bread | wheatbread
+
+@ breakfast
+oatmeal | Oatmeal with Water | 1 bowl, 240 g | 240 | 56203056 | porridge oats
+oatmealmilk | Oatmeal with Milk | 1 bowl, 240 g | 240 | 56203066 | porridge oats overnight
+flavoredoatmeal | Instant Oatmeal, Flavored | 1 bowl, 240 g | 240 | 56202905 | porridge maple brown sugar oats | oatmeal oatmealmilk
+granola | Granola | 1 small bowl, 60 g | 60 | 57227000 | cereal muesli crunchy | oatmeal shreddedwheat
+cornflakes | Corn Flakes | 1 bowl, 30 g | 30 | 57134000 | cereal plain
+frostedflakes | Frosted Flakes | 1 bowl, 40 g | 40 | 57348000 | cereal sugar corn | oatmeal shreddedwheat
+chocolatecereal | Chocolate Cereal | 1 bowl, 40 g | 40 | 57126000 | coco pops nesquik puffs | oatmeal shreddedwheat
+honeyrings | Honey Nut Rings | 1 bowl, 40 g | 40 | 57241000 | cereal cheerios hoops oats | plainrings oatmeal
+plainrings | Oat Rings, Plain | 1 bowl, 30 g | 30 | 57123000 | cereal cheerios hoops
+branflakes | Bran Flakes | 1 bowl, 50 g | 50 | 57207000 | cereal fiber | shreddedwheat oatmeal
+shreddedwheat | Shredded Wheat | 1 bowl, 45 g | 45 | 57417000 | cereal weetabix plain whole
+pancakes | Pancakes | 2, 100 g | 100 | 55101000 | american
+# The pancakes and two tablespoons of maple syrup, added up.
+syruppancakes | Pancakes with Maple Syrup | 2, 140 g | 140 | = 386 31 27.8 | american | pancakes oatmeal
+waffle | Waffle | 1, 75 g | 75 | 55200010 | belgian
+frenchtoast | French Toast | 2 slices, 130 g | 130 | 55301000 | eggy bread pain perdu | scrambled
+crepe | Crepe | 1, 65 g | 65 | 55401000 | pancake thin plain
+chocolatecrepe | Chocolate Crepe | 1, 100 g | 100 | 53430100 | pancake nutella | crepe
+
+@ grain
+whiterice | White Rice, Cooked | 1 portion, 160 g | 160 | 56205001 | basmati jasmine
+brownrice | Brown Rice, Cooked | 1 portion, 160 g | 160 | 56205011 | whole grain wild
+friedrice | Fried Rice | 1 plate, 200 g | 198 | 58150320 | chinese egg chicken
+pilaf | Rice Pilaf | 1 portion, 155 g | 155 | 58162310 | pilau pulao
+quinoa | Quinoa, Cooked | 1 portion, 170 g | 170 | 56204005 |
+bulgur | Bulgur, Cooked | 1 portion, 140 g | 140 | 56207110 | cracked wheat
+couscous | Couscous, Cooked | 1 portion, 160 g | 160 | 56207160 |
+buckwheat | Buckwheat, Cooked | 1 portion, 170 g | 170 | 56200510 | kasha
+polenta | Polenta | 1 portion, 240 g | 240 | 56201516 | cornmeal mush mamaliga grits
+pasta | Pasta, Cooked | 1 portion, 180 g | 180 | 56130000 | spaghetti penne plain
+wholepasta | Whole Grain Pasta | 1 portion, 180 g | 180 | 56132990 | wholemeal spaghetti cooked
+noodles | Noodles, Cooked | 1 portion, 160 g | 160 | 56112000 | egg
+ricenoodles | Rice Noodles, Cooked | 1 portion, 180 g | 180 | 56117090 | vermicelli
+gnocchi | Gnocchi | 1 plate, 190 g | 188 | 58122220 | potato
+
+@ meat
+chicken | Chicken Breast | 1 medium, 120 g | 120 | 24122131 | grilled baked roasted fillet
+chickenthigh | Chicken Thigh | 1 medium, 80 g | 80 | 24152230 | roasted grilled leg
+drumsticks | Chicken Drumsticks | 2, 120 g | 120 | 24142300 | leg roasted
+wings | Chicken Wings | 6, 210 g | 210 | 24162130 | baked grilled
+schnitzel | Schnitzel | 1, 165 g | 165 | 24127202 | breaded chicken cutlet fried
+turkey | Turkey Breast | 1 portion, 120 g | 120 | 24201020 | roasted
+turkeyslices | Turkey Slices | 3 slices, 60 g | 60 | 25230210 | deli cold cuts ham chicken
+steak | Beef Steak | 1 medium, 160 g | 160 | 21101000 | sirloin ribeye
+groundbeef | Ground Beef | 1 portion, 125 g | 125 | 21500100 | minced mince
+porkchop | Pork Chop | 1 medium, 120 g | 120 | 22101000 | grilled
+porktenderloin | Pork Tenderloin | 1 portion, 120 g | 120 | 22210300 | fillet
+lamb | Lamb Chops | 2, 120 g | 120 | 23101000 | grilled mutton
+duck | Duck | 1 portion, 85 g | 85 | 24300110 | roasted breast
+kebab | Shish Kebab | 1 skewer, 200 g | 202 | 27430610 | kabob lamb beef skewer grilled
+meatballs | Meatballs in Sauce | 3, 130 g | 129 | 27160100 | kofta
+sausage | Sausage | 1, 75 g | 75 | 25220350 | bratwurst grilled pork
+bacon | Bacon | 3 slices, 24 g | 24 | 22600100 | breakfast
+ham | Ham | 2 slices, 60 g | 60 | 22311000 | cold cuts deli
+prosciutto | Prosciutto | 3 slices, 28 g | 28 | 22311450 | cured ham
+salami | Salami | 5 slices, 28 g | 28 | 25221500 | pepperoni chorizo cured
+# A typical label: 410 kcal and 9 g of sugar per 100 g, all of it added.
+jerky | Beef Jerky | 1 small bag, 30 g | 30 | = 123 2.7 2.7 | dried biltong
+
+@ fish
+salmon | Salmon | 1 fillet, 130 g | 130 | 26137123 | grilled baked
+# USDA SR Legacy 173687.
+smokedsalmon | Smoked Salmon | 3 slices, 60 g | 60 | = 70 0 0 | lox
+tuna | Canned Tuna | 1 can, 110 g | 110 | 26155110 | water tin
+tunasteak | Tuna Steak | 1, 130 g | 130 | 26153120 | grilled
+cod | Cod | 1 fillet, 130 g | 130 | 26109120 | baked haddock white fish
+trout | Trout | 1 fillet, 130 g | 130 | 26151123 | grilled sea bass
+mackerel | Mackerel | 1 fillet, 100 g | 100 | 26121121 | grilled
+sardines | Sardines | 1 can, 75 g | 75 | 26139180 | tin
+shrimp | Shrimp | 1 portion, 100 g | 100 | 26319123 | prawns grilled
+calamari | Fried Calamari | 1 portion, 100 g | 100 | 26213140 | squid rings
+mussels | Mussels | 1 portion, 100 g | 100 | 26313110 | seafood
+friedfish | Fried Fish | 1 fillet, 150 g | 150 | 26109140 | battered fingers sticks
+
+@ bean
+lentils | Lentils, Cooked | 1 portion, 180 g | 180 | 41305000 | dal
+chickpeas | Chickpeas | 1 portion, 120 g | 120 | 41302080 | garbanzo
+blackbeans | Beans, Cooked | 1 portion, 120 g | 120 | 41101020 | black kidney white pinto cannellini
+bakedbeans | Baked Beans | 1 portion, 200 g | 200 | 41201010 | tomato sauce tin | blackbeans
+hummus | Hummus | 3 tablespoons, 60 g | 60 | 41205070 | houmous chickpea dip
+# USDA SR Legacy 172455.
+falafel | Falafel | 4, 68 g | 68 | = 226 2 0 | chickpea balls
+# USDA SR Legacy 172475, firm: 144 kcal per 100 g. (FNDDS averages in soft tofu.)
+tofu | Tofu | 1 portion, 120 g | 120 | = 173 0.7 0 | soy bean curd
+# USDA SR Legacy 174272.
+tempeh | Tempeh | 1 portion, 100 g | 100 | = 192 0 0 | soy
+
+@ nut
+almonds | Almonds | 1 handful, 28 g | 28 | 42100100 | nuts
+walnuts | Walnuts | 1 handful, 28 g | 28 | 42116000 | nuts
+cashews | Cashews | 1 handful, 28 g | 28 | 42104000 | nuts
+peanuts | Peanuts | 1 handful, 28 g | 28 | 42111000 | nuts
+pistachios | Pistachios | 1 handful, 28 g | 28 | 42114130 | nuts
+hazelnuts | Hazelnuts | 1 handful, 28 g | 28 | 42107000 | nuts
+mixednuts | Mixed Nuts | 1 handful, 28 g | 28 | 42110000 | pecans macadamia brazil
+trailmix | Trail Mix | 1 handful, 40 g | 40 | 42501000 | nuts raisins chocolate student | mixednuts almonds
+sunflowerseeds | Sunflower Seeds | 1 handful, 28 g | 28 | 43102100 |
+pumpkinseeds | Pumpkin Seeds | 1 handful, 28 g | 28 | 43101050 |
+chia | Chia Seeds | 1 tablespoon, 12 g | 12 | 43108010 |
+flax | Flax Seeds | 1 tablespoon, 10 g | 10 | 43104000 | linseed
+peanutbutter | Peanut Butter | 1 tablespoon, 16 g | 16 | 42202000 | spread
+almondbutter | Almond Butter | 1 tablespoon, 16 g | 16 | 42200500 | nut spread
+tahini | Tahini | 1 tablespoon, 15 g | 15 | 43103300 | sesame paste
+whey | Whey Protein | 1 scoop, 26 g | 26 | 95230000 | powder shake isolate
+# A typical label of a low-sugar one.
+proteinbar | Protein Bar | 1 bar, 60 g | 60 | = 210 2 1 | quest barebells low sugar
+
+@ meal
+pastatomato | Pasta with Tomato Sauce | 1 plate, 300 g | 300 | 58146221 | spaghetti marinara pomodoro
+bolognese | Spaghetti Bolognese | 1 plate, 300 g | 300 | 58146120 | pasta meat sauce ragu
+pastacream | Pasta with Cream Sauce | 1 plate, 300 g | 300 | 58146381 | carbonara alfredo
+# The pasta and 40 g of pesto, added up.
+pastapesto | Pasta with Pesto | 1 plate, 250 g | 250 | = 520 1.5 0 | genovese
+lasagna | Lasagna | 1 piece, 250 g | 250 | 58130011 | meat
+maccheese | Mac and Cheese | 1 plate, 230 g | 230 | 58145110 | macaroni
+ravioli | Ravioli | 1 plate, 200 g | 200 | 58131100 | tortellini filled
+pizza | Pizza Margherita | 2 slices, 215 g | 214 | 58106225 | cheese
+pizzapepperoni | Pepperoni Pizza | 2 slices, 215 g | 214 | 58106514 | salami
+pizzavegetable | Vegetable Pizza | 2 slices, 200 g | 200 | 58106320 | veggie
+hamburger | Hamburger | 1, 145 g | 145 | 27510521 | burger beef
+cheeseburger | Cheeseburger | 1, 165 g | 165 | 27510155 | burger beef
+chickenburger | Chicken Burger | 1, 140 g | 140 | 27540146 | sandwich fried crispy
+hotdog | Hot Dog | 1, 102 g | 102 | 27564000 | sausage bun
+nuggets | Chicken Nuggets | 6, 96 g | 96 | 24198731 | fast food
+onionrings | Onion Rings | 1 portion, 90 g | 90 | 75415022 | fried
+gyro | Gyro | 1 wrap, 200 g | 200 | 27516010 | doner kebab shawarma pita souvlaki
+falafelwrap | Falafel Wrap | 1, 215 g | 215 | 41901030 | pita sandwich
+burrito | Burrito | 1, 220 g | 220 | 58102530 | chicken beans mexican wrap
+tacos | Tacos | 2, 210 g | 210 | 58102010 | beef mexican
+quesadilla | Quesadilla | 1, 140 g | 140 | 58104740 | chicken cheese mexican
+nachos | Nachos with Cheese | 1 portion, 125 g | 125 | 58104120 | tortilla chips
+sushi | Sushi Rolls | 8 pieces, 240 g | 240 | 58151200 | salmon maki tuna
+ramen | Ramen | 1 bowl, 500 g | 500 | 58407034 | noodle soup japanese
+padthai | Pad Thai | 1 plate, 300 g | 300 | 58137230 | noodles
+friednoodles | Fried Noodles | 1 plate, 300 g | 300 | 27343910 | chow mein lo mein chicken wok
+dumplings | Dumplings | 6, 150 g | 150 | 58112510 | gyoza pot stickers dim sum manti pierogi steamed
+springrolls | Spring Rolls | 2, 128 g | 128 | 58110130 | egg roll fried
+sweetsour | Sweet and Sour Chicken | 1 plate, 250 g | 252 | 27146100 | chinese orange | stirfry chickencurry
+stirfry | Chicken Stir-Fry | 1 plate, 250 g | 250 | 27442110 | vegetables wok
+chickencurry | Chicken Curry | 1 bowl, 240 g | 240 | 27146150 | tikka masala butter korma indian
+curryrice | Chicken Curry with Rice | 1 plate, 300 g | 300 | 27146155 | indian thai
+dal | Dal | 1 bowl, 200 g | 200 | 41305050 | lentil daal indian
+biryani | Biryani | 1 plate, 250 g | 245 | 27243100 | chicken rice
+samosa | Samosas | 2, 100 g | 100 | 58124500 | indian
+stuffedpeppers | Stuffed Peppers | 2, 300 g | 298 | 58162110 | meat rice
+cabbagerolls | Cabbage Rolls | 3, 310 g | 309 | 27315250 | stuffed sarmale golubtsi
+dolma | Stuffed Vine Leaves | 6, 126 g | 126 | 27315270 | dolma grape sarma
+beefstew | Beef Stew | 1 plate, 300 g | 300 | 27311410 | goulash
+chili | Chili con Carne | 1 bowl, 255 g | 255 | 27111406 | beans meat
+shepherdspie | Shepherd’s Pie | 1 portion, 210 g | 210 | 27311510 | cottage
+paella | Paella | 1 plate, 300 g | 300 | 27350020 | seafood rice
+meatloaf | Meatloaf | 1 slice, 110 g | 108 | 27214100 |
+hamsandwich | Ham and Cheese Sandwich | 1, 135 g | 135 | 27520220 | toast
+turkeysandwich | Turkey Sandwich | 1, 115 g | 115 | 27540030 | wheat chicken
+tunasandwich | Tuna Sandwich | 1, 180 g | 180 | 27550735 | salad mayo
+grilledcheese | Grilled Cheese Sandwich | 1, 116 g | 116 | 14640100 | toastie
+clubsandwich | BLT Sandwich | 1, 105 g | 105 | 27520610 | bacon lettuce tomato club
+chickenwrap | Chicken Wrap | 1, 200 g | 200 | 27500300 | tortilla sandwich
+# A slice of whole wheat bread and half an avocado, added up.
+avocadotoast | Avocado Toast | 1 slice, 100 g | 100 | = 215 2.2 1.5 | bread
+tunasalad | Tuna Salad | 1 portion, 120 g | 119 | 27450060 | mayonnaise
+
+@ soup
+tomatosoup | Tomato Soup, Homemade | 1 bowl, 300 ml | 300 | 74601000 | fresh
+tomatosoupcan | Tomato Soup, Canned | 1 bowl, 300 ml | 300 | 74602010 | cream carton tin | tomatosoup lentilsoup
+lentilsoup | Lentil Soup | 1 bowl, 300 ml | 300 | 41603000 | turkish
+# Homemade: the vegetables and a teaspoon of oil.
+vegetablesoup | Vegetable Soup | 1 bowl, 300 ml | 300 | = 120 6 0 | minestrone
+chickensoup | Chicken Noodle Soup | 1 bowl, 300 ml | 300 | 28340600 | broth
+peasoup | Pea Soup | 1 bowl, 300 ml | 300 | 41602050 | split
+potatosoup | Potato Soup | 1 bowl, 300 ml | 300 | 71801000 | cream leek
+beansoup | Bean Soup | 1 bowl, 300 ml | 300 | 41601010 |
+pho | Pho | 1 bowl, 500 ml | 500 | 28310330 | vietnamese noodle beef
+misosoup | Miso Soup | 1 bowl, 250 ml | 250 | 41601070 | japanese tofu
+
+@ snack
+chips | Potato Chips | 1 small bag, 40 g | 40 | 71200100 | crisps lays pringles
+tortillachips | Tortilla Chips | 1 small bag, 40 g | 40 | 54401085 | doritos nachos
+popcorn | Popcorn, Salted | 1 bowl, 25 g | 25 | 54403045 | plain
+caramelpopcorn | Caramel Popcorn | 1 bowl, 35 g | 35 | 54403110 | sweet | popcorn
+pretzels | Pretzels | 1 handful, 30 g | 30 | 54408016 | salty sticks
+pitachips | Pita Chips | 1 handful, 30 g | 30 | 54402700 | crackers
+seaweed | Seaweed Snack | 1 pack, 5 g | 5 | 75232000 | nori
+granolabar | Granola Bar | 1 bar, 40 g | 40 | 53710400 | cereal muesli | almonds apple
+nutbar | Fruit and Nut Bar | 1 bar, 40 g | 40 | 53710810 | kind | mixednuts almonds
+energybar | Energy Bar | 1 bar, 68 g | 68 | 53720200 | clif powerbar sport | banana almonds
+fruitsnacks | Fruit Snacks | 1 bag, 25 g | 25 | 91746300 | gummies leather kids | raisins strawberries
+
+@ sweet
+milkchocolate | Milk Chocolate | 4 squares, 25 g | 25 | 91705010 | milka cadbury bar | darkestchocolate almonds
+darkchocolate | Dark Chocolate, 50% | 4 squares, 25 g | 25 | 91705300 | cocoa bar | darkestchocolate
+# USDA SR Legacy 170273: 598 kcal and 24 g of sugar per 100 g.
+darkestchocolate | Dark Chocolate, 70% or More | 4 squares, 25 g | 25 | = 150 6 6 | 85 90 cocoa bar lindt
+whitechocolate | White Chocolate | 4 squares, 25 g | 25 | 91705400 | bar | darkestchocolate
+chocolatebar | Chocolate Bar, Nougat and Nuts | 1 bar, 50 g | 50 | 91705520 | snickers mars twix candy | darkestchocolate mixednuts
+wafer | Chocolate Wafer Bar | 1 bar, 42 g | 42 | 91705080 | kit kat twix kinder bueno | darkestchocolate mixednuts
+mms | Chocolate Candies | 1 bag, 45 g | 45 | 91746100 | m&ms smarties | darkestchocolate almonds
+gummies | Gummy Bears | 1 handful, 40 g | 40 | 91745010 | haribo candy sweets jelly | grapes strawberries
+hardcandy | Hard Candy | 3 pieces, 15 g | 15 | 91745025 | lollipop sweets mint | clementine
+marshmallows | Marshmallows | 4, 28 g | 28 | 91723000 | candy | strawberries
+chocochipcookie | Chocolate Chip Cookies | 2, 60 g | 60 | 53206000 | biscuit | darkestchocolate apple
+sandwichcookie | Cream Sandwich Cookies | 3, 34 g | 34 | 53209015 | oreo biscuit | darkestchocolate apple
+oatmealcookie | Oatmeal Cookies | 2, 60 g | 60 | 53233000 | biscuit raisin | banana almonds
+buttercookies | Butter Cookies | 4, 40 g | 40 | 53239000 | shortbread biscuit | almonds apple
+teabiscuits | Tea Biscuits | 4, 28 g | 28 | 53241510 | marie digestive petit beurre cookies | crispbread apple
+brownie | Brownie | 1, 65 g | 65 | 53204010 | chocolate cake | darkestchocolate
+muffin | Chocolate Chip Muffin | 1 medium, 130 g | 130 | 52302500 | cake | oatmealmilk banana
+blueberrymuffin | Blueberry Muffin | 1 medium, 130 g | 130 | 52302010 | cake fruit | oatmealmilk blueberries
+doughnut | Doughnut | 1, 60 g | 60 | 53521110 | donut glazed | banana darkestchocolate
+cinnamonroll | Cinnamon Roll | 1 medium, 90 g | 90 | 51160110 | bun pastry | oatmealmilk
+danish | Danish Pastry | 1, 113 g | 113 | 53510000 | | oatmealmilk
+scone | Scone | 1, 70 g | 70 | 52105100 | | wheatbread
+chocolatecake | Chocolate Cake | 1 slice, 120 g | 120 | 53105270 | icing birthday | darkestchocolate strawberries
+carrotcake | Carrot Cake | 1 slice, 120 g | 120 | 53104260 | frosting | walnuts orange
+spongecake | Sponge Cake | 1 slice, 70 g | 70 | 53118100 | plain | strawberries
+cheesecake | Cheesecake | 1 slice, 130 g | 130 | 53104500 | | yogurtberries
+applepie | Apple Pie | 1 slice, 150 g | 150 | 53301000 | tart strudel | apple yogurtberries
+tiramisu | Tiramisu | 1 piece, 145 g | 145 | 13252600 | | cappuccino darkestchocolate
+# Shop-bought baklava: 38 to 45 g of sugar per 100 g on the label. The USDA only has a home recipe, with 13.
+baklava | Baklava | 1 piece, 50 g | 50 | = 220 19.2 19.2 | honey nuts | dates walnuts
+icecream | Vanilla Ice Cream | 2 scoops, 135 g | 135 | 13110100 | gelato | yogurtberries berries
+chocolateicecream | Chocolate Ice Cream | 2 scoops, 135 g | 135 | 13110110 | gelato | yogurtberries darkestchocolate
+# Magnum Classic's label: 311 kcal and 27 g of sugar per 100 g, about 5 of it the milk's. (The USDA's bar is half as sweet.)
+icecreambar | Ice Cream Bar | 1, 79 g | 79 | = 246 21.3 17.4 | magnum stick chocolate | yogurtberries
+sorbet | Sorbet | 2 scoops, 130 g | 130 | 63430150 | fruit ice | mango berries
+# 19.9 g of sugar per 100 g, of which the USDA counts 6 as added; plain yogurt has 4 of its own, so 16 are.
+frozenyogurt | Frozen Yogurt | 1 cup, 160 g | 160 | = 203 31.8 25.3 | froyo | yogurtberries
+popsicle | Ice Pop | 1, 80 g | 80 | 91610900 | popsicle lolly | watermelon grapes
+chocolatepudding | Chocolate Pudding | 1 cup, 130 g | 130 | 13230130 | dessert mousse | greekyogurt darkestchocolate
+ricepudding | Rice Pudding | 1 cup, 150 g | 150 | 13210410 | milk | oatmealmilk
+flan | Flan | 1 portion, 130 g | 130 | 13210350 | creme caramel custard | yogurtberries
+gelatin | Gelatin Dessert | 1 cup, 120 g | 120 | 91501010 | jello jelly | strawberries
+
+@ sauce
+sugar | Sugar | 1 teaspoon, 4 g | 4 | 91101010 | white brown cube | stevia
+stevia | Sweetener, Stevia | 1 sachet | 1 | 91108000 | sugar free substitute
+honey | Honey | 1 teaspoon, 7 g | 7 | 91302010 | | berries
+# USDA SR Legacy 169661: 260 kcal and 60.5 g of sugar per 100 g. (FNDDS only has pancake syrup.)
+maplesyrup | Maple Syrup | 1 tablespoon, 20 g | 20 | = 52 12.1 12.1 | pancake agave date | berries banana
+jam | Jam | 1 tablespoon, 20 g | 20 | 91402000 | jelly marmalade preserves strawberry | almondbutter berries
+chocolatespread | Chocolate Hazelnut Spread | 1 tablespoon, 20 g | 20 | 91304090 | nutella | almondbutter peanutbutter
+ketchup | Ketchup | 1 tablespoon, 17 g | 17 | 74401010 | tomato sauce | mustard salsa
+bbqsauce | Barbecue Sauce | 1 tablespoon, 17 g | 17 | 74406010 | bbq | mustard salsa
+sweetchili | Sweet Chili Sauce | 1 tablespoon, 16 g | 16 | 91361010 | thai sour | hotsauce salsa
+teriyaki | Teriyaki Sauce | 1 tablespoon, 16 g | 16 | 41420400 | | soysauce
+soysauce | Soy Sauce | 1 tablespoon, 16 g | 16 | 41420300 |
+mayonnaise | Mayonnaise | 1 tablespoon, 14 g | 14 | 83107000 | mayo aioli
+mustard | Mustard | 1 teaspoon, 5 g | 5 | 75506010 | dijon
+hotsauce | Hot Sauce | 1 teaspoon, 5 g | 5 | 75511010 | tabasco sriracha chili
+salsa | Salsa | 2 tablespoons, 32 g | 32 | 74402150 | tomato dip
+guacamole | Guacamole | 2 tablespoons, 30 g | 30 | 63409010 | avocado dip
+tzatziki | Tzatziki | 2 tablespoons, 30 g | 30 | 11440060 | yogurt dip
+pesto | Pesto | 1 tablespoon, 16 g | 16 | 81302070 | basil
+tomatosauce | Tomato Sauce | 1 portion, 125 g | 125 | 74404010 | pasta marinara passata
+oliveoil | Olive Oil | 1 tablespoon, 14 g | 14 | 82104000 | vegetable dressing
+ranch | Ranch Dressing | 2 tablespoons, 30 g | 30 | 83113500 | salad
+vinaigrette | Italian Dressing | 2 tablespoons, 30 g | 30 | 83106000 | salad vinaigrette bottled | oliveoil

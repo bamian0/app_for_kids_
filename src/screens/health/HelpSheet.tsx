@@ -9,7 +9,7 @@ export function HealthHelp({ close }: { close: () => void }) {
         <Row title="Food" subtitle="Search it, tap +. What you have often comes first, so most days it’s one tap." />
         <Row title="Water" subtitle="One tap, one glass. The size of your glass is in your targets." />
         <Row title="Training" subtitle="Pick a workout and tick off each exercise. Next time it has your last numbers." />
-        <Row title="The Ring" subtitle="Water, training, sugar and calories each fill a quarter. A full ring is a day with all of them." />
+        <Row title="The Ring" subtitle="Water, training, sugar and calories each fill their share. A full ring is a day with all of them." />
       </Section>
       <Section header="What Counts as Sugar" headerStyle="prominent" footer="On a label, sugar is also called glucose, dextrose, maltose, syrup, molasses, agave or juice concentrate. Ingredients are listed by weight, so sugar near the top means a lot.">
         <Row title="Counts" subtitle="Anything added, and the sugar in juice, honey and syrup." />

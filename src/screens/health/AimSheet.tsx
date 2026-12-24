@@ -5,8 +5,8 @@ import { aimNow, aimShare, measured, sameName } from '../../domain/health.ts'
 import type { Aim, Exercise } from '../../domain/health.ts'
 import { EmptyState, GlassButton, Icon, Row, Screen, ScoreRing, Section, SegmentedControl, TextFieldRow, haptic, useAlert, useNav } from '../../ui/index.ts'
 import { SwipeToDelete } from '../components/SwipeToDelete.tsx'
-import { dayName, num, whenDay } from './copy.ts'
-import { useSaving, useToday } from './hooks.ts'
+import { dayName, newAimLine, num, whenDay } from './copy.ts'
+import { useSaving, useSeers, useToday } from './hooks.ts'
 import { StepperRow } from './parts.tsx'
 
 const stepOf = (unit: Aim['unit']) => (unit === 'kg' ? 2.5 : 0.5)
@@ -150,6 +150,7 @@ export function NewAim({ close }: { close: () => void }) {
   const { create } = useSaving()
   const workouts = useWorkouts().data ?? []
   const aims = useAims(me).data ?? []
+  const seers = useSeers() ?? []
   const [name, setName] = useState('')
   const [unit, setUnit] = useState<Aim['unit']>('kg')
   const [from, setFrom] = useState(20)
@@ -211,7 +212,7 @@ export function NewAim({ close }: { close: () => void }) {
           onChange={(next) => start(next, next === 'kg' ? 20 : 2)}
         />
       </div>
-      <Section footer={target < from ? 'Lower than now, so it counts down. That works for your own weight.' : undefined}>
+      <Section footer={newAimLine(target < from, seers) ?? undefined}>
         <StepperRow title="Now" value={from} onChange={setFrom} step={stepOf(unit)} min={0} max={1000} unit={unit} />
         <StepperRow title="Goal" value={target} onChange={setTarget} step={stepOf(unit)} min={0} max={1000} unit={unit} />
       </Section>

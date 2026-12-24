@@ -1,6 +1,7 @@
 // Someone's profile showcase (SPEC §11.9.3): who they are to you, their ring (friends and you only), what of your
-// health you two show each other (SPEC §13.4), their stats, and the money items they chose to show. Anyone signed in can open anyone's; the actions at the end
-// follow the relation (Remove Friend, Accept, Cancel Request, Add Friend; Edit on your own).
+// health you two show each other (SPEC §13.4), their stats, and the money items they chose to show. Anyone signed in
+// can open anyone's; the actions at the end follow the relation (Remove Friend, Accept, Cancel Request, Add Friend;
+// Edit on your own).
 import { useState } from 'react'
 import { cancelFriendRequest, removeFriend, useAuth, useHealthShares, useProfiles, useShowcase, useStats } from '../../data/api.ts'
 import { formatMoney } from '../../domain/money.ts'

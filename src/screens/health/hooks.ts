@@ -1,12 +1,14 @@
-// What every Health screen and sheet needs: the day it is, and saving without waiting for the server.
-import { useAuth, useHealthWeek } from '../../data/api.ts'
+// What every Health screen and sheet needs: the day it is, who sees it, and saving without waiting for the server.
+import { useAuth, useHealthShares, useHealthWeek, useProfiles } from '../../data/api.ts'
 import type { Created } from '../../data/api.ts'
 import { now } from '../../domain/clock.ts'
 import { dateIdFor, mondayOf } from '../../domain/health.ts'
 import type { DateId, HealthDay, HealthFood } from '../../domain/health.ts'
 import { useToast } from '../../ui/index.ts'
 import { useNow } from '../components/clock.ts'
+import { firstName } from '../components/people.ts'
 import { deviceZone } from '../components/zone.ts'
+import { personFor } from '../friends/parts.tsx'
 import { errorText } from '../money/write.ts'
 
 /** The day it is on this device. A screen left open moves on at midnight. */
@@ -17,6 +19,14 @@ export function useToday(): DateId {
 /** 'HH:MM' on this device, now: the time a new entry shows. */
 export function clockNow(): string {
   return new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: deviceZone() }).format(now())
+}
+
+/** The first names of the friends you show your health to. Null while that loads. */
+export function useSeers(): string[] | null {
+  const mine = useHealthShares().data?.mine
+  const uids = Object.keys(mine ?? {})
+  const profiles = useProfiles(uids)
+  return mine ? uids.map((uid) => firstName(personFor(profiles, uid).name)).sort((a, b) => a.localeCompare(b)) : null
 }
 
 export interface Saving {

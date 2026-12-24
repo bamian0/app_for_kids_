@@ -16,7 +16,7 @@ import { cubesText, dayLine, dayTitle, litres, num, plural, seenBy, weekdayLette
 import { Aims, FoodSection, SugarCard, Training, WaterCard } from './day.tsx'
 import { FriendHealthScreen } from './FriendHealthScreen.tsx'
 import { HealthHelp } from './HelpSheet.tsx'
-import { useSaving, useToday } from './hooks.ts'
+import { useSaving, useSeers, useToday } from './hooks.ts'
 import { WeekStrip, WeekSwitch } from './parts.tsx'
 import { ShareSheet } from './ShareSheet.tsx'
 import { SugarWeekScreen } from './SugarWeekScreen.tsx'
@@ -110,7 +110,7 @@ function Health() {
         </>
       )}
       <Friends theirs={shares?.theirs ?? {}} today={today} />
-      {shares && <Sharing mine={shares.mine} onOpen={share} />}
+      <Sharing onOpen={share} />
     </Screen>
   )
 }
@@ -178,10 +178,9 @@ function FriendRow({ uid, person, level, today }: { uid: UID; person: Person; le
   )
 }
 
-function Sharing({ mine, onOpen }: { mine: Record<UID, ShareLevel>; onOpen: () => void }) {
-  const uids = Object.keys(mine)
-  const profiles = useProfiles(uids)
-  const names = uids.map((uid) => firstName(personFor(profiles, uid).name)).sort((a, b) => a.localeCompare(b))
+function Sharing({ onOpen }: { onOpen: () => void }) {
+  const names = useSeers()
+  if (!names) return null
   return (
     <Section>
       <Row title="Share With Friends" subtitle={seenBy(names)} leading={<Icon name={names.length === 0 ? 'lock' : 'person2'} size={22} weight={1.8} />} chevron onPress={onOpen} />

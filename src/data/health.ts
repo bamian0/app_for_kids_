@@ -50,6 +50,7 @@ import {
   linkId,
   measured,
   numbersOf,
+  pushedOut,
   sameName,
   shareId,
   sharesView,
@@ -193,10 +194,10 @@ export const startMyFoods = (uid: UID): Start<Food[]> =>
 export const startHealthLinks = (uid: UID): Start<HealthLink[]> =>
   startList(() => userCol(uid, 'healthLinks'), (docs) => docs.map((d) => decodeLink(d.id, estimate(d))).filter(present).sort((a, b) => a.title.localeCompare(b.title) || (a.id < b.id ? -1 : 1)))
 
-/** The approvals you gave ('owner') or were given ('viewer'), left-over ones included (sharesView leaves them out). */
 /**
- * The approvals you gave ('owner') or got ('viewer'). When one you got starts, ends or changes, what's loaded of that
- * friend's health is dropped at once: nothing of theirs stays after they stop, and a refused listener starts over.
+ * The approvals you gave ('owner') or got ('viewer'), left-over ones included (sharesView leaves them out). When one you
+ * got starts, ends or changes, what's loaded of that friend's health is dropped at once: nothing of theirs stays after
+ * they stop, and a refused listener starts over.
  */
 export function startShares(uid: UID, side: 'owner' | 'viewer'): Start<HealthShare[]> {
   const list: Start<HealthShare[]> = startList(
@@ -209,9 +210,9 @@ export function startShares(uid: UID, side: 'owner' | 'viewer'): Start<HealthSha
     return list((next) => {
       if (next.data) {
         const before = known
-        const now = new Map(next.data.map((s) => [s.owner, `${s.level}|${s.pairAt}`]))
-        known = now
-        const changed = before ? [...new Set([...before.keys(), ...now.keys()])].filter((who) => before.get(who) !== now.get(who)) : []
+        const after = new Map(next.data.map((s) => [s.owner, `${s.level}|${s.pairAt}`]))
+        known = after
+        const changed = before ? [...new Set([...before.keys(), ...after.keys()])].filter((who) => before.get(who) !== after.get(who)) : []
         // After this emit: forgetting restarts listeners, which must not happen inside the store's own update.
         if (changed.length > 0) setTimeout(() => forgetWhere((key) => changed.some((who) => isHealthOf(key, uid, who))), 0)
       }
@@ -396,7 +397,7 @@ function carry(uid: UID, day: HealthDay, was: Exercise | null, is: Exercise | nu
       const aim = decodeAim(d.id, estimate(d), ms)
       if (!aim || !sameName(aim.name, e.name)) continue
       const entry = aimEntry(aim, day.date, was && measured(was, aim.unit), is && measured(is, aim.unit))
-      if (entry !== undefined) updateDoc(d.ref, { [`log.${day.date}`]: entry === null ? deleteField() : entry }).catch(ignore)
+      if (entry !== undefined) updateDoc(d.ref, logFields(aim, day.date, entry)).catch(ignore)
     }
   })
 }
@@ -535,6 +536,12 @@ export const newExerciseId = newTaskId
 
 const aimRef = (uid: UID, id: string) => doc(userCol(uid, 'aims'), id)
 
+/** A goal's result for a day, or null to take it away. */
+function logFields(aim: Aim | null, date: DateId, value: number | null): DocumentData {
+  const oldest = aim && value !== null ? pushedOut(aim, date) : null
+  return { [`log.${date}`]: value ?? deleteField(), ...(oldest ? { [`log.${oldest}`]: deleteField() } : {}) }
+}
+
 export function createAim(input: Pick<Aim, 'name' | 'unit' | 'from' | 'target'>): Created<Aim> {
   const uid = requireUser().uid
   const name = oneLine(input.name).slice(0, NAME_MAX)
@@ -558,8 +565,10 @@ export async function changeAim(id: string, target: number): Promise<void> {
 /** A result by hand, for a day; null takes it away. */
 export async function logAim(id: string, date: DateId, value: number | null): Promise<void> {
   const uid = requireUser().uid
+  const ref = aimRef(uid, id)
+  const snap = await getDocFromCache(ref).catch(() => null)
   try {
-    await updateDoc(aimRef(uid, id), { [`log.${date}`]: value === null ? deleteField() : value })
+    await updateDoc(ref, logFields(snap?.exists() ? decodeAim(id, estimate(snap), ms) : null, date, value))
   } catch (e) {
     throw humanError(e, HEALTH_MSG.gone)
   }

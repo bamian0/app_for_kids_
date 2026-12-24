@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { FOODS } from '../../data/foods.ts'
 import { DEFAULT_TARGETS, dayTargets, emptyDay } from '../../domain/health.ts'
 import type { HealthDay } from '../../domain/health.ts'
-import { aimLine, amountText, clockText, cubesText, dayLine, dayName, dayTitle, linkFooter, linkLine, linkProgress, litres, lowDaysLine, numbersLine, parseNumber, portionSize, qtyText, seenBy, shortDate, sugarLine, waterLine, weekTitle, weekdayLetter } from './copy.ts'
+import { aimLine, amountText, clockText, cubesText, dayLine, dayName, dayTitle, linkFooter, linkLine, linkProgress, litres, lowDaysLine, newAimLine, numbersLine, parseNumber, portionSize, qtyText, seenBy, shortDate, sugarLine, waterLine, weekTitle, weekdayLetter } from './copy.ts'
 
 const TODAY = '2026-12-24'
 const day = (patch: Partial<HealthDay> = {}): HealthDay => ({ ...emptyDay(TODAY, dayTargets(DEFAULT_TARGETS)), ...patch })
@@ -134,6 +134,9 @@ describe('water and training', () => {
 
 it('says who sees it', () => {
   expect([[], ['Ana'], ['Ana', 'Ben'], ['Ana', 'Ben', 'Cleo']].map(seenBy)).toEqual(['Only you see this.', 'Shared with Ana', 'Shared with Ana and Ben', 'Shared with Ana and 2 more'])
+  // A goal can be your own weight, so a new one names them.
+  expect([newAimLine(false, []), newAimLine(false, ['Ana']), newAimLine(true, [])]).toEqual([null, 'Ana will see this goal.', 'Lower than now, so it counts down. That works for your own weight.'])
+  expect(newAimLine(true, ['Ana', 'Ben'])).toBe('Lower than now, so it counts down. That works for your own weight. Ana and Ben will see this goal.')
 })
 
 describe('tasks that tick themselves', () => {

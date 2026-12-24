@@ -25,6 +25,7 @@ import {
   lowSugarDays,
   measured,
   mondayOf,
+  pushedOut,
   sameTask,
   sharesView,
   startOf,
@@ -222,6 +223,14 @@ describe('a goal’s entry for the day', () => {
     // Aiming down: less is better.
     expect(aimEntry(aim(70, 90, 60), D, null, 75)).toBeUndefined()
     expect(aimEntry(aim(70, 90, 60), D, null, 65)).toBe(65)
+  })
+
+  it('keeps the latest 400 results: a full one lets its oldest day go', () => {
+    const log = Array.from({ length: 400 }, (_, i) => ({ date: addDays(D, i - 400), value: 80 }))
+    const full: Aim = { ...aim(null), log }
+    expect(pushedOut(full, D)).toBe(addDays(D, -400))
+    expect(pushedOut(full, addDays(D, -1))).toBeNull()
+    expect(pushedOut({ ...full, log: log.slice(1) }, D)).toBeNull()
   })
 })
 

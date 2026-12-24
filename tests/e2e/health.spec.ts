@@ -240,7 +240,16 @@ test('only the friend you approve sees it, only as much as you say, and only unt
   await expect(sugar(his.page)).toContainText('34 g of 20 g')
   await snap(his.page, 'health-07-friend')
 
+  // A goal can be her own weight, so a new one says who would see it.
+  await sheet(hers.page).getByRole('button', { name: 'Close' }).click()
+  await expect(hers.page.getByRole('dialog')).toHaveCount(0)
+  await button(hers.page, 'Add a Goal').click()
+  await expect(sheet(hers.page).getByText('Ben will see this goal.')).toBeVisible()
+  await sheet(hers.page).getByRole('button', { name: 'Cancel' }).click()
+  await expect(hers.page.getByRole('dialog')).toHaveCount(0)
+
   // And nothing again, while he looks.
+  await button(hers.page, /^Share With Friends/).click()
   await sheet(hers.page).getByRole('button', { name: /Ben Carter/ }).click()
   await dialog(hers.page).getByRole('button', { name: 'Nothing', exact: true }).click()
   await expect(shown(his.page, 'Not shared with you')).toBeVisible()

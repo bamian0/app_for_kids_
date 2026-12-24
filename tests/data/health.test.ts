@@ -334,6 +334,17 @@ describe('training', () => {
     expect(data![0]).toMatchObject({ name: 'Run Without Stopping', log: [{ date: TODAY, value: 5 }] })
     expect(() => createAim({ name: 'Run', unit: 'km', from: 5, target: 5 })).toThrow('Pick a goal that’s different from now.')
   })
+
+  it('a goal with 400 results takes the next one, and lets the oldest go', async () => {
+    const log = Object.fromEntries(Array.from({ length: 400 }, (_, i) => [addDays(TODAY, i - 400), 70]))
+    await seed({ [`users/${ana.uid}/aims/full`]: { name: 'Bench Press', unit: 'kg', from: 60, target: 100, log, createdAt: ts(Date.now()) } })
+    const live = open<Aim[]>(startAims(ana.uid))
+    const full = () => live.current().data?.find((a) => a.id === 'full')
+    await live.until(() => full()?.log.length === 400)
+    await logAim('full', TODAY, 72.5)
+    await live.until(() => full()?.log.at(-1)?.value === 72.5)
+    expect([full()!.log.length, full()!.log[0].date]).toEqual([400, addDays(TODAY, -399)])
+  })
 })
 
 describe('targets', () => {

@@ -190,10 +190,16 @@ export function aimLine(aim: Aim, today: DateId): string {
 
 export const LEVEL_NAME: Record<ShareLevel, string> = { training: 'Training and Water', all: 'Everything' }
 
+/** "Ben", "Ben and Cleo", "Ben and 2 more". */
+const few = (names: string[]): string => (names.length <= 2 ? listNames(names) : `${names[0]} and ${names.length - 1} more`)
+
 /** The foot of the tab: who can see this. */
-export function seenBy(names: string[]): string {
-  if (names.length === 0) return 'Only you see this.'
-  return names.length <= 2 ? `Shared with ${listNames(names)}` : `Shared with ${names[0]} and ${names.length - 1} more`
+export const seenBy = (names: string[]): string => (names.length === 0 ? 'Only you see this.' : `Shared with ${few(names)}`)
+
+/** Under a new goal's numbers. Everyone you show your health to sees your goals, your own weight too if it's one. */
+export function newAimLine(down: boolean, names: string[]): string | null {
+  const lines = [down && 'Lower than now, so it counts down. That works for your own weight.', names.length > 0 && `${few(names)} will see this goal.`]
+  return lines.filter(Boolean).join(' ') || null
 }
 
 export const LINK_NAME: Record<LinkKind, string> = { train: 'Training', water: 'Water', sugar: 'Low Sugar' }

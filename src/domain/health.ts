@@ -338,6 +338,11 @@ export function aimEntry(aim: Aim, date: DateId, was: number | null, is: number 
   return next === now ? undefined : next
 }
 
+/** A goal keeps its latest MAX_AIM_LOG results: the day that has to go for a new one on `date`, or null. */
+export function pushedOut(aim: Aim, date: DateId): DateId | null {
+  return aim.log.length >= MAX_AIM_LOG && !aim.log.some((l) => l.date === date) ? aim.log[0].date : null
+}
+
 /** The exercises a goal belongs to have its name, whatever the case. */
 export function sameName(a: string, b: string): boolean {
   return plain(a) === plain(b)

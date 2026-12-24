@@ -22,8 +22,8 @@ export function useShareLevel(): { busy: UID | null; choose: (uid: UID, name: st
       title: `What can ${who} see?`,
       message: 'Today and the days before it, read only.',
       actions: [
-        { label: LEVEL_NAME.all },
         { label: LEVEL_NAME.training },
+        { label: LEVEL_NAME.all },
         ...(now ? [{ label: NOTHING, style: 'destructive' as const }] : []),
       ],
     })
@@ -88,7 +88,7 @@ export function ShareSheet({ close, onFriends }: { close?: () => void; onFriends
             })}
           </Section>
           <Section header="What They See">
-            <Row title={LEVEL_NAME.training} subtitle="Your workouts, exercises, water and training goals." />
+            <Row title={LEVEL_NAME.training} subtitle="Your workouts, exercises, water and goals, your own weight too if it’s one of them." />
             <Row title={LEVEL_NAME.all} subtitle="All of that, plus what you eat, your sugar, and your calories if you count them." />
           </Section>
         </>

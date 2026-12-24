@@ -2296,6 +2296,8 @@ As built, also: `src/screens/stakes/dealActions.tsx` (the confirms and toasts th
 
 **Before shipping**: every check passes on `claude/task-rating-app-feasibility-abixvp`: types, unit (the planner oracle and the `stakesDebts` oracle included), rules (with the budget rows: 895, 325 and 482 unchanged), data and reminders job (the existing reminders read counts unchanged), e2e, build. Batch 3 ships first if it hasn't (§11.14): its rules are a prefix of these.
 
+**As shipped** (2026-12-24): the owner published the rules, checked live at 01:51 UTC; `DEALS_SHIPPED_AT` is set in `31fbb23`, deployed by run 51486498365. The first job run after it (51499019198, 03:17 UTC) logged "dealsFrom 2027-01 recorded from the ship": 13 spaces, 37 reads, 0 errors. So December keeps its stakes and January 2027 is the first month without them.
+
 Before the ship (2026-12-22, at `43cffcf`): types; unit 1192 in 40 files (the job's own among them); rules 482, 2 skipped; data and reminders job 285; e2e 48 (the screenshot run included); build. Two reviews went through deals since November (`docs/review/deals-money.md`, `deals-rules.md`, `deals-job-screens.md`): what they found is fixed, or listed in §12.16. Today's live app (`4387b10`) passes its own 232 data tests on these rules.
 
 As built: every check passes at the commit that adds this note (2026-11-01): types; unit 1181 in 40 files (`npx vitest run scripts/`, the planner oracle sweep included, 133 in under 30 s); rules 476, 2 skipped (the budget measuring run, and a case about months before `'2026-10'` that is gated on the date); data and reminders job 280; e2e 47, 1 skipped (`screens.spec.ts` runs only with `E2E_SCREENSHOTS`); build. Batch 3 shipped on 2026-10-22; deals hadn't shipped by November 1, so they ship late, which needs nothing by hand (§12.3, as built): November's stakes stay, read-only in the new app until November completes (Saturday Nov 28), and the ship check's first deal records `'2026-12'`. `deals.spec.ts` seeds `dealsFrom: '2026-11'` for its scenarios (a ship in October) and has two of its own for a deploy on Nov 3 and on Nov 20 (nothing recorded, then the job in the loop records December). Since `0863f61` (2026-10-27 02:55 UTC) the reminders job has run the deals code on real data (dormant: the live rules refuse deals and `hasDeals`), and every scheduled run since has succeeded (checked again on 2026-11-01: the runs at 01:12, 07:35 and 15:12 UTC ran the late-ship cutover, and no deploy has run since batch 3's on 2026-10-22). The integration fixed: `setSchedule`'s refusal of a missing week (§9.2, as built; it made `tests/data/schedule.test.ts` fail on Tuesday mornings, UTC); the cutover before anything is recorded, in the job and the app (§12.3, as built); the "Deal proposed" toast's names and two repeated lines on `DealScreen` (§12.10, as built); and `tests/data/data.test.ts`' house-stakes freeze test, which expected the month before a space's creation month to be frozen on a month's first days (the rules never ask for it, so nothing freezes it) and, failing, left a listener open that made the next test's account deletion fail; and `tests/rules/spaces.test.ts`' "early freeze of this month" case, whose last month was frozen early too (a freeze that counts only for months before `'2026-10'`, so from November it needed re-freezing as well): it is now frozen after it completed, as in the other cases; and `batch2.spec.ts`' change of times, which runs on the real date and expected the notice on the Spaces card, where for a week after a month ends that month's verdict leads instead (the notice is then on the Space screen only, which the test goes on to check).
@@ -2389,8 +2391,8 @@ Settled without asking: metric only (kg, km, ml, g); no nudges through the day (
 - §2: new owner-only collections under `users/{uid}` and one top-level collection, `healthShares`. Nothing existing changes shape, no index, no change to the reminders job.
 - §6.4 / §11.2 navigation: five tabs, `spaces | overview | health | goals | friends`. Health (`heart`) sits in the middle: it is opened every day, and it keeps Goals next to Friends as before.
 - §6.7: a weekly task's sheet gains **Ticks Itself From Health** (§13.8).
-- §11.9.3: the page of a friend who shares with you has a **Health** row.
-- `removeFriend` and `deleteMyAccount` also delete shares; `deleteMyAccount` deletes all health data, with the money, first (§13.11).
+- §11.9.3: a friend's page has a **Health** section: theirs, if they show it to you, and what they see of yours (§13.4).
+- §11.12: `deleteMyAccount` deletes the shares and all health data first, before the money; `removeFriend` deletes the shares of that pair (§13.11).
 
 ### 13.2 Data
 
@@ -2406,7 +2408,9 @@ healthShares/{owner}_{viewer}    { owner, viewer, level: 'training' | 'all', pai
 
 Entry    = { f: foodId, n: name, p: portion, k: kcal, s: counted sugar, g: all sugar, q: 0.25..20, at: 'HH:MM' }   # k, s, g: ints
 Workout  = { from: workoutId | null, name, exercises: Exercise[], done: { [exerciseId]: true } }
-Exercise = { id, name, sets?, reps?, kg?, min?, km?, on?: date }      # in `workouts`, `on` = the day these numbers were done
+Exercise = { id, name, sets?, reps?, kg?, min?, km?,
+             on?: date,                          # in `workouts`: the day these numbers were done
+             last?: { sets?, …, km?, on: date } }  # in a day: the numbers of the time before
 ```
 
 - `{date}` is the device's local day, `YYYY-MM-DD`.
@@ -2415,27 +2419,30 @@ Exercise = { id, name, sets?, reps?, kg?, min?, km?, on?: date }      # in `work
 - Water is stored as the new total, never as an increment: Firestore resends a write whose answer was lost, and an increment would count twice. Quick taps read the device's own latest copy.
 - `eaten` and `workout.done` are maps written key by key (merge), so two devices, or one that was offline, add and remove without overwriting each other. Fields may therefore be missing; the decoders fill in the defaults.
 - `t` is that day's targets. A past day keeps its own when it is edited, so a new sugar limit in March doesn't repaint January; today always follows the current targets, and saving targets updates today's docs too.
-- Starting a workout copies its exercises into the day. Ticking one is its own write; then, best effort, its numbers and the date go to the workout (unless it holds a later date) and to the training goal of the same exercise. "Last time" is the copy made at the start, so it stays the previous one all day. Unticking takes that date's goal entry away again.
-- Reads on opening the tab: the targets, the week's 14 docs, the workouts, the goals, the links and the shares, then only what changed. Your own foods load with Add Food, and so do the 14 days your usuals come from.
+- Starting a workout copies its exercises into the day. Ticking one is its own write; then, best effort, its numbers and the date go to the workout (unless it holds a later date) and to the training goal of the same exercise. "Last time" is the copy made at the start, so it stays the previous one all day. Unticking takes both back. A goal's log holds its latest 400 results: the next one lets the oldest go.
+- Reads on opening the tab: the targets, the week's 14 docs, the workouts, the goals and the shares, then only what changed; before it's opened the first time it reads nothing. Your own foods load with Add Food, and so do the 14 days your usuals come from. The links are read with the app, and for each one its space's week and your days in it (§13.8).
 
 ### 13.3 Domain (`src/domain/health.ts`, `src/domain/foods.ts`, pure)
 
-- `dayTotals(food)`: kcal, counted sugar, all sugar. `trained(day)`: at least one exercise ticked.
-- `dayValue(day, food, targets)`, a day's ring, equal shares of: water; sugar (full while at or under the limit, once something was eaten); training (the share of exercises ticked, full on a rest day); and, if counted, calories (full from 80% to 105% of the target, in proportion below, half above: eating too little never earns a full ring). A day with nothing logged has no ring.
-- `lowSugarDays(week)`: days that are over, had something logged, and stayed at or under their limit; today is shown as on track, not counted.
-- `sugarSources(week)`: the week's foods by counted sugar, summed per food.
-- `aimNow(aim)`, `aimShare(aim)`: the best value so far; a target below the start counts downwards.
-- `reached(kind, days, window)` for §13.8. `linkId(spaceId, title)`: the title in lower case, spaces collapsed, hashed.
-- `searchFoods(foods, own, usuals, text)`: name first, then the other words; among equals the one with less counted sugar first. `swapsFor(food)`: the food's `swaps`, with the grams saved.
+- `foodTotals(food)`: kcal, counted sugar, all sugar. `trained(day)`: at least one exercise ticked. `waterMet(day)`. `sugarKept(food)`: something logged, and at or under the limit.
+- `dayValue(day, food)`, a day's ring, equal shares of: water; training (the share of exercises ticked, full on a rest day); sugar (full while kept); and, if counted, calories (full from 80% to 105% of the target, in proportion below, half above: eating too little never earns a full ring). `food` null, for a friend shown training and water only: those two. A day with nothing logged has no ring.
+- `lowSugarDays(foods, today)`: of the finished days with something logged, how many were kept. Today isn't over yet.
+- `sugarSources(foods)`: the week's foods by counted sugar, summed per food. `usualFoods(foods)`: what you log most, each as last logged.
+- `startOf(workout, date)`: the copy a day starts with. `carried(exercises, e, date, done)`: the saved workout after a tick or an untick.
+- `aimNow(aim)`, `aimShare(aim)`: the best value so far; a target below the start counts downwards. `aimEntry(aim, date, was, is)`: what a tick, an untick or a corrected number does to the goal's entry of that day (the best of the day, without what this exercise had put there). `pushedOut(aim, date)`: the day a full log lets go.
+- For §13.8: `linkId(spaceId, title)` (the title in lower case, spaces collapsed, hashed), `linkTasks`, `linkWindow`, `linkMaxDays`, `daysReached`, `linkDue`, `linkDaysFor(title)` ("Gym 4 times" is 4), `sameTask(before, after)`.
+- `sharesView(shares, friends, me)`: who sees yours and whose you see, only approvals of friendships as they are now.
+- `searchFoods(foods, text, usual)`: name first, then the other words; among equals your usuals, then the one with less counted sugar. `swapsFor(food, byId, qty)`: the food's `swaps`, with the grams saved. `ideasAt(hour)`: what to offer at that time of day.
 - `SUGAR_FACTS`, `factFor(date)`: one a day, in turn. A fact's numbers are checked against the food list by a test.
 - Decoders (`src/domain/healthDecode.ts`) for every doc drop what is malformed, because friends may read `healthDays`, `healthFood` and `aims` written by someone else's app.
 
 ### 13.4 Sharing
 
-- **Off by default.** Your Targets and the foot of the Health tab lead to **Share With Friends**: every friend with **Off**, **Training and Water** or **Everything** (also food, sugar and calories). Only friends can be picked, one by one; nobody can ask for it in the app.
+- **Nothing by default.** Your Targets and the foot of the Health tab lead to **Share With Friends**: every friend with what they see, **Nothing**, **Training and Water** or **Everything** (also food, sugar and calories). A friend's page has the same choice ("What Ben Sees"). Only friends can be picked, one by one; nobody can ask for it in the app.
+- **Goals are in both levels**, and a goal can be your own weight. The sheet for a new goal names the friends who will see it, and Share With Friends says it too.
 - One doc per approval, `healthShares/{owner}_{viewer}`. Friends read the owner's docs directly, so there is no second copy to forget.
 - **It is tied to that friendship.** `pairAt` is the friendship's `at` (since when you've been friends). The rules let a friend read only while the pair is still `friends` with that same `at`: removing a friend ends it at once, also from an older app, and becoming friends again doesn't bring it back.
-- Either side can end it: the owner sets Off, the friend taps **Stop Seeing This**.
+- Either side can end it: the owner picks Nothing, the friend taps **Stop Seeing This**. What was loaded of it is dropped at once, also with their page open.
 - What a friend sees: your week (rings from what is shared), each day's sections read-only, and your training goals. Past weeks too, and the app says so. Never your targets page, own foods, saved workouts or links.
 - No ranking and no comparing, least of all of calories. If you don't count calories, friends don't see them either.
 - Changing the setting needs a connection (it is checked against the friendship on the server) and fails at once without one, like removing a friend.
@@ -2471,37 +2478,45 @@ function seesHealth(uid, food)     // 2 reads
 
 The limit starts at **20 g** a day: five sugar cubes of 4 g. How the app pushes it, without red, warnings or shame:
 - Sugar is the first card of the day: the grams, the cubes left, and one short fact a day.
-- **Low-Sugar Days**: how many finished days this week stayed under the limit. A count, not a streak: one bad Tuesday doesn't erase Monday.
+- **Low-sugar days**: how many finished days this week stayed under the limit ("3 of 4 days this week stayed under your limit."). A count, not a streak: one bad Tuesday doesn't erase Monday.
 - Before you add a food with 8 g or more, its page offers a **swap** and what it saves ("Sparkling Water, 34 g less"). One tap opens it instead.
 - **Where It Came From**: the week's three biggest sources, each with its swap.
 - Add Food opens with your usuals and a few ideas with **no added sugar** that fit the time of day; search puts the less sweet of two equals first.
 - The help lists the names sugar hides behind on a label.
-- Over the limit it says "8 g over 20", in gray. Calories can't be set below 1,200 ("one for a doctor").
+- Over the limit it says "14 g over. Tomorrow starts at zero.", in gray. Calories can't be set below 1,200 ("one for a doctor").
 
 ### 13.8 Tasks that tick themselves
 
-- In your own weekly task's sheet (no steps): **Ticks Itself From Health** → Off, Training, Water, Low Sugar, and on how many days. Not for monthly lists.
-- The link belongs to the space and the task's **title**, so next week's task with the same title is linked by itself, and the same switches are listed in Your Targets.
+- In your own weekly task's sheet, until the week's deadline: a switch **Ticks Itself From Health**, then Training, Water or Low Sugar and **Days a Week**, which starts with the number in the title ("Gym 4 times"), else your training target or as many days as can count. A task with steps can't have it (the switch says why), a crossed-out one or a monthly list's doesn't show it.
+- The link belongs to the space and the task's **title**, so next week's task with the same title is linked by itself. A title corrected in place takes its link along while a word of the old one is still in it (`sameTask`); in the task sheet it always goes along. Your Targets lists the links (**Tasks That Tick Themselves**) and turns them off.
 - A day counts when its target was met: at least one exercise ticked, the water full, or, for sugar, the day over with something logged and the limit kept. An empty day isn't a sugar-free day.
-- Days counted: from the week's start to its deadline (Monday to Friday with the usual times), so a sugar Friday can't count before a Friday deadline.
-- Your phone ticks the task (`setTaskDone`) when the count is reached, once a week: `week` is set with it. After that the tick is yours; taking it back by hand is never overruled. Crossed-out tasks and closed weeks are left alone.
+- Days counted, on your phone's calendar: from the week's first day (the one its first noon falls on, so a space a few time zones away still starts on Monday) to its deadline. A sugar Friday can't count before a Friday deadline.
+- Your list shows how far it is, "♥ 2 of 4 days", dark once reached; friends don't see that.
+- `<HealthLinkSync />`, once in `SignedIn`, ticks the task (`setTaskDone`, so its money follows) when the count is reached, once a week: `week` is set with it. After that the tick is yours; taking it back by hand is never overruled. Crossed-out tasks, paused and closed weeks are left alone.
 - Friends see the tick, as today, never a number. They still review on Friday: the tick is a claim, not a score.
 - Calories can't be linked: nobody should owe a friend for eating.
 
 ### 13.9 Data layer (`src/data/health.ts`, re-exported by `api.ts`)
 
-Hooks: `useHealthTargets()`, `useHealthWeek(uid, monday, level)`, `useWorkouts()`, `useAims(uid)`, `useHealthLinks()`, `useHealthShares()` (`{ mine, theirs }`), `useMyFoods()`, `useUsuals()`. Writes, all but the sharing ones queued offline like the money's: `saveHealthTargets`, `setWater`, `eat`, `uneat`, `startWorkout`, `clearWorkout`, `setRestDay`, `tickExercise`, `saveExercise`, `saveWorkout`, `deleteWorkout`, `saveFood`, `deleteFood`, `saveAim`, `deleteAim`, `saveHealthLink`, `shareHealth(uid, level | null)`, `stopSeeingHealth(uid)`. `useHealthLinkSync()` runs once, in `SignedIn`.
+Hooks: `useHealthTargets()` (null until set), `useHealthWeek(who, monday, level)` (`{ days, foods | null }`, seven days with the empty ones filled in), `useWorkouts()`, `useAims(who)`, `useMyFoods()`, `useUsuals(today)`, `useHealthLinks()`, `useHealthShares()` (`{ mine, theirs }`: level by friend).
+
+Writes, all but the sharing ones queued offline like the money's (a sheet closes without waiting for them), each taking the day as the screen has it: `addWater(day, ml)`, `newEaten`, `eat`, `uneat`, `startWorkout`, `clearWorkout`, `setRestDay`, `tickExercise`, `saveExercise`, `removeExercise`, `createWorkout`, `changeWorkout`, `deleteWorkout`, `createAim`, `changeAim`, `logAim`, `deleteAim`, `createFood`, `changeFood`, `deleteFood` (`create…` returns `{ item, saved }`: the thing at once, and when the server has it), `saveHealthTargets(targets, zone)`, `saveHealthLink`, `moveHealthLink`, `markLinkTicked`. At once or not at all: `shareHealth(uid, level | null)`, `stopSeeingHealth(uid)`.
+
+The listener on the shares you got (`startShares`) drops what is loaded of a friend's health when their share starts, ends or changes level, and a refused listener starts over then.
 
 ### 13.10 Screens and copy (`src/screens/health/**`)
 
-- **Health** (root, large title, "Today, December 24"): `?` left, targets (`gear`) right. `‹ This Week ›` and the week strip with a ring a day; past days can be edited, future ones can't. Then **Sugar**, **Food**, **Water**, **Training**, **Aiming For**, **Friends** (those who share with you) and the line "Only you see this." or "Shared with Ana and 2 more", which opens Share With Friends.
-- First open: one card, "Start with these", with the default targets (20 g of sugar, 2 L of water, 2,000 kcal, 4 training days), a switch for calories, **Looks Good** and **Change**.
+- **Health** (`HealthScreen`: root, large title, "Today, December 24"): `?` left, targets (`gear`) right, and between them, on another day, the way back to today. `‹ This Week ›` and the week strip with a ring a day; past days can be edited, future ones can't. Then the cards (`day.tsx`): **Sugar** (cubes, the day's fact; opens `SugarWeekScreen`: the week's bars, where it came from, swaps), **Food**, **Water** (glasses, − and +), **Training** (today's checklist, a rest day, or what to start; "3 of 4 this week"), **Aiming For** (goals), **Friends Today** (those who show you theirs) and the last row, "Only you see this." or "Shared with Ana and 2 more", which opens Share With Friends.
+- First open: one card, "Start With These", with the default targets (20 g of sugar, 2 L of water, 4 training days) and a switch for calories, **Looks Good** and **Change**.
+- Sheets: Add Food (`FoodSheet`: usuals and ideas, search, a food's page with its swaps and "How Much", your own food for a portion or for 100 g), an exercise and the workouts (`TrainingSheets`), a goal and a result (`AimSheet`), Your Targets, Share With Friends, How Health Works.
+- **A friend's page** (`ShowcaseScreen`): "Ben’s Health", if they show it, and "What Ben Sees". `FriendHealthScreen`: the same cards, read only, without the fact and the swaps, and **Stop Seeing This**.
 - The prism only for a full day or a finished target.
 
 ### 13.11 Account deletion and removing a friend
 
-- `deleteMyAccount`: every `healthShares` doc with you in it first (friends lose access even if deletion stops halfway), then the seven collections, with the money, before anything else.
+- `deleteMyAccount`: every `healthShares` doc with you in it first (friends lose access even if deletion stops halfway), then the seven collections, before the money and everything else (`deleteAllHealth`).
 - `removeFriend`: the pair and both directions' shares in one transaction.
+- **A deletion survives a lost answer** (found while testing Health, older than it). Firestore sends a write once more when its answer got lost: a phone changing networks, a sign-in renewing itself. The rules refuse the second one where the first already took effect (you're no longer in the space, the friend code is gone), and the app used to stop there with "You don’t have access to this." The second look now asks the server through a transaction (`getDocFromServer` answers with an open listener's old copy): `leaveForGood` for spaces, `remove` for friend codes and friendships; leaving a shared goal ignores a refused delete of check-ins that are gone.
 
 ### 13.12 Module map additions (§3)
 
@@ -2509,7 +2524,7 @@ Hooks: `useHealthTargets()`, `useHealthWeek(uid, monday, level)`, `useWorkouts()
 
 ### 13.13 Deploy order and old clients
 
-The owner publishes `firestore.rules` first, then the app deploys. Old clients don't know Health and are unaffected; an old client that removes a friend leaves the shares behind, but the rules no longer honor them (§13.4) and the app shows them as Off.
+The owner publishes `firestore.rules` first, then the app deploys: on the old rules the new app could neither remove a friend nor delete an account (both touch `healthShares`), and Health would load nothing. Old clients don't know Health and are unaffected; an old client that removes a friend leaves the shares behind, but the rules no longer honor them (§13.4) and the app shows them as Nothing.
 
 ### 13.14 Known limits
 
@@ -2517,7 +2532,12 @@ The owner publishes `firestore.rules` first, then the app deploys. Old clients d
 - What a friend has already seen can't be unseen. An open page closes when the share ends; until their app next connects, its offline copy stays on their phone.
 - Two devices changing the same day's water at the same moment, both offline: the last one to reconnect wins. The same goes for editing the same workout.
 - A day is the device's local day; crossing time zones can make one shorter.
-- A link follows the title: renaming the task ends it, and two tasks with the same title in one space tick together.
+- A link follows the title: two tasks with the same title in one space tick together, and a title corrected in the list and left without leaving the field (iOS keeps the focus) loses its link.
+- Tasks tick only while your app is open: a count reached is ticked the next time you open it, if that is before the deadline. A low-sugar day counts once it's over, so the last one needs the app opened after that midnight.
+- A second device with an old copy could tick again what you took back elsewhere (it hasn't seen this week's mark yet).
+- The app closes a friend's page the moment the share ends, but a modified app could keep a stream it already has open until it next reconnects: the rules decide when a listener starts.
+- A friend in another time zone can be on another calendar day: their "today" may be your yesterday.
+- Exercises can't be reordered; the order is the one they were added in.
 
 ### 13.15 Decisions made in this contract
 

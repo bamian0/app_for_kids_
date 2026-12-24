@@ -136,7 +136,7 @@ const DEAL_RECENT_MS = 3 * DAY_MS
  * first run records the month stakes cutover by itself, so what the app says ("From January, stakes don’t renew on
  * their own.") holds even if nobody has made a deal by then (SPEC §12.3).
  */
-export const DEALS_SHIPPED_AT: string | null = null
+export const DEALS_SHIPPED_AT: string | null = '2026-12-24T02:10:00Z'
 
 const MONTH_ID = /^\d{4}-(0[1-9]|1[0-2])$/
 

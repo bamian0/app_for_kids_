@@ -2526,6 +2526,8 @@ The listener on the shares you got (`startShares`) drops what is loaded of a fri
 
 The owner publishes `firestore.rules` first, then the app deploys: on the old rules the new app could neither remove a friend nor delete an account (both touch `healthShares`), and Health would load nothing. Old clients don't know Health and are unaffected; an old client that removes a friend leaves the shares behind, but the rules no longer honor them (§13.4) and the app shows them as Nothing.
 
+**As shipped** (2026-12-24): the owner published the rules, checked live at 10:54 UTC (an account of its own may look for its targets, day, food and approval, and nobody else's); the app went out from `afb320c` with run 51570013861 at 10:56 UTC. A throwaway account then went through the live app once: sign-up, targets, water, a cola, a restart, Delete Account. Nothing of it was left on the server.
+
 Before the ship (2026-12-24): types; unit 1280 in 46 files (the job's own among them); rules 507, 2 skipped; data and reminders job 313; e2e 53 (the screenshot runs included); build, with the food list among the files the service worker keeps. The rules only gain the block at the end of the file.
 
 ### 13.14 Known limits

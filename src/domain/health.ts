@@ -1,6 +1,7 @@
 // Health (SPEC §13.3): a day of water, food and training, the week around it, and what may tick a task. Pure.
 import { DateTime } from 'luxon'
-import type { UID, WeekId } from './types.ts'
+import { isCancelled } from './cancel.ts'
+import type { Task, UID, WeekId } from './types.ts'
 
 /** A day on the device's own calendar, 'YYYY-MM-DD'. */
 export type DateId = string
@@ -48,16 +49,21 @@ export interface Eaten {
   at: string
 }
 
-export interface Exercise {
-  id: string
-  name: string
+export interface Numbers {
   sets?: number
   reps?: number
   kg?: number
   min?: number
   km?: number
+}
+
+export interface Exercise extends Numbers {
+  id: string
+  name: string
   /** In a saved workout: the day these numbers were done. */
   on?: DateId
+  /** In a day: the numbers of the time before, copied when the workout was started. */
+  last?: Numbers & { on: DateId }
 }
 
 export interface DayWorkout {
@@ -261,6 +267,44 @@ export function usualFoods(foods: HealthFood[], max = 8): Eaten[] {
     .map((x) => x.last)
 }
 
+// ---------- A workout and its numbers ----------
+
+const NUMBERS = ['sets', 'reps', 'kg', 'min', 'km'] as const
+
+/** Only the numbers, and only those that are set. */
+export function numbersOf(e: Numbers): Numbers {
+  const n: Numbers = {}
+  for (const key of NUMBERS) if (e[key] !== undefined) n[key] = e[key]
+  return n
+}
+
+/** A saved workout as `date` starts it: the numbers of last time to beat, nothing ticked. */
+export function startOf(workout: Pick<Workout, 'id' | 'name' | 'exercises'>, date: DateId): DayWorkout {
+  return {
+    from: workout.id,
+    name: workout.name,
+    exercises: workout.exercises.map((e) => ({
+      id: e.id,
+      name: e.name,
+      ...numbersOf(e),
+      ...(e.on !== undefined && e.on < date ? { last: { ...numbersOf(e), on: e.on } } : {}),
+    })),
+    done: {},
+  }
+}
+
+/**
+ * A saved workout's exercises once `e` was ticked on `date` (its numbers are the last ones now) or unticked (the ones
+ * before come back). Null when there is nothing to write: it isn't in there, or a later day's numbers are.
+ */
+export function carried(exercises: Exercise[], e: Exercise, date: DateId, done: boolean): Exercise[] | null {
+  const saved = exercises.find((x) => x.id === e.id)
+  if (!saved || (done ? saved.on !== undefined && saved.on > date : saved.on !== date)) return null
+  const next: Exercise = { id: saved.id, name: saved.name, ...(done ? { ...numbersOf(e), on: date } : (e.last ?? numbersOf(saved))) }
+  if (next.on === saved.on && NUMBERS.every((key) => next[key] === saved[key])) return null
+  return exercises.map((x) => (x === saved ? next : x))
+}
+
 // ---------- Training goals ----------
 
 /** What an exercise's numbers say about a goal in `unit`. */
@@ -280,6 +324,18 @@ export function aimShare(aim: Aim): number {
   const way = aim.target - aim.from
   if (way === 0) return 1
   return Math.min(1, Math.max(0, (aimNow(aim) - aim.from) / way))
+}
+
+/**
+ * What a goal's entry for `date` becomes when an exercise's number goes from `was` to `is` (null: not ticked): the best
+ * of the day, without what this exercise had put there. Null deletes it; undefined when it stays as it is.
+ */
+export function aimEntry(aim: Aim, date: DateId, was: number | null, is: number | null): number | null | undefined {
+  const now = aim.log.find((l) => l.date === date)?.value ?? null
+  const rest = now === was ? null : now
+  const best = aim.target >= aim.from ? Math.max : Math.min
+  const next = is === null ? rest : rest === null ? is : best(rest, is)
+  return next === now ? undefined : next
 }
 
 /** The exercises a goal belongs to have its name, whatever the case. */
@@ -312,10 +368,19 @@ export function linkId(spaceId: string, title: string): string {
   return `${spaceId}_${hash(plain(title))}`
 }
 
-/** The days a link may count: from the week's start to now, at most to its deadline. `before`: finished days only. */
+/** Your tasks a link stands for: with its title, without steps, not crossed out. */
+export function linkTasks(tasks: Task[], link: Pick<HealthLink, 'id' | 'spaceId'>): Task[] {
+  return tasks.filter((t) => !t.subtasks?.length && !isCancelled(t) && linkId(link.spaceId, t.title) === link.id)
+}
+
+/**
+ * The days a link may count, on this device's calendar: from the week's first day to now, at most to its deadline.
+ * `before`: only finished days. The first day is the one its first noon falls on, so a space a few time zones away
+ * still starts on Monday.
+ */
 export function linkWindow(week: { startAt: number; deadlineAt: number }, nowMs: number, tz: string): { from: DateId; to: DateId; before: DateId } {
   const end = Math.min(nowMs, week.deadlineAt)
-  return { from: dateIdFor(week.startAt, tz), to: dateIdFor(end === week.deadlineAt ? end - 1 : end, tz), before: dateIdFor(end, tz) }
+  return { from: dateIdFor(week.startAt + 12 * 3_600_000, tz), to: dateIdFor(end === week.deadlineAt ? end - 1 : end, tz), before: dateIdFor(end, tz) }
 }
 
 /** How many days of the week `kind` can reach its target on: a sugar day counts once it's over, before the deadline. */
@@ -342,4 +407,24 @@ export function entryKey(ms: number, random: number): string {
 
 export function shareId(owner: UID, viewer: UID): string {
   return `${owner}_${viewer}`
+}
+
+// ---------- Who sees it ----------
+
+export interface SharesView {
+  /** The friends you show yours to, and how much of it. */
+  mine: Record<UID, ShareLevel>
+  /** The friends who show you theirs. */
+  theirs: Record<UID, ShareLevel>
+}
+
+/** Approvals that count: between people who are friends now, given in this friendship (SPEC §13.4). */
+export function sharesView(shares: HealthShare[], friends: { uid: UID; at: number }[], me: UID): SharesView {
+  const since = new Map(friends.map((f) => [f.uid, f.at]))
+  const view: SharesView = { mine: {}, theirs: {} }
+  for (const s of shares) {
+    if (s.owner === me && since.get(s.viewer) === s.pairAt) view.mine[s.viewer] = s.level
+    if (s.viewer === me && since.get(s.owner) === s.pairAt) view.theirs[s.owner] = s.level
+  }
+  return view
 }

@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest'
 import {
   DEFAULT_TARGETS,
   addDays,
+  aimEntry,
   aimNow,
   aimShare,
+  carried,
   dateIdFor,
   dayTargets,
   dayValue,
@@ -16,16 +18,19 @@ import {
   isDateId,
   linkId,
   linkMaxDays,
+  linkTasks,
   linkWindow,
   lowSugarDays,
   measured,
   mondayOf,
+  sharesView,
+  startOf,
   sugarSources,
   trained,
   usualFoods,
   weekDates,
 } from './health.ts'
-import type { Aim, Eaten, HealthDay, HealthFood } from './health.ts'
+import type { Aim, Eaten, Exercise, HealthDay, HealthFood, HealthShare } from './health.ts'
 import { weekBounds } from './time.ts'
 
 const T = DEFAULT_TARGETS
@@ -191,6 +196,89 @@ describe('training goals', () => {
   })
 })
 
+describe('a goal’s entry for the day', () => {
+  const D = '2026-12-24'
+  const aim = (value: number | null, from = 60, target = 100): Aim => ({ id: 'a', name: 'Bench Press', unit: 'kg', from, target, log: value === null ? [] : [{ date: D, value }], createdAt: 0 })
+
+  it('appears with a tick and goes with it', () => {
+    expect(aimEntry(aim(null), D, null, 80)).toBe(80)
+    expect(aimEntry(aim(80), D, 80, null)).toBeNull()
+    expect(aimEntry(aim(null), D, 80, null)).toBeUndefined()
+  })
+
+  it('follows corrected numbers, up or down', () => {
+    expect(aimEntry(aim(80), D, 80, 82.5)).toBe(82.5)
+    expect(aimEntry(aim(80), D, 80, 75)).toBe(75)
+    expect(aimEntry(aim(80), D, 80, 80)).toBeUndefined()
+  })
+
+  it('keeps a better number that came from elsewhere', () => {
+    expect(aimEntry(aim(90), D, null, 80)).toBeUndefined()
+    expect(aimEntry(aim(90), D, 80, null)).toBeUndefined()
+    expect(aimEntry(aim(90), D, null, 95)).toBe(95)
+    // Aiming down: less is better.
+    expect(aimEntry(aim(70, 90, 60), D, null, 75)).toBeUndefined()
+    expect(aimEntry(aim(70, 90, 60), D, null, 65)).toBe(65)
+  })
+})
+
+describe('a workout’s numbers', () => {
+  const bench: Exercise = { id: 'e1', name: 'Bench Press', sets: 4, reps: 8, kg: 77.5, on: '2026-12-10' }
+  const dips: Exercise = { id: 'e2', name: 'Dips', sets: 3, reps: 12 }
+  const saved = { id: 'w1', name: 'Push Day', exercises: [bench, dips] }
+
+  it('start from last time, which stays there to beat', () => {
+    expect(startOf(saved, '2026-12-24')).toEqual({
+      from: 'w1',
+      name: 'Push Day',
+      exercises: [
+        { id: 'e1', name: 'Bench Press', sets: 4, reps: 8, kg: 77.5, last: { sets: 4, reps: 8, kg: 77.5, on: '2026-12-10' } },
+        { id: 'e2', name: 'Dips', sets: 3, reps: 12 },
+      ],
+      done: {},
+    })
+    // Filling in an earlier day: what came after isn't "last time".
+    expect(startOf(saved, '2026-12-09').exercises[0].last).toBeUndefined()
+    expect(startOf(saved, '2026-12-10').exercises[0].last).toBeUndefined()
+  })
+
+  it('go back into the saved workout with a tick, and come out again with it', () => {
+    const today = { ...startOf(saved, '2026-12-24').exercises[0], kg: 80 }
+    const ticked = carried(saved.exercises, today, '2026-12-24', true)!
+    expect(ticked).toEqual([{ id: 'e1', name: 'Bench Press', sets: 4, reps: 8, kg: 80, on: '2026-12-24' }, dips])
+    expect(carried(ticked, today, '2026-12-24', true)).toBeNull()
+    expect(carried(ticked, today, '2026-12-24', false)).toEqual(saved.exercises)
+  })
+
+  it('have no “last time” to go back to the first time', () => {
+    const first = startOf(saved, '2026-12-24').exercises[1]
+    const ticked = carried(saved.exercises, first, '2026-12-24', true)!
+    expect(ticked[1]).toEqual({ ...dips, on: '2026-12-24' })
+    expect(carried(ticked, first, '2026-12-24', false)).toEqual(saved.exercises)
+  })
+
+  it('never overwrite a later day, nor an exercise that is gone', () => {
+    expect(carried(saved.exercises, { ...bench, kg: 60 }, '2026-12-08', true)).toBeNull()
+    expect(carried(saved.exercises, { ...bench, kg: 60 }, '2026-12-08', false)).toBeNull()
+    expect(carried(saved.exercises, { id: 'extra', name: 'Plank', min: 2 }, '2026-12-24', true)).toBeNull()
+  })
+
+  it('switch from sets to time without leaving the sets behind', () => {
+    expect(carried([dips], { id: 'e2', name: 'Dips', min: 5 }, '2026-12-24', true)).toEqual([{ id: 'e2', name: 'Dips', min: 5, on: '2026-12-24' }])
+  })
+})
+
+describe('who sees it', () => {
+  const share = (owner: string, viewer: string, pairAt: number, level: HealthShare['level'] = 'training'): HealthShare => ({ owner, viewer, level, pairAt, at: 50 })
+  const friends = [{ uid: 'bob', at: 10 }, { uid: 'cleo', at: 20 }]
+
+  it('counts approvals of this friendship only, each way on its own', () => {
+    expect(sharesView([share('me', 'bob', 10, 'all'), share('cleo', 'me', 20)], friends, 'me')).toEqual({ mine: { bob: 'all' }, theirs: { cleo: 'training' } })
+    // Left over from a friendship that ended and began again, or that ended.
+    expect(sharesView([share('me', 'bob', 9), share('cleo', 'me', 19), share('me', 'dana', 10), share('dana', 'me', 10)], friends, 'me')).toEqual({ mine: {}, theirs: {} })
+  })
+})
+
 describe('tasks that tick themselves', () => {
   const tz = 'Europe/Berlin'
   const week = weekBounds('2026-12-21', tz)
@@ -210,6 +298,21 @@ describe('tasks that tick themselves', () => {
     // The usual deadline is Friday at midnight: Saturday isn't in it, and Friday is over only then.
     expect(linkWindow(week, at('2026-12-27T12:00:00+01:00'), tz)).toEqual({ from: '2026-12-21', to: '2026-12-25', before: '2026-12-26' })
     expect(linkWindow({ startAt: week.startAt, deadlineAt: at('2026-12-25T18:00:00+01:00') }, at('2026-12-27T12:00:00+01:00'), tz)).toEqual({ from: '2026-12-21', to: '2026-12-25', before: '2026-12-25' })
+  })
+
+  it('starts on Monday in a space a few time zones away, either way', () => {
+    // Monday 00:00 in Yerevan is still Sunday evening in Berlin; Monday 00:00 in New York is Monday morning there.
+    for (const zone of ['Asia/Yerevan', 'America/New_York']) {
+      expect(linkWindow(weekBounds('2026-12-21', zone), at('2026-12-23T12:00:00+01:00'), tz).from).toBe('2026-12-21')
+    }
+  })
+
+  it('stands for tasks with its title, without steps, not crossed out', () => {
+    const link = { id: linkId('s1', 'Gym'), spaceId: 's1' }
+    const cancel = { cancelled: true, undoes: 0 } as never
+    const tasks = [{ id: 'a', title: 'gym ' }, { id: 'b', title: 'Gym', subtasks: [{ id: 'x', title: 'Warm up' }] }, { id: 'c', title: 'Gym', cancel }, { id: 'd', title: 'Gym bag' }, { id: 'e', title: 'Gym', subtasks: [] }]
+    expect(linkTasks(tasks, link).map((t) => t.id)).toEqual(['a', 'e'])
+    expect(linkTasks(tasks, { ...link, spaceId: 's2' })).toEqual([])
   })
 
   it('offers only as many days as can count', () => {

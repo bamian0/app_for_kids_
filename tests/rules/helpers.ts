@@ -10,6 +10,8 @@ setLogLevel('silent')
 
 // RULES_FILE runs the suites against another copy of the rules (mutation runs), never the published file's edits.
 const RULES = readFileSync(process.env.RULES_FILE ?? new URL('../../firestore.rules', import.meta.url), 'utf8')
+// RULES_PROJECT lets several of those share one emulator: rules and data are per project.
+const PROJECT = process.env.RULES_PROJECT ?? 'demo-stakes'
 
 export const HOUR = 3_600_000
 export const DAY = 24 * HOUR
@@ -23,7 +25,7 @@ export function useRulesEnv(rules: string = RULES) {
 
   beforeAll(async () => {
     env = await initializeTestEnvironment({
-      projectId: 'demo-stakes',
+      projectId: PROJECT,
       // `firebase emulators:exec` sets FIRESTORE_EMULATOR_HOST; otherwise assume the default port.
       firestore: process.env.FIRESTORE_EMULATOR_HOST ? { rules } : { rules, host: '127.0.0.1', port: 8080 },
     })
@@ -59,7 +61,7 @@ export function useRulesEnv(rules: string = RULES) {
    *  false when the emulator refuses them (e.g. a rule too complex to compile). */
   async function loadRules(next: string): Promise<boolean> {
     const host = process.env.FIRESTORE_EMULATOR_HOST ?? '127.0.0.1:8080'
-    const res = await fetch(`http://${host}/emulator/v1/projects/demo-stakes:securityRules`, {
+    const res = await fetch(`http://${host}/emulator/v1/projects/${PROJECT}:securityRules`, {
       method: 'PUT',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ rules: { files: [{ name: 'firestore.rules', content: next }] } }),

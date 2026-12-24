@@ -3,7 +3,7 @@ rules_version = '2';
 // Stakes: Cloud Firestore security rules. The contract is docs/SPEC.md §2; for batch 2, §9 (§9.9
 // lists every change in file order, with its budget); for batch 2.5 (monthly adds, crossed-out tasks),
 // §10 (§10.7 lists the changes and their budgets); for deals, §12 (§12.7: one space branch, marksDeals,
-// and the deals block, appended).
+// and the deals block, appended); for health, §13 (§13.5: a block at the end, nothing else changed).
 //
 // How to publish: Firebase console > Firestore Database > Rules > paste this whole file > Publish.
 // Test locally first with `npm run test:rules` (Firestore emulator + tests/rules).
@@ -1767,6 +1767,138 @@ service cloud.firestore {
         allow delete: if signedIn() && existing().uid == request.auth.uid
           && (!(request.auth.uid in get(goalPath(goalId)).data.memberIds) || !existsAfter(goalPath(goalId)));
       }
+    }
+
+    // ==================== health (SPEC §13) ====================
+    // Yours alone, except for the friends you approve one by one: they read your days, your training
+    // goals and, at the level 'all', your food. Everything else of it no one else ever reads. New paths
+    // only: nothing above changed, and no request from before costs more.
+
+    // 'YYYY-MM-DD'. The app reads a day that doesn't exist (February 30) as absent.
+    function isDay(s) { return s is string && s.matches('^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$'); }
+    function isPlainId(s) { return s.matches('^[A-Za-z0-9_-]{1,64}$'); }
+
+    // The approval: healthShares/{owner}_{viewer}. It counts only while the two are friends, and only for
+    // the friendship it was given in: `pairAt` is that pair's `at`, which changes when a friendship ends
+    // and begins again. So removing a friend ends it at once, whichever version of the app did it, and
+    // becoming friends again doesn't bring it back. A missing doc is null, and null.data an error, so
+    // the reader is denied. 2 reads.
+    function seesHealth(uid, food) {
+      let share = get(/databases/$(database)/documents/healthShares/$(uid + '_' + request.auth.uid)).data;
+      let pair = get(friendPath(uid, request.auth.uid)).data;
+      return share.pairAt == pair.at && pair.state == 'friends' && (!food || share.level == 'all');
+    }
+
+    function validHealthTargets(d) {
+      return exactKeys(d, ['water', 'glass', 'sugar', 'kcal', 'countKcal', 'train', 'updatedAt'])
+        && num(d.water, 100, 20000) && num(d.glass, 50, 2000)
+        && num(d.sugar, 0, 200) && num(d.kcal, 1200, 6000) && d.countKcal is bool
+        && num(d.train, 1, 7) && d.updatedAt == request.time;
+    }
+
+    // Two devices write one day, field by field (merges), so only `t` (that day's targets) and
+    // `updatedAt` are always there. A tick that arrives after its workout was removed leaves a workout
+    // of ticks only, which the app reads as none. What is inside the lists and maps isn't checked item
+    // by item (rules can't loop): the app drops what is malformed, whoever wrote it.
+    function validHealthDay(d) {
+      return d.keys().hasOnly(['water', 'workout', 'rest', 't', 'updatedAt'])
+        && d.updatedAt == request.time
+        && exactKeys(d.t, ['water', 'train']) && num(d.t.water, 100, 20000) && num(d.t.train, 1, 7)
+        && num(d.get('water', 0), 0, 20000)
+        && d.get('rest', false) is bool
+        && (d.get('workout', null) == null || validDayWorkout(d.workout));
+    }
+    function validDayWorkout(w) {
+      return w is map && w.keys().hasOnly(['from', 'name', 'exercises', 'done'])
+        && (w.get('from', null) == null || str(w.from, 1, 64))
+        && str(w.get('name', ''), 0, 40)
+        && w.get('exercises', []) is list && w.get('exercises', []).size() <= 25
+        && w.get('done', {}) is map && w.get('done', {}).size() <= 100;
+    }
+    function validHealthFood(d) {
+      return d.keys().hasOnly(['eaten', 't', 'updatedAt'])
+        && d.updatedAt == request.time
+        && exactKeys(d.t, ['sugar', 'kcal']) && num(d.t.sugar, 0, 200)
+        && (d.t.kcal == null || num(d.t.kcal, 1200, 6000))
+        && d.get('eaten', {}) is map && d.get('eaten', {}).size() <= 60;
+    }
+
+    function validOwnFood(d, createdAt) {
+      return exactKeys(d, ['name', 'portion', 'kcal', 'sugar', 'total', 'createdAt'])
+        && text(d.name, 60) && text(d.portion, 40)
+        && num(d.kcal, 0, 5000) && num(d.sugar, 0, 1000) && num(d.total, d.sugar, 1000)
+        && d.createdAt == createdAt;
+    }
+    function validWorkout(d, createdAt) {
+      return exactKeys(d, ['name', 'exercises', 'createdAt', 'updatedAt'])
+        && text(d.name, 40)
+        && d.exercises is list && d.exercises.size() >= 1 && d.exercises.size() <= 25
+        && d.createdAt == createdAt && d.updatedAt == request.time;
+    }
+    function validAim(d, createdAt) {
+      return exactKeys(d, ['name', 'unit', 'from', 'target', 'log', 'createdAt'])
+        && text(d.name, 60) && d.unit in ['kg', 'km']
+        && num(d.from, 0, 100000) && num(d.target, 0, 100000)
+        && d.log is map && d.log.size() <= 400
+        && d.createdAt == createdAt;
+    }
+    function validHealthLink(d) {
+      return exactKeys(d, ['spaceId', 'title', 'kind', 'days', 'week', 'updatedAt'])
+        && str(d.spaceId, 1, 128) && text(d.title, 120)
+        && d.kind in ['train', 'water', 'sugar'] && num(d.days, 1, 7)
+        && (d.week == null || isDay(d.week))
+        && d.updatedAt == request.time;
+    }
+
+    match /users/{uid}/health/{docId} {
+      allow read, delete: if isUser(uid);
+      allow create, update: if isUser(uid) && docId == 'targets' && validHealthTargets(incoming());
+    }
+    match /users/{uid}/healthDays/{date} {
+      allow read: if isUser(uid) || (signedIn() && seesHealth(uid, false));
+      allow delete: if isUser(uid);
+      allow create, update: if isUser(uid) && isDay(date) && validHealthDay(incoming());
+    }
+    match /users/{uid}/healthFood/{date} {
+      allow read: if isUser(uid) || (signedIn() && seesHealth(uid, true));
+      allow delete: if isUser(uid);
+      allow create, update: if isUser(uid) && isDay(date) && validHealthFood(incoming());
+    }
+    match /users/{uid}/aims/{aimId} {
+      allow read: if isUser(uid) || (signedIn() && seesHealth(uid, false));
+      allow delete: if isUser(uid);
+      allow create: if isUser(uid) && isPlainId(aimId) && validAim(incoming(), request.time);
+      allow update: if isUser(uid) && validAim(incoming(), existing().createdAt);
+    }
+    match /users/{uid}/foods/{foodId} {
+      allow read, delete: if isUser(uid);
+      allow create: if isUser(uid) && isPlainId(foodId) && validOwnFood(incoming(), request.time);
+      allow update: if isUser(uid) && validOwnFood(incoming(), existing().createdAt);
+    }
+    match /users/{uid}/workouts/{workoutId} {
+      allow read, delete: if isUser(uid);
+      allow create: if isUser(uid) && isPlainId(workoutId) && validWorkout(incoming(), request.time);
+      allow update: if isUser(uid) && validWorkout(incoming(), existing().createdAt);
+    }
+    match /users/{uid}/healthLinks/{linkId} {
+      allow read, delete: if isUser(uid);
+      allow create, update: if isUser(uid) && validHealthLink(incoming());
+    }
+
+    // Only the owner approves, changes the level or approves again, and only a friend as of now (1 read).
+    // Both of the pair find it, before it exists too, and either ends it; deleting one that isn't there
+    // is allowed, because removing a friend deletes both directions unseen.
+    function sharesHealth(sid, me, d) {
+      return exactKeys(d, ['owner', 'viewer', 'level', 'pairAt', 'at'])
+        && d.owner == me && isUid(d.viewer) && d.viewer != me && sid == me + '_' + d.viewer
+        && d.level in ['training', 'all'] && d.at == request.time
+        && isFriendshipOf(d.pairAt, get(friendPath(me, d.viewer)).data);
+    }
+    function isFriendshipOf(at, pair) { return pair.state == 'friends' && pair.at == at; }
+    match /healthShares/{sid} {
+      allow get, delete: if signedIn() && request.auth.uid in sid.split('_');
+      allow list: if signedIn() && (resource.data.owner == request.auth.uid || resource.data.viewer == request.auth.uid);
+      allow create, update: if signedIn() && sharesHealth(sid, request.auth.uid, incoming());
     }
   }
 }

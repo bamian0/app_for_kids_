@@ -27,6 +27,13 @@ describe('days', () => {
     expect(d.workout).toEqual({ from: 'w', name: 'Push', exercises: [{ id: 'a', name: 'Bench', sets: 3, reps: 8, kg: 80, on: '2026-12-10' }], done: { a: true } })
   })
 
+  it('know the time before, when it has a day', () => {
+    const ex = (last: unknown) => decodeDay('2026-12-24', { workout: { name: 'Push', exercises: [{ id: 'a', name: 'Bench', kg: 80, last }] } }, D).workout?.exercises[0].last
+    expect(ex({ sets: 4, reps: 8, kg: 77.5, on: '2026-12-10' })).toEqual({ sets: 4, reps: 8, kg: 77.5, on: '2026-12-10' })
+    expect(ex({ kg: 77.5 })).toBeUndefined()
+    expect(ex('4 × 8')).toBeUndefined()
+  })
+
   it('treat a tick that outlived its workout as no workout', () => {
     expect(decodeDay('2026-12-24', { workout: { done: { a: true } } }, D).workout).toBeNull()
   })

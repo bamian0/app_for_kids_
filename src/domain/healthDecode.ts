@@ -13,7 +13,7 @@ import {
   isDateId,
   shareId,
 } from './health.ts'
-import type { Aim, DateId, DayWorkout, Eaten, Exercise, HealthDay, HealthFood, HealthLink, HealthShare, HealthTargets, Workout } from './health.ts'
+import type { Aim, DateId, DayWorkout, Eaten, Exercise, HealthDay, HealthFood, HealthLink, HealthShare, HealthTargets, Numbers, Workout } from './health.ts'
 import { isUid } from './ids.ts'
 
 type Obj = Record<string, unknown>
@@ -64,23 +64,30 @@ export function decodeTargets(d: unknown): HealthTargets {
   }
 }
 
-function decodeExercise(v: unknown): Exercise | null {
-  const o = obj(v)
-  const id = o && text(o.id, 40)
-  const name = o && text(o.name, NAME_MAX)
-  if (!o || !id || !name) return null
-  const e: Exercise = { id, name }
+function decodeNumbers(o: Obj): Numbers {
+  const n: Numbers = {}
   const sets = whole(o.sets, 1, 99)
   const reps = whole(o.reps, 1, 999)
   const kg = within(o.kg, 0.01, 1000)
   const min = within(o.min, 0.01, 1440)
   const km = within(o.km, 0.01, 1000)
-  if (sets !== null) e.sets = sets
-  if (reps !== null) e.reps = reps
-  if (kg !== null) e.kg = kg
-  if (min !== null) e.min = min
-  if (km !== null) e.km = km
+  if (sets !== null) n.sets = sets
+  if (reps !== null) n.reps = reps
+  if (kg !== null) n.kg = kg
+  if (min !== null) n.min = min
+  if (km !== null) n.km = km
+  return n
+}
+
+function decodeExercise(v: unknown): Exercise | null {
+  const o = obj(v)
+  const id = o && text(o.id, 40)
+  const name = o && text(o.name, NAME_MAX)
+  if (!o || !id || !name) return null
+  const e: Exercise = { id, name, ...decodeNumbers(o) }
   if (isDateId(o.on)) e.on = o.on
+  const last = obj(o.last)
+  if (last && isDateId(last.on)) e.last = { ...decodeNumbers(last), on: last.on }
   return e
 }
 

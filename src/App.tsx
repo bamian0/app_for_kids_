@@ -14,6 +14,7 @@ import { GoalsScreen } from './screens/GoalsScreen.tsx'
 import { OverviewScreen } from './screens/OverviewScreen.tsx'
 import { SpacesScreen } from './screens/SpacesScreen.tsx'
 import { FriendsScreen } from './screens/friends/FriendsScreen.tsx'
+import { HealthScreen } from './screens/health/HealthScreen.tsx'
 import { captureFriendParams, hasGoalTarget, hasPendingFriend } from './screens/friends/links.ts'
 import { IntroScreen } from './screens/help/IntroScreen.tsx'
 import { hasSeenIntro, markIntroSeen } from './screens/help/introFlag.ts'
@@ -27,12 +28,12 @@ captureJoinParam()
 captureOpenParam()
 captureFriendParams()
 
-type TabId = 'spaces' | 'overview' | 'goals' | 'friends'
+type TabId = 'spaces' | 'overview' | 'health' | 'goals' | 'friends'
 
 const TAB_KEY = 'tab'
 
 function isTabId(value: string | null): value is TabId {
-  return value === 'spaces' || value === 'overview' || value === 'goals' || value === 'friends'
+  return value === 'spaces' || value === 'overview' || value === 'health' || value === 'goals' || value === 'friends'
 }
 
 /** The tab the app opens on: the last one used on this device, but Spaces for an invite link or a
@@ -103,6 +104,7 @@ function SignedIn({ intro, onIntroDone }: { intro: boolean; onIntroDone: () => v
     () => [
       { id: 'spaces', title: 'Spaces', icon: 'squareStack', root: <SpacesScreen /> },
       { id: 'overview', title: 'Overview', icon: 'chartBar', root: <OverviewScreen /> },
+      { id: 'health', title: 'Health', icon: 'heart', root: <HealthScreen /> },
       { id: 'goals', title: 'Goals', icon: 'target', root: <GoalsScreen /> },
       { id: 'friends', title: 'Friends', icon: 'person2', root: <FriendsScreen />, badge },
     ],

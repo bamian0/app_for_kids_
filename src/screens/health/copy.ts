@@ -1,0 +1,201 @@
+// Health in words (SPEC §13.10): amounts, days, and the lines under the numbers. Pure, so it's tested without a DOM.
+// Days are the device's own ('YYYY-MM-DD'), so they are read as calendar dates, never through a time zone.
+import type { Food } from '../../domain/foods.ts'
+import { CUBE_G, addDays, aimNow, aimShare, doneCount, mondayOf } from '../../domain/health.ts'
+import type { Aim, DateId, HealthDay, LinkKind, Numbers, ShareLevel } from '../../domain/health.ts'
+import type { HourCycle } from '../../domain/schedule.ts'
+import { listNames } from '../components/people.ts'
+
+// ---------- Numbers ----------
+
+export const num = (n: number): string => n.toLocaleString('en-US', { maximumFractionDigits: 2 })
+/** A number as typed, with a point or a comma; null when it isn't one. */
+export function parseNumber(text: string): number | null {
+  const clean = text.trim().replace(',', '.')
+  return /^(\d+\.?\d*|\.\d+)$/.test(clean) ? Number(clean) : null
+}
+/** Millilitres in litres: "1.25", "2". */
+export const litres = (ml: number): string => num(ml / 1000)
+export const plural = (n: number, one: string, many = `${one}s`): string => `${num(n)} ${n === 1 ? one : many}`
+
+/** How many portions: "½", "1½", "2". */
+export function qtyText(qty: number): string {
+  const whole = Math.floor(qty)
+  const part = { 0.25: '¼', 0.5: '½', 0.75: '¾' }[qty - whole]
+  return part ? `${whole > 0 ? num(whole) : ''}${part}` : num(qty)
+}
+
+/** What a portion weighs or holds, from its own words: "1 breast, 120 g" is 120 g; "2 eggs" is null. */
+export function portionSize(portion: string): { amount: number; unit: 'g' | 'ml' } | null {
+  const m = /(\d+) (g|ml)\b/.exec(portion)
+  return m && Number(m[1]) > 0 ? { amount: Number(m[1]), unit: m[2] as 'g' | 'ml' } : null
+}
+
+/** "330 ml can", "1½ × 330 ml can", and "155 g" for an amount that was weighed. */
+export function amountText(qty: number, portion: string): string {
+  if (qty === 1) return portion
+  const size = portionSize(portion)
+  if (size && !Number.isInteger(qty * 4)) return `${num(Math.round(qty * size.amount))} ${size.unit}`
+  return `${qtyText(qty)} × ${portion}`
+}
+
+// ---------- Days ----------
+
+const utc = (date: DateId): number => {
+  const [y, m, d] = date.split('-').map(Number)
+  return Date.UTC(y, m - 1, d)
+}
+const part = (options: Intl.DateTimeFormatOptions) => {
+  const format = new Intl.DateTimeFormat('en-US', { ...options, timeZone: 'UTC' })
+  return (date: DateId) => format.format(utc(date))
+}
+/** "Monday". */
+export const weekdayName = part({ weekday: 'long' })
+export const weekdayLetter = part({ weekday: 'narrow' })
+/** "December 24". */
+export const longDate = part({ month: 'long', day: 'numeric' })
+const short = part({ month: 'short', day: 'numeric' })
+const shortYear = part({ month: 'short', day: 'numeric', year: 'numeric' })
+
+/** "Dec 10", with its year when it isn't this one. */
+export function shortDate(date: DateId, today: DateId): string {
+  return date.slice(0, 4) === today.slice(0, 4) ? short(date) : shortYear(date)
+}
+
+/** "Today", "Yesterday", "Monday". */
+export function dayName(date: DateId, today: DateId): string {
+  return date === today ? 'Today' : date === addDays(today, -1) ? 'Yesterday' : weekdayName(date)
+}
+
+/** In a sentence: "today", "yesterday", "Dec 10". */
+export function whenDay(date: DateId, today: DateId): string {
+  return date === today ? 'today' : date === addDays(today, -1) ? 'yesterday' : shortDate(date, today)
+}
+
+/** "Today, December 24". */
+export const dayTitle = (date: DateId, today: DateId): string => `${dayName(date, today)}, ${longDate(date)}`
+
+/** "This Week", "Last Week", "Dec 7 – 13", "Nov 30 – Dec 6". */
+export function weekTitle(monday: DateId, today: DateId): string {
+  const current = mondayOf(today)
+  if (monday === current) return 'This Week'
+  if (monday === addDays(current, -7)) return 'Last Week'
+  const sunday = addDays(monday, 6)
+  const end = monday.slice(5, 7) === sunday.slice(5, 7) ? String(Number(sunday.slice(8))) : short(sunday)
+  return `${short(monday)} – ${end}`
+}
+
+/** "14:05" as this device writes the time of day. */
+export function clockText(at: string, cycle: HourCycle): string {
+  const [h, m] = at.split(':').map(Number)
+  if (at === '' || Number.isNaN(h) || Number.isNaN(m)) return ''
+  if (cycle === 'h23') return `${h}:${String(m).padStart(2, '0')}`
+  return `${h % 12 === 0 ? 12 : h % 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`
+}
+
+// ---------- Sugar and food ----------
+
+export const cubesOf = (grams: number): number => Math.round(grams / CUBE_G)
+
+/** "under 1 sugar cube", "1 sugar cube", "9 sugar cubes". */
+export function cubesText(grams: number): string {
+  const n = cubesOf(grams)
+  return n <= 0 ? 'under 1 sugar cube' : plural(n, 'sugar cube')
+}
+
+/** Under the cubes of a day: what's left of the limit. Over it is said once, in gray, without a warning. */
+export function sugarLine(grams: number, limit: number, isToday: boolean): string {
+  const left = limit - grams
+  if (left < 0) return isToday ? `${num(-left)} g over. Tomorrow starts at zero.` : `${num(-left)} g over ${num(limit)}`
+  if (left === 0) return isToday ? `That’s your ${num(limit)} g for today` : `Exactly ${num(limit)} g`
+  if (!isToday) return `${num(left)} g under ${num(limit)}`
+  const cubes = cubesOf(left)
+  return `${num(left)} g left${cubes > 0 ? `, ${plural(cubes, 'cube')}` : ''}`
+}
+
+/** How a food's sugar reads: what counts, or that none of it does. */
+export function sugarText(food: Pick<Food, 'sugar' | 'total'>, qty = 1): string {
+  const counted = Math.round(food.sugar * qty)
+  if (counted > 0) return `${num(counted)} g sugar`
+  return Math.round(food.total * qty) > 0 ? 'natural sugar' : 'no sugar'
+}
+
+/** "330 ml can · 145 kcal"; its sugar stands on its own at the row's end. */
+export const foodLine = (food: Food, countKcal: boolean): string => (countKcal ? `${food.portion} · ${num(food.kcal)} kcal` : food.portion)
+
+/** What was just logged, for its banner: "145 kcal · 34 g sugar". */
+export function eatenLine(food: Food, qty: number, countKcal: boolean): string {
+  const sugar = sugarText(food, qty)
+  return countKcal ? `${num(Math.round(food.kcal * qty))} kcal · ${sugar}` : `${sugar[0].toUpperCase()}${sugar.slice(1)}`
+}
+
+/** "3 of 4 finished days this week stayed under your limit." Null before the first one is over. */
+export function lowDaysLine(low: { kept: number; of: number }, thisWeek: boolean): string | null {
+  if (low.of === 0) return null
+  const week = thisWeek ? 'this week' : 'that week'
+  if (low.of === 1) return low.kept === 1 ? `Low-sugar days ${week}: 1, and it’s the only one that’s over.` : null
+  if (low.kept === low.of) return `All ${num(low.of)} days ${week} stayed under your limit.`
+  return low.kept === 0 ? null : `${num(low.kept)} of ${num(low.of)} days ${week} stayed under your limit.`
+}
+
+// ---------- Water and training ----------
+
+export function waterLine(day: HealthDay, glass: number, isToday: boolean): string {
+  const left = Math.ceil((day.targets.water - day.water) / glass)
+  if (left <= 0) return isToday ? 'That’s your water for today' : 'All of it'
+  if (!isToday) return `${litres(day.targets.water - day.water)} L short`
+  return left === 1 ? 'One glass to go' : `${num(left)} glasses to go`
+}
+
+/** "4 × 8 · 80 kg", "5 km · 28 min", "3 × 1 min"; empty without numbers. */
+export function numbersLine(n: Numbers): string {
+  const held = n.sets !== undefined && n.reps === undefined && n.min !== undefined
+  const parts: string[] = []
+  if (n.sets !== undefined && n.reps !== undefined) parts.push(`${num(n.sets)} × ${num(n.reps)}`)
+  else if (held) parts.push(`${num(n.sets!)} × ${num(n.min!)} min`)
+  else if (n.sets !== undefined) parts.push(plural(n.sets, 'set'))
+  else if (n.reps !== undefined) parts.push(plural(n.reps, 'rep'))
+  if (n.kg) parts.push(`${num(n.kg)} kg`)
+  if (n.km) parts.push(`${num(n.km)} km`)
+  if (n.min !== undefined && !held) parts.push(`${num(n.min)} min`)
+  return parts.join(' · ')
+}
+
+/** What a friend's day comes to, for their row: "Push Day, 3 of 5", "Rest day", "1.5 L of water". */
+export function dayLine(day: HealthDay, ateSomething: boolean): string {
+  const w = day.workout
+  if (w && doneCount(w) > 0) return doneCount(w) === w.exercises.length ? `${w.name}, all done` : `${w.name}, ${doneCount(w)} of ${w.exercises.length}`
+  if (day.rest) return 'Rest day'
+  if (w) return `${w.name} planned`
+  if (day.water > 0) return `${litres(day.water)} L of water`
+  return ateSomething ? 'Food logged' : 'Nothing logged yet'
+}
+
+/** Under a goal's bar: "15 kg to go · last Dec 22". */
+export function aimLine(aim: Aim, today: DateId): string {
+  const last = aim.log[aim.log.length - 1]
+  const way = aimShare(aim) >= 1 ? 'You’re there' : `${num(Math.abs(aim.target - aimNow(aim)))} ${aim.unit} to go`
+  return last ? `${way} · last ${whenDay(last.date, today)}` : way
+}
+
+// ---------- Sharing and tasks ----------
+
+export const LEVEL_NAME: Record<ShareLevel, string> = { training: 'Training and Water', all: 'Everything' }
+
+/** The foot of the tab: who can see this. */
+export function seenBy(names: string[]): string {
+  if (names.length === 0) return 'Only you see this.'
+  return names.length <= 2 ? `Shared with ${listNames(names)}` : `Shared with ${names[0]} and ${names.length - 1} more`
+}
+
+export const LINK_NAME: Record<LinkKind, string> = { train: 'Training', water: 'Water', sugar: 'Low Sugar' }
+
+/** "Training, 4 days a week". */
+export const linkLine = (kind: LinkKind, days: number): string => `${LINK_NAME[kind]}, ${plural(days, 'day')} a week`
+
+/** What the days of a link are, under its stepper. */
+export const LINK_DAY: Record<LinkKind, string> = {
+  train: 'Days with an exercise ticked',
+  water: 'Days with all your water',
+  sugar: 'Finished days under your limit',
+}

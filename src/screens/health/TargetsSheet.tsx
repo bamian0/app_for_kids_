@@ -1,36 +1,84 @@
-// Your targets: what you aim for in a day and a week. Every one of them is yours to set, or to hide.
-import { GlassButton, Row, Screen, Section } from '../../ui/index.ts'
-import { CUBE_G, StepperRow } from './parts.tsx'
-import { litres, num, useHealth } from './store.tsx'
+// Your targets: what you aim for in a day and a week, all of it yours to set or to leave out; who sees your health; and
+// the tasks in your spaces that tick themselves.
+import { useState } from 'react'
+import { saveHealthLink, saveHealthTargets, useHealthLinks, useHealthShares, useHealthTargets, useMySpaces } from '../../data/api.ts'
+import { DEFAULT_TARGETS, MIN_KCAL } from '../../domain/health.ts'
+import type { HealthLink, HealthTargets } from '../../domain/health.ts'
+import { GlassButton, Row, Screen, Section, haptic, useAlert, useNav } from '../../ui/index.ts'
+import { deviceZone } from '../components/zone.ts'
+import { cubesText, linkLine, litres, num, plural } from './copy.ts'
+import { useSaving } from './hooks.ts'
+import { StepperRow } from './parts.tsx'
+import { ShareSheet } from './ShareSheet.tsx'
+import { WorkoutsSheet } from './TrainingSheets.tsx'
 
-export function TargetsSheet({ close }: { close: () => void }) {
-  const { targets, setTargets, linked, link } = useHealth()
+const KEYS = ['water', 'glass', 'sugar', 'kcal', 'countKcal', 'train'] as const
+
+export function TargetsSheet({ countKcal, close, onFriends }: { countKcal?: boolean; close: () => void; onFriends: () => void }) {
+  const nav = useNav()
+  const { save } = useSaving()
+  const stored = useHealthTargets().data
+  const shares = useHealthShares().data
+  const links = useHealthLinks().data ?? []
+  const spaces = useMySpaces().data ?? []
+  const { confirm } = useAlert()
+  const base = stored ?? DEFAULT_TARGETS
+  const [draft, setDraft] = useState<Partial<HealthTargets>>(countKcal === undefined ? {} : { countKcal })
+  const t = { ...base, ...draft }
+  const set = (patch: Partial<HealthTargets>) => setDraft((d) => ({ ...d, ...patch }))
+  // The first time there is always something to save: that these are yours now.
+  const changed = !stored || KEYS.some((key) => t[key] !== base[key])
+  const seen = Object.keys(shares?.mine ?? {}).length
+
+  const unlink = async (link: HealthLink) => {
+    if (await confirm({ title: `Tick “${link.title}” yourself again?`, message: 'It stops ticking itself from Health. This week’s tick stays as it is.', confirmLabel: 'Turn Off' })) save(saveHealthLink(link.spaceId, link.title, null, link.days))
+  }
   return (
-    <Screen title="Your Targets" titleDisplay="inline" leading={<GlassButton icon="xmark" aria-label="Close" onClick={close} />}>
+    <Screen
+      title="Your Targets"
+      titleDisplay="inline"
+      leading={<GlassButton icon="xmark" aria-label="Cancel" onClick={close} />}
+      trailing={
+        <GlassButton
+          prominent
+          icon="checkmark"
+          aria-label="Save"
+          disabled={!changed}
+          onClick={() => {
+            haptic()
+            save(saveHealthTargets(t, deviceZone()))
+            close()
+          }}
+        />
+      }
+    >
+      <Section header="Sugar" footer="The WHO says under 50 g a day, and better under 25. Whole fruit, vegetables and plain milk don’t count. Juice, honey and syrup do.">
+        <StepperRow title="Daily Limit" subtitle={`About ${cubesText(t.sugar)}`} value={t.sugar} onChange={(sugar) => set({ sugar: Math.round(sugar) })} step={5} min={5} max={100} unit="g" />
+      </Section>
       <Section header="Water">
-        <StepperRow title="Every Day" value={targets.water} onChange={(water) => setTargets({ water })} step={targets.glass} min={targets.glass * 2} max={targets.glass * 16} format={(v) => `${litres(v)} L`} />
-        <StepperRow title="One Glass" value={targets.glass} onChange={(glass) => setTargets({ glass, water: Math.round(targets.water / glass) * glass })} step={50} min={100} max={1000} format={(v) => `${num(v)} ml`} />
+        <StepperRow title="Every Day" subtitle={plural(Math.max(1, Math.round(t.water / t.glass)), 'glass', 'glasses')} value={t.water} onChange={(water) => set({ water })} step={t.glass} min={Math.max(500, t.glass)} max={Math.min(8000, t.glass * 16)} format={(v) => `${litres(v)} L`} />
+        <StepperRow title="One Glass" value={t.glass} onChange={(glass) => set({ glass: Math.round(glass), water: Math.min(8000, Math.max(500, Math.round(t.water / glass) * Math.round(glass))) })} step={50} min={100} max={1000} unit="ml" />
       </Section>
-      <Section
-        header="Sugar"
-        footer="The WHO suggests keeping sugar under 10% of your calories, ideally under 5%: about 25 g a day. Sugar inside whole fruit, vegetables and milk doesn’t count. Juice and honey do."
-      >
-        <StepperRow title="Daily Limit" subtitle={`About ${Math.round(targets.sugar / CUBE_G)} sugar cubes`} value={targets.sugar} onChange={(sugar) => setTargets({ sugar })} step={5} min={5} max={50} format={(v) => `${num(v)} g`} />
-      </Section>
-      <Section header="Calories" footer="Your number depends on your body and your goal, so the app doesn’t guess it. Below 1,200 is one for a doctor.">
-        <Row title="Count Calories" toggle={targets.showKcal} onToggle={(showKcal) => setTargets({ showKcal })} />
-        {targets.showKcal && <StepperRow title="Every Day" value={targets.kcal} onChange={(kcal) => setTargets({ kcal })} step={50} min={1200} max={6000} format={num} />}
+      <Section header="Calories" footer={`Your number depends on your body and your goal, so the app doesn’t guess it. Below ${num(MIN_KCAL)} is one for a doctor.`}>
+        <Row title="Count Calories" toggle={t.countKcal} onToggle={(on) => set({ countKcal: on })} />
+        {t.countKcal && <StepperRow title="Every Day" value={t.kcal} onChange={(kcal) => set({ kcal: Math.round(kcal) })} step={50} min={MIN_KCAL} max={6000} unit="kcal" />}
       </Section>
       <Section header="Training">
-        <StepperRow title="Days a Week" value={targets.train} onChange={(train) => setTargets({ train })} step={1} min={1} max={7} format={num} />
+        <StepperRow title="Days a Week" value={t.train} onChange={(train) => set({ train })} step={1} min={1} max={7} />
+        <Row title="Your Workouts" chevron onPress={() => nav.push(<WorkoutsSheet />, { title: 'Workouts' })} />
+      </Section>
+      <Section header="Privacy">
+        <Row title="Share With Friends" detail={seen === 0 ? 'Off' : plural(seen, 'friend')} chevron onPress={() => nav.push(<ShareSheet onFriends={onFriends} />, { title: 'Share' })} />
       </Section>
       <Section
-        header="Tick Tasks in Your Spaces"
-        footer="Reach the target here and the task ticks itself there, so it counts toward your 90%. Friends see the tick, never your numbers. Calories can’t be linked: nobody should owe a friend for eating."
+        header="Tasks That Tick Themselves"
+        footer="In a space, open one of your weekly tasks and turn on “Ticks Itself From Health”. It’s ticked once you’ve reached the days you picked. Friends see the tick, never your numbers."
       >
-        {linked.map((l) => (
-          <Row key={l.id} title={l.title} subtitle={l.where} toggle={l.on} onToggle={(on) => link(l.id, on)} />
-        ))}
+        {links.length === 0 && <Row className="h-nothing" title="None yet" />}
+        {links.map((l) => {
+          const space = spaces.find((s) => s.id === l.spaceId)
+          return <Row key={l.id} title={l.title} subtitle={`${space?.name ?? 'A space you left'} · ${linkLine(l.kind, l.days)}`} detail="Turn Off" onPress={() => void unlink(l)} />
+        })}
       </Section>
     </Screen>
   )

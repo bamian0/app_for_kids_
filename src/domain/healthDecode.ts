@@ -133,7 +133,7 @@ function decodeEaten(key: string, v: unknown): Eaten | null {
   const o = obj(v)
   const name = o && text(o.n, NAME_MAX)
   const food = o && text(o.f, 60)
-  const qty = o && within(o.q, 0.25, 20)
+  const qty = o && within(o.q, 0.01, 20)
   if (!o || !name || !food || !qty) return null
   const sugar = whole(o.s, 0, 5000) ?? 0
   return {

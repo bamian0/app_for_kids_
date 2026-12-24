@@ -529,3 +529,51 @@ export {
   finishSharedGoal,
   checkIn,
 } from './shared.ts'
+
+// ---------- Health (SPEC §13) ----------
+// Hooks, all live. `who` is you or a friend who shows you theirs; days are the device's own ('YYYY-MM-DD').
+//   useHealthTargets(): Live<HealthTargets | null>    null until you've set them (DEFAULT_TARGETS apply)
+//   useHealthWeek(who, monday, level): Live<HealthWeek>    seven days, and their food at the level 'all'
+//   useWorkouts(), useAims(who), useMyFoods(), useUsuals(today), useHealthLinks()
+//   useHealthShares(): Live<SharesView>    who sees yours, whose you see: approvals of friendships as they are now
+// Writes take the day as the screen has it, throw Error with a human-readable message, and queue offline (so don't wait
+// for them to close a sheet), except the two sharing ones, which fail at once offline:
+//   addWater(day, ml), newEaten(food, qty, clock), eat(food, entries), uneat(food, key)
+//   startWorkout(day, workout), clearWorkout(day), setRestDay(day), tickExercise(day, id, on), saveExercise(day, exercise),
+//   removeExercise(day, id): a tick also passes the numbers on to the saved workout and to the goal of that exercise
+//   createWorkout, createAim, createFood → { item, saved }: the thing at once, and when the server has it
+//   changeWorkout(id, …), deleteWorkout(id), changeAim(id, target), logAim(id, date, value | null), deleteAim(id),
+//   changeFood(id, …), deleteFood(id), saveHealthTargets(targets, zone)
+//   saveHealthLink(spaceId, title, kind | null, days), markLinkTicked(id, weekId): tasks that tick themselves (§13.8)
+//   shareHealth(uid, 'training' | 'all' | null), stopSeeingHealth(uid) (§13.4)
+export { useHealthTargets, useHealthWeek, useWorkouts, useAims, useMyFoods, useUsuals, useHealthLinks, useHealthShares } from './health.ts'
+export {
+  addWater,
+  newEaten,
+  eat,
+  uneat,
+  startWorkout,
+  clearWorkout,
+  setRestDay,
+  tickExercise,
+  saveExercise,
+  removeExercise,
+  newExerciseId,
+  createWorkout,
+  changeWorkout,
+  deleteWorkout,
+  createAim,
+  changeAim,
+  logAim,
+  deleteAim,
+  createFood,
+  changeFood,
+  deleteFood,
+  saveHealthTargets,
+  saveHealthLink,
+  markLinkTicked,
+  shareHealth,
+  stopSeeingHealth,
+  isHealthOf,
+} from './health.ts'
+export type { Created, FoodInput, HealthWeek } from './health.ts'

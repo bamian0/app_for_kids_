@@ -109,8 +109,8 @@ function subscribeAuth(onChange: () => void): () => void {
 
 const currentUid = () => authState.get().uid
 
-/** Only the uid: money hooks don't re-render when the profile changes. */
-function useUid(): UID | null {
+/** Only the uid: money and health hooks don't re-render when the profile changes. */
+export function useUid(): UID | null {
   return useSyncExternalStore(subscribeAuth, currentUid, currentUid)
 }
 

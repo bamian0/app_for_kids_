@@ -19,6 +19,7 @@ import { withdrawAllWaitingDeals } from './deals.ts'
 import { errorCode, humanError, isDenied, MSG } from './errors.ts'
 import { deleteAllMoney } from './money.ts'
 import { deleteMyFriendCodes, deleteMyFriendships } from './friends.ts'
+import { deleteAllHealth } from './health.ts'
 import { cleanText, duringSignUp, ensureProfile, newProfile, profileRef, requireUser, startAuth } from './session.ts'
 import { leaveAllSharedGoals } from './shared.ts'
 import { deleteScoreDocs, deleteShowcase, hideShowcase } from './showcase.ts'
@@ -154,8 +155,9 @@ export async function deleteMyAccount(password: string): Promise<void> {
   }
   const { db } = getFirebase()
   try {
-    // Money first: leaving can't be undone, so anything that can fail goes before it and a retry
-    // finds the user still in their spaces.
+    // Health and money first: leaving can't be undone, so anything that can fail goes before it and a retry
+    // finds the user still in their spaces. Health starts with the approvals, so friends stop seeing it at once.
+    await deleteAllHealth(user.uid)
     await deleteAllMoney(user.uid)
     await hideShowcase(user.uid)
     await leaveAllSharedGoals(user.uid)

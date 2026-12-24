@@ -18,6 +18,7 @@ import {
 } from 'firebase/firestore'
 import { now } from '../domain/clock.ts'
 import { ASK_AGAIN_DAYS, FRIEND_PARAM, friendsView, isSpaceInviteLink, normalizeFriendCode, pairId } from '../domain/friends.ts'
+import { shareId } from '../domain/health.ts'
 import { isUid, newInviteCode } from '../domain/ids.ts'
 import type { AskResult, FriendLookup, Friendship, FriendsView, UID } from '../domain/types.ts'
 import { getFirebase } from '../firebase/app.ts'
@@ -310,7 +311,10 @@ export async function cancelFriendRequest(uid: UID): Promise<void> {
   }
 }
 
-/** Ends a friendship (deletes the pair); anything that isn't a friendship is left as it is. Fails at once offline. */
+/**
+ * Ends a friendship (deletes the pair) and with it what either showed the other of their health (SPEC §13.4: the rules
+ * stop honoring those anyway). Anything that isn't a friendship is left as it is. Fails at once offline.
+ */
 export async function removeFriend(uid: UID): Promise<void> {
   const me = requireUser().uid
   checkOther(me, uid, FRIEND_MSG.failed)
@@ -319,7 +323,9 @@ export async function removeFriend(uid: UID): Promise<void> {
   try {
     await runTransaction(db(), async (tx) => {
       const snap = await tx.get(ref)
-      if (snap.exists() && toFriendship(snap, me)?.state === 'friends') tx.delete(ref)
+      if (!snap.exists() || toFriendship(snap, me)?.state !== 'friends') return
+      tx.delete(ref)
+      for (const id of [shareId(me, uid), shareId(uid, me)]) tx.delete(doc(db(), 'healthShares', id))
     })
   } catch (e) {
     throw humanError(e, FRIEND_MSG.failed)

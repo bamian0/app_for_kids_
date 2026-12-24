@@ -480,7 +480,10 @@ export async function leaveGoal(me: UID, goalId: string): Promise<boolean> {
     for (let i = 0; i < mine.length; i += MAX_WRITES) {
       const batch = writeBatch(db())
       for (const ref of mine.slice(i, i + MAX_WRITES)) batch.delete(ref)
-      await batch.commit()
+      // Once you're out, the rules refuse this only when they are gone already (a delete sent twice, its answer lost).
+      await batch.commit().catch((e: unknown) => {
+        if (!isDenied(e)) throw e
+      })
     }
   }
   return outcome !== 'none'

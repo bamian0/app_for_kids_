@@ -14,6 +14,7 @@ import {
   setDoc,
   where,
   writeBatch,
+  type DocumentReference,
   type QueryDocumentSnapshot,
 } from 'firebase/firestore'
 import { now } from '../domain/clock.ts'
@@ -334,14 +335,27 @@ export async function removeFriend(uid: UID): Promise<void> {
 
 // ---------- Account deletion (SPEC §11.12) ----------
 
+/**
+ * Deletes a doc. Refused, it may be gone already: Firestore sends a write once more when its answer got lost (a phone
+ * changing networks, a sign-in renewing itself), and the rules refuse deleting what isn't there. A transaction's read
+ * tells, because it asks the server (getDocFromServer answers with an open listener's copy).
+ */
+async function remove(ref: DocumentReference): Promise<void> {
+  try {
+    await deleteDoc(ref)
+  } catch (e) {
+    if (!isDenied(e) || (await runTransaction(db(), (tx) => tx.get(ref))).exists()) throw e
+  }
+}
+
 /** Step 3: every friend code of yours. */
 export async function deleteMyFriendCodes(me: UID): Promise<void> {
   const snap = await getDocs(myCodes(me))
-  await Promise.all(snap.docs.map((d) => deleteDoc(d.ref)))
+  await Promise.all(snap.docs.map((d) => remove(d.ref)))
 }
 
 /** Step 4 (after the profile is gone): every pair you are in, friendships, requests both ways and tombstones. */
 export async function deleteMyFriendships(me: UID): Promise<void> {
   const snap = await getDocs(query(collection(db(), 'friends'), where('users', 'array-contains', me)))
-  await Promise.all(snap.docs.map((d) => deleteDoc(d.ref)))
+  await Promise.all(snap.docs.map((d) => remove(d.ref)))
 }

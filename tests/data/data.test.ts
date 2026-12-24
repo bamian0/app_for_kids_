@@ -781,6 +781,30 @@ describe('account deletion', () => {
     expect(await adminGet(`spaces/${passedOn}`)).toMatchObject({ memberIds: [sam.uid], ownerId: sam.uid })
   })
 
+  // The same with the listeners the app has open: their copy still has you in when the second leave is refused. The
+  // emulator loses the answer to a write after the sign-in renewed itself while listeners were open (the renewal must be
+  // in a new second, or the token is the same one).
+  it('goes on when the answer to a leave got lost, with the app\'s listeners open', async () => {
+    const ivy = await createUser('Ivy')
+    const { auth } = getFirebase()
+    for (const round of [1, 2]) {
+      const ids = ['a', 'b', 'c'].map((id) => `ivy-${round}-${id}`)
+      await seed(Object.fromEntries(ids.map((id) => [`spaces/${id}`, spaceDoc({ ownerId: alex.uid, memberIds: [alex.uid, ivy.uid] })])))
+      const list = observe(startMySpaces(ivy.uid))
+      const open = ids.map((id) => observe(startSpace(id)))
+      try {
+        await list.until((l) => l.data?.length === ids.length)
+        await Promise.all(open.map((l) => l.until((s) => !s.loading)))
+        await new Promise((resolve) => setTimeout(resolve, 1010 - (Date.now() % 1000)))
+        await auth.currentUser!.getIdToken(true)
+        await leaveAllSpaces(ivy.uid)
+        for (const id of ids) expect((await adminGet(`spaces/${id}`))?.memberIds).toEqual([alex.uid])
+      } finally {
+        for (const l of [list, ...open]) l.stop()
+      }
+    }
+  })
+
   it('leaves every space and deletes the user\'s docs and auth user', async () => {
     await seed({ [`users/${kim.uid}/push/sub1`]: { endpoint: 'https://push.example.com/x', keys: { p256dh: 'p', auth: 'a' }, createdAt: ts(Date.now()), ua: 'test' } })
     await as(kim)

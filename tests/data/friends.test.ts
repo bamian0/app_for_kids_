@@ -13,7 +13,7 @@ import {
   removeFriend,
   resetFriendCode,
 } from '../../src/data/api.ts'
-import { startFriendships, startMyFriendCode } from '../../src/data/friends.ts'
+import { deleteMyFriendCodes, deleteMyFriendships, startFriendships, startMyFriendCode } from '../../src/data/friends.ts'
 import { ringKey, startRing } from '../../src/data/showcase.ts'
 import { forget, peek, watch } from '../../src/data/store.ts'
 import { formatInviteCode } from '../../src/domain/ids.ts'
@@ -22,6 +22,7 @@ import { toFriendship } from '../../src/data/convert.ts'
 import type { FriendsView, Ring } from '../../src/domain/types.ts'
 import { getFirebase } from '../../src/firebase/app.ts'
 import {
+  adminDelete,
   adminGet,
   adminList,
   as,
@@ -337,5 +338,34 @@ describe('rings', () => {
     releaseFriends()
     forget(ringKey(zed.uid, ana.uid))
     forget(`${zed.uid}|friends`)
+  })
+})
+
+describe('account deletion', () => {
+  // Firestore sends a delete once more when its answer got lost, and the rules refuse deleting what isn't there.
+  it('goes on when a code or a friendship is already gone', async () => {
+    const eve = await createUser('Eve')
+    await seed({ [pairPath(ana, eve)]: { users: [ana.uid, eve.uid].sort(), by: ana.uid, state: 'friends', at: ts(Date.now() - DAY) } })
+    const { db } = getFirebase()
+    const pairs = observe(startFriendships(eve.uid))
+    const mine = observe(startMyFriendCode(eve.uid))
+    await pairs.until((l) => l.data?.friends.length === 1)
+    const code = (await mine.until((l) => !!l.data)).data!
+    try {
+      await disableNetwork(db)
+      const deleting = Promise.all([deleteMyFriendCodes(eve.uid), deleteMyFriendships(eve.uid)])
+      await Promise.all([adminDelete(`friendCodes/${code}`), adminDelete(pairPath(ana, eve))])
+      await enableNetwork(db)
+      await deleting
+    } finally {
+      await enableNetwork(db)
+      pairs.stop()
+      mine.stop()
+    }
+    // A delete the rules really refuse still fails: Zed's own request, younger than 30 days.
+    await as(zed)
+    await askFriend(eve.uid)
+    await expect(deleteMyFriendships(zed.uid)).rejects.toMatchObject({ code: 'permission-denied' })
+    expect(await adminGet(pairPath(zed, eve))).toMatchObject({ state: 'asked' })
   })
 })

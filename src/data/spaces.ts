@@ -324,42 +324,57 @@ async function leave(snap: DocumentSnapshot, uid: string): Promise<void> {
 }
 
 /**
+ * Leaves with `copy`, the space as last read, and looks again when the leave is refused, up to twice: Firestore sends a
+ * write once more when its answer got lost (a phone changing networks, a sign-in renewing itself), and that second leave
+ * is refused because we're already out; or the space changed since the copy (its owner left, say).
+ * The second look is a transaction's read, which asks the server. getDocFromServer doesn't when a listener is open on the
+ * space, as in the app: it answers with the listener's copy, and right after a lost answer that one still has us in.
+ */
+async function leaveForGood(copy: DocumentSnapshot, uid: string): Promise<void> {
+  for (let tries = 1; ; tries++) {
+    try {
+      return await leave(copy, uid)
+    } catch (e) {
+      if (!isDenied(e) || tries === 3) throw e
+    }
+    const { ref } = copy
+    try {
+      copy = await runTransaction(getFirebase().db, (tx) => tx.get(ref))
+    } catch (e) {
+      if (!isDenied(e)) throw e
+      // Only members can read a space, so a refused read means we're out.
+      return forgetSpace(uid, ref.id)
+    }
+  }
+}
+
+/**
  * Leaves the space. With deals (SPEC §12.13), first, best effort, your deal there still waiting for agreement is
  * withdrawn (a failure is ignored: leaving never fails over it, and the job withdraws it otherwise). An agreed deal is
  * lost by the leave itself (a miss at the next lock it needs); the screens warn before, the data layer doesn't refuse.
  */
 export async function leaveSpace(spaceId: string): Promise<void> {
   const uid = requireUser().uid
+  let snap: DocumentSnapshot
   try {
-    const snap = await getDoc(spaceRef(spaceId))
-    if (snap.exists() && toSpace(snap).hasDeals && toSpace(snap).memberIds.includes(uid)) await withdrawWaitingDeal(spaceId, uid).catch(() => {})
-    await leave(snap, uid)
+    snap = await getDoc(spaceRef(spaceId))
   } catch (e) {
     // Denied reading the space: already not a member.
-    if (!isDenied(e)) throw humanError(e)
+    if (isDenied(e)) return
+    throw humanError(e)
+  }
+  try {
+    if (snap.exists() && toSpace(snap).hasDeals && toSpace(snap).memberIds.includes(uid)) await withdrawWaitingDeal(spaceId, uid).catch(() => {})
+    await leaveForGood(snap, uid)
+  } catch (e) {
+    throw humanError(e)
   }
 }
 
-/**
- * Leaves every space the user is in (account deletion). A refused leave is looked at again: Firestore sends a
- * write once more when its answer got lost, and that second leave is refused because we're already out; or the
- * space changed since the copy we left with (its owner left, say).
- */
+/** Leaves every space the user is in (account deletion). */
 export async function leaveAllSpaces(uid: string): Promise<void> {
   const snap = await getDocs(query(collection(getFirebase().db, 'spaces'), where('memberIds', 'array-contains', uid)))
-  for (const space of snap.docs) {
-    try {
-      await leave(space, uid)
-    } catch (e) {
-      if (!isDenied(e)) throw e
-      // Only members can read a space, so a refused read means we're out.
-      const fresh = await getDocFromServer(space.ref).catch((again: unknown) => {
-        if (isDenied(again)) return null
-        throw again
-      })
-      if (fresh) await leave(fresh, uid)
-    }
-  }
+  for (const space of snap.docs) await leaveForGood(space, uid)
 }
 
 /**

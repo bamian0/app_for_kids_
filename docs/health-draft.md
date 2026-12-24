@@ -1,7 +1,13 @@
-# Health: draft contract (not agreed yet, nothing built from it)
+# Health: draft contract (agreed on December 24, 2026, with changes; being turned into SPEC §13)
 
-Becomes SPEC §13 once the owner has seen the preview (`health.html`, `src/screens/health/`) and answered the four
-questions below. Until then the preview is the only code, and nothing in the app imports it.
+**The owner's answers, December 24, 2026** ("For all health questions yes except the sugar limit, lower the limit to around
+20g and push for a low processed sugar diet. Also privacy, you can share your health data only with friends you approve to
+see it"):
+
+1. Private by default. A person can share their health data, only with friends they approve one by one.
+2. Training, water and low sugar may tick tasks, task by task. Calories never.
+3. A built-in food list plus own foods. No barcode scanner yet.
+4. Only added sugar counts. The limit starts at **20 g** a day (not 25), and the app pushes a diet low in processed sugar.
 
 ## 0. What the owner asked for, and the four answers this draft assumes
 

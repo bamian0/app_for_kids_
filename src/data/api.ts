@@ -544,7 +544,8 @@ export {
 //   createWorkout, createAim, createFood → { item, saved }: the thing at once, and when the server has it
 //   changeWorkout(id, …), deleteWorkout(id), changeAim(id, target), logAim(id, date, value | null), deleteAim(id),
 //   changeFood(id, …), deleteFood(id), saveHealthTargets(targets, zone)
-//   saveHealthLink(spaceId, title, kind | null, days), markLinkTicked(id, weekId): tasks that tick themselves (§13.8)
+//   saveHealthLink(spaceId, title, kind | null, days), moveHealthLink(link, title) for a renamed task,
+//   markLinkTicked(id, weekId): tasks that tick themselves (§13.8)
 //   shareHealth(uid, 'training' | 'all' | null), stopSeeingHealth(uid) (§13.4)
 export { useHealthTargets, useHealthWeek, useWorkouts, useAims, useMyFoods, useUsuals, useHealthLinks, useHealthShares } from './health.ts'
 export {
@@ -572,6 +573,7 @@ export {
   saveHealthTargets,
   saveHealthLink,
   markLinkTicked,
+  moveHealthLink,
   shareHealth,
   stopSeeingHealth,
   isHealthOf,

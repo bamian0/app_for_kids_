@@ -157,8 +157,8 @@ export function StepRing({ done, total, size = 24, muted, onPress }: { done: num
   )
 }
 
-/** Small label beside a task: "Added Wed", or the amount a revenue task brings in. */
-export function TaskBadge({ icon, strong, children }: { icon?: 'banknote' | 'plusCircle'; strong?: boolean; children: ReactNode }) {
+/** Small label beside a task: "Added Wed", the amount a revenue task brings in, or how far Health is with it. */
+export function TaskBadge({ icon, strong, children }: { icon?: 'banknote' | 'heart' | 'plusCircle'; strong?: boolean; children: ReactNode }) {
   return (
     <span className={cx('tk-badge', strong && 'tk-badge--strong')}>
       {icon && <Icon name={icon} size={14} weight={1.8} />}

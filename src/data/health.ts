@@ -94,7 +94,7 @@ import { humanError, MSG } from './errors.ts'
 import { startFriendships } from './friends.ts'
 import { inBackground, useUid } from './money.ts'
 import { requireServer, requireUser } from './session.ts'
-import { peek, useLive, type Start } from './store.ts'
+import { forgetWhere, peek, useLive, type Start } from './store.ts'
 import { oneLine } from './tasks.ts'
 
 /** Writes per batch when deleting everything (Firestore allows 500). */
@@ -194,8 +194,31 @@ export const startHealthLinks = (uid: UID): Start<HealthLink[]> =>
   startList(() => userCol(uid, 'healthLinks'), (docs) => docs.map((d) => decodeLink(d.id, estimate(d))).filter(present).sort((a, b) => a.title.localeCompare(b.title) || (a.id < b.id ? -1 : 1)))
 
 /** The approvals you gave ('owner') or were given ('viewer'), left-over ones included (sharesView leaves them out). */
-export const startShares = (uid: UID, side: 'owner' | 'viewer'): Start<HealthShare[]> =>
-  startList(() => query(collection(getFirebase().db, 'healthShares'), where(side, '==', uid)), (docs) => docs.map((d) => decodeShare(d.id, estimate(d), ms)).filter(present))
+/**
+ * The approvals you gave ('owner') or got ('viewer'). When one you got starts, ends or changes, what's loaded of that
+ * friend's health is dropped at once: nothing of theirs stays after they stop, and a refused listener starts over.
+ */
+export function startShares(uid: UID, side: 'owner' | 'viewer'): Start<HealthShare[]> {
+  const list: Start<HealthShare[]> = startList(
+    () => query(collection(getFirebase().db, 'healthShares'), where(side, '==', uid)),
+    (docs) => docs.map((d) => decodeShare(d.id, estimate(d), ms)).filter(present),
+  )
+  if (side === 'owner') return list
+  return (emit) => {
+    let known: Map<UID, string> | null = null
+    return list((next) => {
+      if (next.data) {
+        const before = known
+        const now = new Map(next.data.map((s) => [s.owner, `${s.level}|${s.pairAt}`]))
+        known = now
+        const changed = before ? [...new Set([...before.keys(), ...now.keys()])].filter((who) => before.get(who) !== now.get(who)) : []
+        // After this emit: forgetting restarts listeners, which must not happen inside the store's own update.
+        if (changed.length > 0) setTimeout(() => forgetWhere((key) => changed.some((who) => isHealthOf(key, uid, who))), 0)
+      }
+      emit(next)
+    })
+  }
+}
 
 /** Null until you have set them (then DEFAULT_TARGETS apply). */
 export function useHealthTargets(): Live<HealthTargets | null> {
@@ -633,6 +656,22 @@ export async function saveHealthLink(spaceId: string, title: string, kind: LinkK
     else if (!clean) throw new Error('Give the task a title first.')
     // `week` starts over: a task linked anew is ticked once it's reached, this week too.
     else await setDoc(ref, { spaceId, title: clean, kind, days: Math.min(7, Math.max(1, Math.round(days))), week: null, updatedAt: serverTimestamp() })
+  } catch (e) {
+    throw failed(e)
+  }
+}
+
+/** A linked task got a new title: its link goes along, with this week's mark. */
+export async function moveHealthLink(link: HealthLink, title: string): Promise<void> {
+  const uid = requireUser().uid
+  const clean = oneLine(title).slice(0, 120)
+  const id = linkId(link.spaceId, clean)
+  if (!clean || id === link.id) return
+  const batch = writeBatch(getFirebase().db)
+  batch.delete(linkRef(uid, link.id))
+  batch.set(linkRef(uid, id), { spaceId: link.spaceId, title: clean, kind: link.kind, days: link.days, week: link.week, updatedAt: serverTimestamp() })
+  try {
+    await batch.commit()
   } catch (e) {
     throw failed(e)
   }

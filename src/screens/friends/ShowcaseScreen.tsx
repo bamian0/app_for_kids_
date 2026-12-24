@@ -1,8 +1,8 @@
-// Someone's profile showcase (SPEC §11.9.3): who they are to you, their ring (friends and you only), their
-// stats, and the money items they chose to show. Anyone signed in can open anyone's; the actions at the end
+// Someone's profile showcase (SPEC §11.9.3): who they are to you, their ring (friends and you only), what of your
+// health you two show each other (SPEC §13.4), their stats, and the money items they chose to show. Anyone signed in can open anyone's; the actions at the end
 // follow the relation (Remove Friend, Accept, Cancel Request, Add Friend; Edit on your own).
 import { useState } from 'react'
-import { cancelFriendRequest, removeFriend, useAuth, useProfiles, useShowcase, useStats } from '../../data/api.ts'
+import { cancelFriendRequest, removeFriend, useAuth, useHealthShares, useProfiles, useShowcase, useStats } from '../../data/api.ts'
 import { formatMoney } from '../../domain/money.ts'
 import { ringCaption, ringLine, showOf, statsView } from '../../domain/showcase.ts'
 import type { Showcase, UID } from '../../domain/types.ts'
@@ -11,6 +11,9 @@ import { Loading } from '../components/Bits.tsx'
 import { useNow } from '../components/clock.ts'
 import { monthName } from '../components/format.ts'
 import { firstName } from '../components/people.ts'
+import { LEVEL_NAME } from '../health/copy.ts'
+import { FriendHealthScreen } from '../health/FriendHealthScreen.tsx'
+import { useShareLevel } from '../health/ShareSheet.tsx'
 import {
   acrossSpaces,
   askAgainText,
@@ -69,6 +72,7 @@ export function ShowcaseScreen({ uid, name, onEdit }: Props) {
       </div>
 
       {(rel.relation === 'friend' || isMe) && <RingSection uid={uid} mine={isMe} />}
+      {rel.relation === 'friend' && <HealthSection uid={uid} name={person.name} />}
 
       {showcase.data === undefined ? (
         showcase.error ? (
@@ -98,6 +102,23 @@ function RingSection({ uid, mine }: { uid: UID; mine: boolean }) {
         <div className="fr-ring__line">{ringCaption(ring)}</div>
         {across && <div className="fr-ring__across">{across}</div>}
       </div>
+    </Section>
+  )
+}
+
+/** Between the two of you (SPEC §13.4): their health if they show it to you, and how much of yours they see. */
+function HealthSection({ uid, name }: { uid: UID; name: string }) {
+  const nav = useNav()
+  const shares = useHealthShares().data
+  const { busy, choose } = useShareLevel()
+  if (!shares) return null
+  const theirs = shares.theirs[uid]
+  const mine = shares.mine[uid]
+  const who = firstName(name)
+  return (
+    <Section header="Health">
+      {theirs && <Row title={`${who}’s Health`} detail={LEVEL_NAME[theirs]} chevron onPress={() => nav.push(<FriendHealthScreen uid={uid} name={name} />, { title: 'Health' })} />}
+      <Row title={`${who} Sees of Yours`} detail={mine ? LEVEL_NAME[mine] : 'Nothing'} chevron disabled={busy !== null} onPress={() => void choose(uid, name, mine)} />
     </Section>
   )
 }

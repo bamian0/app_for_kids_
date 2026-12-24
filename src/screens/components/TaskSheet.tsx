@@ -4,12 +4,14 @@
 // can still change. A monthly list's task (period kind 'month', SPEC §9.5) has no revenue; since batch 2.5 it can
 // be appended after the lock too (SPEC §10.2). Crossing a locked task out, and undoing that, happen here only
 // (SPEC §10.3, §10.5): a reason typed in place, a confirm that says how many undos are left, then a toast.
+// A weekly task without steps can tick itself from Health (SPEC §13.8), a setting of its title and yours alone.
 import { useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { AnimatePresence, motion } from 'motion/react'
-import { addMonthlyTaskAfterLock, addTaskAfterLock, crossOutTask, setTaskRevenue, undoCrossOut, useAuth, useCurrency, useEarnings, useMonthly, useWeek } from '../../data/api.ts'
+import { addMonthlyTaskAfterLock, addTaskAfterLock, crossOutTask, moveHealthLink, saveHealthLink, setTaskRevenue, undoCrossOut, useAuth, useCurrency, useEarnings, useHealthLinks, useMonthly, useWeek } from '../../data/api.ts'
 import type { Live } from '../../data/api.ts'
 import { CANCEL_WHY_MAX, cancelOptions, isCancelled, whyIsBlank, whyProblem, whyProblemText } from '../../domain/cancel.ts'
+import { linkId } from '../../domain/health.ts'
 import { MAX_SUBTASKS, newTaskId } from '../../domain/ids.ts'
 import { earningId } from '../../domain/money.ts'
 import { boundsFor } from '../../domain/schedule.ts'
@@ -27,6 +29,8 @@ import { MoneyField } from './MoneyField.tsx'
 import { SwipeToDelete } from './SwipeToDelete.tsx'
 import { TaskTitleInput } from './TaskTitleInput.tsx'
 import { deadlineText } from './zone.ts'
+import { LinkSection } from '../health/links.tsx'
+import type { LinkDraft } from '../health/links.tsx'
 import { monthlyAddFooter } from '../monthly/copy.ts'
 import '../tasks.css'
 
@@ -64,6 +68,7 @@ interface Revenue {
 }
 
 const OFF: Revenue = { on: false, amount: null }
+const NO_LINK: LinkDraft = { kind: null, days: 1 }
 
 const TITLES = { new: 'New Task', edit: 'Edit Task', add: 'Add Task', locked: 'Details' } as const
 
@@ -97,6 +102,7 @@ function WeeklyTaskSheet({ weekId, ...props }: InnerProps & { weekId: WeekId }) 
       done={week.data?.progress[uid ?? '']?.done ?? {}}
       bounds={bounds}
       money={{ weekId, earnings, currency }}
+      health={bounds}
     />
   )
 }
@@ -124,6 +130,7 @@ function MonthlyTaskSheet({ monthId, ...props }: InnerProps & { monthId: MonthId
       done={live.data?.progress[uid ?? '']?.done ?? {}}
       bounds={bounds}
       money={null}
+      health={null}
       lockedNote={`Your ${monthName(monthId)} list is locked.`}
     />
   )
@@ -144,11 +151,13 @@ interface BodyProps extends InnerProps {
   bounds: { lockAt: number; reviewOpenAt: number }
   /** A week's task can bring in money; a monthly list's can't (null). */
   money: { weekId: WeekId; earnings: Live<Earning[]>; currency: CurrencyCode } | null
+  /** A week's task can tick itself from Health until this week's deadline; a monthly list's can't (null). */
+  health: { startAt: number; deadlineAt: number } | null
   /** The locked sheet's footer when nothing else can change (a monthly list). */
   lockedNote?: string
 }
 
-function TaskSheetBody({ space, period, doc, stored: storedTasks, mode, close, onSave, onDelete, loaded, done, bounds, money, lockedNote }: BodyProps) {
+function TaskSheetBody({ space, period, doc, stored: storedTasks, mode, close, onSave, onDelete, loaded, done, bounds, money, health, lockedNote }: BodyProps) {
   const toast = useToast()
   const { actionSheet, confirm } = useAlert()
   const { uid } = useAuth()
@@ -191,7 +200,14 @@ function TaskSheetBody({ space, period, doc, stored: storedTasks, mode, close, o
 
   const cleanSteps = () => steps.map((s) => ({ id: s.id, title: s.title.trim() })).filter((s) => s.title !== '')
   const stepsChanged = JSON.stringify(cleanSteps()) !== JSON.stringify(task?.subtasks ?? [])
-  const dirty = revenueChanged || (reasonOpen && why.trim() !== '') || (editable && (title.trim() !== (task?.title.trim() ?? '') || stepsChanged))
+
+  // The task's link to Health belongs to its title: a new task with last week's title starts with last week's link.
+  const links = useHealthLinks().data
+  const storedLink = health ? links?.find((l) => l.id === linkId(space.id, task?.title ?? title)) : undefined
+  const [linkDraft, setLinkDraft] = useState<LinkDraft | null>(null)
+  const link = linkDraft ?? storedLink ?? NO_LINK
+  const linkChanged = linkDraft !== null && (linkDraft.kind !== (storedLink?.kind ?? null) || (linkDraft.kind !== null && linkDraft.days !== storedLink?.days))
+  const dirty = revenueChanged || linkChanged || (reasonOpen && why.trim() !== '') || (editable && (title.trim() !== (task?.title.trim() ?? '') || stepsChanged))
 
   // Crossing out (SPEC §10.3, §10.5): the task's own list decides who and when; cancelOptions the action and undos.
   const crossed = !!task && isCancelled(task)
@@ -209,10 +225,26 @@ function TaskSheetBody({ space, period, doc, stored: storedTasks, mode, close, o
     )
   }
 
+  /** Saves what the switch shows for the title the task ends up with. Steps turn it off: they tick a task themselves. */
+  const saveLink = (finalTitle: string, hasSteps: boolean) => {
+    if (!health) return
+    const on = link.kind !== null && !hasSteps
+    const renamed = !!storedLink && linkId(space.id, finalTitle) !== storedLink.id
+    const writes: Promise<void>[] = []
+    if (storedLink && on && !linkChanged) {
+      if (renamed) writes.push(moveHealthLink(storedLink, finalTitle))
+    } else {
+      if (storedLink && (!on || renamed)) writes.push(saveHealthLink(space.id, storedLink.title, null, link.days))
+      if (on) writes.push(saveHealthLink(space.id, finalTitle, link.kind, link.days))
+    }
+    Promise.all(writes).catch((e: unknown) => toast({ title: 'Couldn’t save the Health switch', message: e instanceof Error ? e.message : undefined, tone: 'error' }))
+  }
+
   const submit = async () => {
     if (!valid || busy) return
     if (mode.kind === 'locked') {
       if (revenueChanged) saveRevenue(mode.task, isTaskDone(mode.task, done))
+      if (linkChanged) saveLink(mode.task.title, false)
       close()
       return
     }
@@ -224,6 +256,7 @@ function TaskSheetBody({ space, period, doc, stored: storedTasks, mode, close, o
         if (money) {
           const added = await addTaskAfterLock(space, money.weekId, input)
           if (revenue.on) saveRevenue(added, false)
+          saveLink(added.title, !!added.subtasks?.length)
         } else if (period.kind === 'month') {
           await addMonthlyTaskAfterLock(space, period.id, input)
         }
@@ -242,6 +275,7 @@ function TaskSheetBody({ space, period, doc, stored: storedTasks, mode, close, o
     // Steps added or deleted after check-offs (Monday) can make the task done or not: its earning follows.
     const nowDone = isTaskDone(next, done)
     if (revenueChanged || (loaded && stored && (stored.earnedAt !== null) !== nowDone)) saveRevenue(next, nowDone)
+    saveLink(next.title, clean.length > 0)
     close()
   }
 
@@ -309,6 +343,8 @@ function TaskSheetBody({ space, period, doc, stored: storedTasks, mode, close, o
 
   // The cross-out section shows while it can act, and on a crossed-out task always (its state, and why it's final).
   const crossSection = offerCrossOut || crossed
+  // A locked task with steps can never tick itself; while editing, the switch says why.
+  const linkSection = health !== null && nowMs < health.deadlineAt && !crossed && (editable || !task?.subtasks?.length)
   let titleFooter = error ? <ErrorText>{error}</ErrorText> : undefined
   if (!error && mode.kind === 'add') {
     titleFooter = money ? (
@@ -318,7 +354,7 @@ function TaskSheetBody({ space, period, doc, stored: storedTasks, mode, close, o
     )
   } else if (!error && mode.kind === 'locked') {
     // With a cross-out section below, more than the revenue can change.
-    titleFooter = <>{money && !crossSection ? 'Your list is locked, so only the revenue can change.' : money ? 'Your list is locked.' : (lockedNote ?? 'Your list is locked.')}</>
+    titleFooter = <>{money && !crossSection && !linkSection ? 'Your list is locked, so only the revenue can change.' : money ? 'Your list is locked.' : (lockedNote ?? 'Your list is locked.')}</>
   }
 
   const ticked = task?.subtasks?.filter((s) => done[s.id] === true).length ?? 0
@@ -510,6 +546,8 @@ function TaskSheetBody({ space, period, doc, stored: storedTasks, mode, close, o
           </AnimatePresence>
         </Section>
       )}
+
+      {linkSection && health && <LinkSection value={link} onChange={setLinkDraft} title={title} week={health} steps={editable && cleanSteps().length > 0} />}
 
       {crossSection && task && options && (
         <CrossOutSection

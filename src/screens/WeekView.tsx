@@ -22,6 +22,7 @@ import { phaseCountdown, reviewTargetsOf, stillIn } from './components/status.ts
 import type { StatusLine } from './components/status.ts'
 import { firstTime } from './components/storage.ts'
 import { cityOf, deadlineText, zoneNote } from './components/zone.ts'
+import { useLinkMarks } from './health/links.tsx'
 import { judgeDetail } from './monthly/copy.ts'
 import { NOBODY_PLAYING, judgeSelf, monthlyReviewRow, pausedListFooter, pausedWeekCard } from './space/space.ts'
 
@@ -61,6 +62,8 @@ export function WeekView({ space, weekId, profiles, onReview, onPlanNext, extra 
   }, [allEarnings, space.id, weekId])
 
   const data = live.data
+  // How far your tasks that tick themselves from Health are (SPEC §13.8): like amounts, only on your own list.
+  const health = useLinkMarks(space, weekId, boundsFor(space, weekId, data?.week), data?.plans[me]?.tasks ?? [])
   const result = data ? computeWeek(data, space, nowMs) : null
   // Only a fresh reveal: opening a week from weeks ago from the month view is no moment. A paused week has none.
   const freshReveal = !!data?.week && nowMs < data.week.deadlineAt + 2 * DAY
@@ -182,6 +185,7 @@ export function WeekView({ space, weekId, profiles, onReview, onPlanNext, extra 
           shimmer={shimmer}
           earnings={earnings}
           currency={currency}
+          health={health}
         />
       </Section>
     )
@@ -202,6 +206,7 @@ export function WeekView({ space, weekId, profiles, onReview, onPlanNext, extra 
         shimmer={shimmer}
         earnings={earnings}
         currency={currency}
+        health={health}
         onOpenTask={openTask}
         onAddTask={canAdd ? () => openSheet({ kind: 'add' }) : undefined}
         paused={paused}

@@ -202,6 +202,21 @@ export const LINK_NAME: Record<LinkKind, string> = { train: 'Training', water: '
 /** "Training, 4 days a week". */
 export const linkLine = (kind: LinkKind, days: number): string => `${LINK_NAME[kind]}, ${plural(days, 'day')} a week`
 
+/** "2 of 4 days"; before the week starts, or while it loads, "4 days". */
+export const linkProgress = (reached: number | null, days: number): string => (reached === null ? plural(days, 'day') : `${num(Math.min(reached, days))} of ${plural(days, 'day')}`)
+
+/** Under the switch in the task sheet: what happens, and who sees what. */
+export function linkFooter(kind: LinkKind, days: number): string {
+  const on = days === 1 ? 'one day' : `${num(days)} days`
+  const what = {
+    train: `an exercise ticked on ${on}`,
+    water: `all your water on ${on}`,
+    sugar: `stayed under your sugar limit on ${on}`,
+  }[kind]
+  const rule = kind === 'sugar' ? ' A day counts once it’s over and something is logged.' : ''
+  return `Ticked for you once you’ve ${kind === 'sugar' ? '' : 'had '}${what} this week.${rule} Friends see the tick, never your numbers.`
+}
+
 /** What the days of a link are, under its stepper. */
 export const LINK_DAY: Record<LinkKind, string> = {
   train: 'Days with an exercise ticked',

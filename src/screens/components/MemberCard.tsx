@@ -12,6 +12,7 @@ import type { StepListProps } from './Bits.tsx'
 import { SKIPPED_PERIOD, crossedOut, crossedOutBadge, crossedOutResult, doneLine, quoted, skippedSuffix } from './cancel.ts'
 import type { ListKind } from './cancel.ts'
 import { addedLabel, stepCount, summarizeMarks } from './marks.ts'
+import type { LinkMark } from '../health/links.tsx'
 import { firstName, listNames, nameOf, personOf, shortName } from './people.ts'
 import type { Profiles } from './people.ts'
 import '../tasks.css'
@@ -39,6 +40,8 @@ export interface MemberCardProps {
   /** Your revenue tasks of this week, by task id. Only ever passed for your own card. */
   earnings?: Record<string, Earning>
   currency?: CurrencyCode
+  /** How far your tasks that tick themselves are, by task id. Only ever passed for your own card. */
+  health?: Record<string, LinkMark>
   /** Your own card: a tap on a task opens its details. */
   onOpenTask?: (taskId: string) => void
   /** Your own card while tasks can still be added (after the lock, until reviews open). */
@@ -69,6 +72,7 @@ export function MemberCard({
   former,
   earnings,
   currency,
+  health,
   onOpenTask,
   onAddTask,
   footer,
@@ -185,11 +189,17 @@ export function MemberCard({
     const earning = isMe ? earnings?.[task.taskId] : undefined
     const added = task.addedAt !== undefined && addedAfterLock(task, lockAt)
     const cancel = crossedOut(task) ? task.cancel : undefined
-    if (!added && !earning && !cancel) return undefined
+    const link = isMe ? health?.[task.taskId] : undefined
+    if (!added && !earning && !cancel && !link) return undefined
     return (
       <>
         {cancel && <TaskBadge>{crossedOutBadge(cancel.at, timezone, kind)}</TaskBadge>}
         {added && <TaskBadge>{addedLabel(task.addedAt as number, timezone, kind)}</TaskBadge>}
+        {link && (
+          <TaskBadge icon="heart" strong={link.reached}>
+            {link.text}
+          </TaskBadge>
+        )}
         {earning && currency && <AmountBadge amount={earning.amount} currency={currency} earned={earning.earnedAt !== null} />}
       </>
     )

@@ -15,6 +15,7 @@ import { OverviewScreen } from './screens/OverviewScreen.tsx'
 import { SpacesScreen } from './screens/SpacesScreen.tsx'
 import { FriendsScreen } from './screens/friends/FriendsScreen.tsx'
 import { HealthScreen } from './screens/health/HealthScreen.tsx'
+import { HealthLinkSync } from './screens/health/links.tsx'
 import { captureFriendParams, hasGoalTarget, hasPendingFriend } from './screens/friends/links.ts'
 import { IntroScreen } from './screens/help/IntroScreen.tsx'
 import { hasSeenIntro, markIntroSeen } from './screens/help/introFlag.ts'
@@ -113,6 +114,7 @@ function SignedIn({ intro, onIntroDone }: { intro: boolean; onIntroDone: () => v
   return (
     <>
       <TabView tabs={tabs} selected={tab} onSelect={select} />
+      <HealthLinkSync />
       <Sheet open={cover && intro} onClose={onIntroDone} presentation="fullScreen" aria-label="Introduction">
         <IntroScreen onDone={onIntroDone} />
       </Sheet>

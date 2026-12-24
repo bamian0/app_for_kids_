@@ -7,7 +7,9 @@ import { saveMonthlyPlan, savePlan } from '../../data/api.ts'
 import { newTaskId } from '../../domain/ids.ts'
 import type { CurrencyCode, Earning, Period, Space, Task, WeekId } from '../../domain/types.ts'
 import { CheckCircle, Icon, Row, Shimmer, cx, useSheet, useToast } from '../../ui/index.ts'
-import { AmountBadge, StepList, StepRing } from './Bits.tsx'
+import { useLinkMove } from '../health/links.tsx'
+import type { LinkMark } from '../health/links.tsx'
+import { AmountBadge, StepList, StepRing, TaskBadge } from './Bits.tsx'
 import { stepCount } from './marks.ts'
 import { SwipeToDelete } from './SwipeToDelete.tsx'
 import { periodFrom, TaskSheet } from './TaskSheet.tsx'
@@ -103,11 +105,13 @@ export interface PlanEditorProps {
   earnings?: Record<string, Earning>
   /** Needed for a week's amounts; a month has none. */
   currency?: CurrencyCode
+  /** How far your tasks that tick themselves are, by task id. */
+  health?: Record<string, LinkMark>
 }
 
 const NO_EARNINGS: Record<string, Earning> = {}
 
-export function PlanEditor({ space, weekId, period: periodProp, tasks: server, done, canCheck, onToggleDone, shimmer, earnings: earningsProp, currency = 'USD' }: PlanEditorProps) {
+export function PlanEditor({ space, weekId, period: periodProp, tasks: server, done, canCheck, onToggleDone, shimmer, earnings: earningsProp, currency = 'USD', health }: PlanEditorProps) {
   const period = periodFrom(periodProp, weekId)
   const earnings = period.kind === 'week' ? (earningsProp ?? NO_EARNINGS) : NO_EARNINGS
   const { tasks, latest, edit, setEditing, pendingNew } = usePlanDraft(space, period, server)
@@ -116,6 +120,9 @@ export function PlanEditor({ space, weekId, period: periodProp, tasks: server, d
   pendingNew.current = adding
   const [focused, setFocused] = useState<string | null>(null)
   const newRef = useRef<HTMLTextAreaElement>(null)
+  const moveLink = useLinkMove(space)
+  // The title a field had when it got the focus: a corrected one keeps its link to Health.
+  const titleBefore = useRef('')
   const full = tasks.length >= MAX_TASKS
 
   const remove = (id: string) => {
@@ -169,6 +176,7 @@ export function PlanEditor({ space, weekId, period: periodProp, tasks: server, d
         const steps = (task.subtasks ?? []).map((step) => ({ id: step.id, title: step.title, done: done[step.id] === true }))
         const ticked = steps.filter((step) => step.done).length
         const earning = earnings[task.id]
+        const link = health?.[task.id]
         return (
           <SwipeToDelete key={task.id} onDelete={() => remove(task.id)}>
             <Shimmer trigger={shimmer?.id === task.id ? shimmer.stamp : undefined}>
@@ -192,6 +200,7 @@ export function PlanEditor({ space, weekId, period: periodProp, tasks: server, d
                         aria-label={`Task ${i + 1}`}
                         onChange={(title) => edit((list) => list.map((t) => (t.id === task.id ? { ...t, title } : t)))}
                         onFocus={() => {
+                          titleBefore.current = task.title
                           setFocused(task.id)
                           setEditing(true)
                         }}
@@ -200,13 +209,20 @@ export function PlanEditor({ space, weekId, period: periodProp, tasks: server, d
                           setEditing(false)
                           // Commit: trimmed, and an emptied title removes the task (like Reminders).
                           edit((list) => list.flatMap((t) => (t.id !== task.id ? [t] : t.title.trim() ? [{ ...t, title: t.title.trim() }] : [])), 0)
+                          const now = latest.current.find((t) => t.id === task.id)
+                          if (now && period.kind === 'week') moveLink(titleBefore.current, now.title, latest.current)
                         }}
                         onEnter={() => newRef.current?.focus()}
                         enterKeyHint="next"
                       />
-                      {earning && (
+                      {(earning || link) && (
                         <span className="tk-meta">
-                          <AmountBadge amount={earning.amount} currency={currency} earned={earning.earnedAt !== null} />
+                          {link && (
+                            <TaskBadge icon="heart" strong={link.reached}>
+                              {link.text}
+                            </TaskBadge>
+                          )}
+                          {earning && <AmountBadge amount={earning.amount} currency={currency} earned={earning.earnedAt !== null} />}
                         </span>
                       )}
                     </span>

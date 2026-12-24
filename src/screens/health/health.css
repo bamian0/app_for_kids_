@@ -857,3 +857,9 @@
     animation: none;
   }
 }
+
+/* ---------- In the task sheet ---------- */
+
+.h-link-kind {
+  padding: 4px 16px 10px;
+}

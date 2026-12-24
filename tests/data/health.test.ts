@@ -21,6 +21,7 @@ import {
   eat,
   logAim,
   markLinkTicked,
+  moveHealthLink,
   newEaten,
   removeExercise,
   removeFriend,
@@ -49,7 +50,7 @@ import {
   startWorkouts,
 } from '../../src/data/health.ts'
 import { startFriendships } from '../../src/data/friends.ts'
-import type { Start } from '../../src/data/store.ts'
+import { peek, watch, type Start } from '../../src/data/store.ts'
 import { FOOD_BY_ID } from '../../src/data/foods.ts'
 import { DEFAULT_TARGETS, addDays, dateIdFor, dayTargets, emptyDay, emptyFood, foodTargets, linkId, mondayOf, sharesView, usualFoods } from '../../src/domain/health.ts'
 import type { Aim, Exercise, HealthDay, HealthFood, SharesView, Workout } from '../../src/domain/health.ts'
@@ -391,7 +392,14 @@ describe('links to tasks', () => {
     await live.until((l) => l.data?.[0].week === MONDAY)
     await saveHealthLink('space1', 'Gym 4 Times', 'water', 9)
     expect((await live.until((l) => l.data?.[0].kind === 'water')).data![0]).toMatchObject({ id, days: 7, week: null })
-    await saveHealthLink('space1', 'GYM 4 TIMES', null, 1)
+    // A new title takes the link along, with this week's mark; the old one has none left.
+    await markLinkTicked(id, MONDAY)
+    await moveHealthLink((await live.until((l) => l.data?.[0].week === MONDAY)).data![0], 'Gym 5 times')
+    const moved = (await live.until((l) => l.data?.[0].title === 'Gym 5 times')).data!
+    expect(moved).toEqual([{ id: linkId('space1', 'gym 5 times'), spaceId: 'space1', title: 'Gym 5 times', kind: 'water', days: 7, week: MONDAY }])
+    await moveHealthLink(moved[0], 'gym 5 TIMES')
+    expect(live.current().data).toEqual(moved)
+    await saveHealthLink('space1', 'GYM 5 TIMES', null, 1)
     await live.until((l) => l.data?.length === 0)
   })
 })
@@ -480,6 +488,30 @@ describe('sharing with a friend', () => {
     await befriend(ana, ben)
     expect(await sees('days')).toBe(false)
     expect(await view(ben, (v) => Object.keys(v.theirs).length === 0)).toEqual({ mine: {}, theirs: {} })
+  })
+
+  it('drops what is loaded of a friend the moment they stop, and starts over when they share again', async () => {
+    await as(ana)
+    await shareHealth(ben.uid, 'all')
+    const id = `healthShares/${ana.uid}_${ben.uid}`
+    const share = (await adminGet(id))!
+    await as(ben)
+    const [shares, days] = [healthKeys.shares(ben.uid, 'viewer'), healthKeys.days(ben.uid, ana.uid, MONDAY)]
+    const releases = [watch(shares, startShares(ben.uid, 'viewer'), () => {}), watch(days, startHealthDays(ana.uid, MONDAY), () => {})]
+    const water = () => peek<HealthDay[]>(days).data?.find((d) => d.date === TODAY)?.water
+    try {
+      await eventually(() => water() === 1000)
+      // Ana stops it on her phone while Ben has it open.
+      const hers = clientFor(ana.uid)
+      await deleteDoc(doc(hers, id))
+      await eventually(() => peek(days).data === undefined)
+      await new Promise((resolve) => setTimeout(resolve, 400))
+      expect(water()).toBeUndefined()
+      await setDoc(doc(hers, id), { ...share, at: serverTimestamp() })
+      await eventually(() => water() === 1000)
+    } finally {
+      releases.forEach((release) => release())
+    }
   })
 
   it('knows which of its copies hold a friend’s health', () => {

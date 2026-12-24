@@ -16,6 +16,8 @@ import {
   foodTargets,
   foodTotals,
   isDateId,
+  linkDaysFor,
+  linkDue,
   linkId,
   linkMaxDays,
   linkTasks,
@@ -23,6 +25,7 @@ import {
   lowSugarDays,
   measured,
   mondayOf,
+  sameTask,
   sharesView,
   startOf,
   sugarSources,
@@ -331,6 +334,29 @@ describe('tasks that tick themselves', () => {
     expect(daysReached('train', days, foods, window)).toBe(2)
     // Monday counts; Tuesday had nothing logged; Wednesday isn't over.
     expect(daysReached('sugar', days, foods, window)).toBe(1)
+  })
+
+  it('asks for a tick once the days are there, and only for the tasks still open', () => {
+    const window = linkWindow(week, at('2026-12-23T12:00:00+01:00'), tz)
+    const health = { days: ['2026-12-21', '2026-12-22', '2026-12-23'].map((date) => day({ water: 2000 }, date)), foods: [] }
+    const link = { id: linkId('s1', 'Water'), spaceId: 's1', title: 'Water', kind: 'water' as const, days: 3, week: null }
+    const tasks = [{ id: 'a', title: 'Water' }, { id: 'b', title: 'water' }, { id: 'c', title: 'Read' }]
+    expect(linkDue(link, { tasks, done: {} }, health, window)).toEqual(['a', 'b'])
+    expect(linkDue(link, { tasks, done: { a: true, b: false } }, health, window)).toEqual(['b'])
+    expect(linkDue(link, { tasks, done: { a: true, b: true } }, health, window)).toEqual([])
+    expect(linkDue({ ...link, days: 4 }, { tasks, done: {} }, health, window)).toBeNull()
+    expect(linkDue(link, { tasks: [tasks[2]], done: {} }, health, window)).toBeNull()
+  })
+
+  it('starts with the days the title says', () => {
+    const said: [string, number][] = [['Gym 4 times', 4], ['3x run', 3], ['Run 3 × 5 km', 3], ['5 days without sugar', 4], ['Drink 2 L', 3], ['Gym', 3], ['Walk 10 times', 3], ['Swim 2 timeless laps', 3]]
+    for (const [title, days] of said) expect(linkDaysFor(title, 3, 4), title).toBe(days)
+    expect(linkDaysFor('Gym', 3, 0)).toBe(1)
+  })
+
+  it('knows a corrected title from another task', () => {
+    for (const [a, b] of [['Gym 4 time', 'Gym 4 times'], ['Traning', 'Training'], ['drink water', 'Water every day'], ['Պարապել', 'պարապել 4 անգամ']]) expect(sameTask(a, b), `${a} → ${b}`).toBe(true)
+    for (const [a, b] of [['Gym 4 times', 'Read a book'], ['Gym 4 times', 'Read 4 pages'], ['Gym', '']]) expect(sameTask(a, b), `${a} → ${b}`).toBe(false)
   })
 })
 

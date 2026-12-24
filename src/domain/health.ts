@@ -390,6 +390,34 @@ export function linkMaxDays(kind: LinkKind, week: { startAt: number; deadlineAt:
   return Math.max(0, Math.min(7, kind === 'sugar' ? days - 1 : days))
 }
 
+/**
+ * What a link asks for now: the tasks to tick once its days are reached ([]: they're ticked already, so only the week is
+ * left to mark), or null while there's nothing to do.
+ */
+export function linkDue(
+  link: HealthLink,
+  list: { tasks: Task[]; done: Record<string, boolean> },
+  health: { days: HealthDay[]; foods: HealthFood[] },
+  window: { from: DateId; to: DateId; before: DateId },
+): string[] | null {
+  const tasks = linkTasks(list.tasks, link)
+  if (tasks.length === 0 || daysReached(link.kind, health.days, health.foods, window) < link.days) return null
+  return tasks.filter((t) => list.done[t.id] !== true).map((t) => t.id)
+}
+
+/** The days a new link starts with: what the title says ("Gym 4 times", "3x run"), else `usual`, at most `max`. */
+export function linkDaysFor(title: string, usual: number, max: number): number {
+  const said = /(?:^|\D)([1-7])\s*(?:x\b|×|times\b|days\b)/i.exec(title)
+  return Math.max(1, Math.min(max, said ? Number(said[1]) : usual))
+}
+
+/** Whether a title still means the same task after an edit: a word of the old one is in the new one, typos aside. */
+export function sameTask(before: string, after: string): boolean {
+  const starts = (title: string) => plain(title).split(/[^\p{L}\p{N}]+/u).filter((w) => /\p{L}/u.test(w)).map((w) => w.slice(0, 3))
+  const now = new Set(starts(after))
+  return starts(before).some((w) => now.has(w))
+}
+
 /** The days in the window on which `kind`'s target was met. */
 export function daysReached(kind: LinkKind, days: HealthDay[], foods: HealthFood[], window: { from: DateId; to: DateId; before: DateId }): number {
   if (kind === 'sugar') return foods.filter((f) => f.date >= window.from && f.date < window.before && sugarKept(f)).length

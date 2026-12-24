@@ -37,7 +37,7 @@ interface StoredTask {
 const tab = (page: Page, name: string) => page.getByRole('tab', { name, exact: true })
 const tabBar = (page: Page) => page.locator('.ui-tab-bar')
 /** The root screen's scroll view in one tab (0 Spaces, 1 Overview, 2 Goals); other tabs stay mounted. */
-const tabScroll = (page: Page, index: number) => page.locator('.ui-tabs__panel').nth(index).locator('.ui-screen__scroll').first()
+const tabScroll = (page: Page, id: string) => page.locator(`.ui-tabs__panel[id$="-panel-${id}"] .ui-screen__scroll`).first()
 
 async function signIn(page: Page, who: typeof MARCO): Promise<void> {
   await page.goto('/')
@@ -396,7 +396,7 @@ test('steps, a task added after the lock, money and goals, and the tab bar', asy
   })
 
   await test.step('Each tab keeps its own stack and scroll position', async () => {
-    const goals = tabScroll(marco, 2)
+    const goals = tabScroll(marco, 'goals')
     await goals.evaluate((el) => el.scrollTo({ top: el.scrollHeight }))
     await expect.poll(() => goals.evaluate((el) => el.scrollTop)).toBeGreaterThan(100)
     const scrolled = await goals.evaluate((el) => el.scrollTop)

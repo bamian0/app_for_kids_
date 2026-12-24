@@ -6,7 +6,7 @@ import type { DateId } from '../../domain/health.ts'
 import { Icon, ScoreRing, cx, haptic } from '../../ui/index.ts'
 import type { IconName } from '../../ui/index.ts'
 import { usePress } from '../../ui/press.ts'
-import { num, parseNumber, weekTitle } from './copy.ts'
+import { cubesOf, num, parseNumber, weekTitle } from './copy.ts'
 
 // ---------- Water ----------
 
@@ -66,13 +66,14 @@ export function Cubes({ grams, limit, size = 22, max = 10 }: { grams: number; li
 
 /** Cubes for one food, all of them, dropping in one by one. */
 export function CubePile({ grams }: { grams: number }) {
-  const n = Math.max(1, Math.round(grams / CUBE_G))
+  const cubes = Math.max(0.5, cubesOf(grams))
+  const n = Math.ceil(cubes)
   const shown = Math.min(n, 24)
   return (
     <div className="h-pile" aria-hidden>
       {Array.from({ length: shown }, (_, i) => (
         <span key={i} className="h-pile__cube" style={{ animationDelay: `${Math.min(i, 12) * 50}ms` }}>
-          <Cube size={34} fill={1} />
+          <Cube size={34} fill={Math.min(1, cubes - i)} />
         </span>
       ))}
       {n > shown && <span className="h-cubes__more t-tabular">+{n - shown}</span>}

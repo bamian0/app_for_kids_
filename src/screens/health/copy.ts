@@ -1,6 +1,5 @@
 // Health in words (SPEC §13.10): amounts, days, and the lines under the numbers. Pure, so it's tested without a DOM.
 // Days are the device's own ('YYYY-MM-DD'), so they are read as calendar dates, never through a time zone.
-import type { Food } from '../../domain/foods.ts'
 import { CUBE_G, addDays, aimNow, aimShare, doneCount, mondayOf } from '../../domain/health.ts'
 import type { Aim, DateId, HealthDay, LinkKind, Numbers, ShareLevel } from '../../domain/health.ts'
 import type { HourCycle } from '../../domain/schedule.ts'
@@ -31,11 +30,38 @@ export function portionSize(portion: string): { amount: number; unit: 'g' | 'ml'
   return m && Number(m[1]) > 0 ? { amount: Number(m[1]), unit: m[2] as 'g' | 'ml' } : null
 }
 
-/** "330 ml can", "1½ × 330 ml can", and "155 g" for an amount that was weighed. */
+/** What portions are counted in: the built-in list's words, which most own foods use too. */
+const COUNTED = new Set(
+  (
+    'bag bagel ball bar biscuit bottle bowl brownie burger burrito cake can chop cookie cracker crepe cup date dog doughnut drumstick dumpling ear egg ' +
+    'fig fillet glass handful large meatball medium nugget olive pack pancake pastry patty pepper piece plate pop portion prune quesadilla roll sachet ' +
+    'samosa sandwich sausage scone scoop shot skewer slice small square steak stick tablespoon taco teaspoon tomato waffle white wing wrap'
+  ).split(' '),
+)
+const SAME = new Set(['small', 'medium', 'large'])
+
+function singular(word: string): string | null {
+  return [word, word.replace(/s$/, ''), word.replace(/es$/, ''), word.replace(/ies$/, 'y')].find((w) => COUNTED.has(w)) ?? null
+}
+function several(word: string): string {
+  if (SAME.has(word)) return word
+  if (/[^aeiou]y$/.test(word)) return `${word.slice(0, -1)}ies`
+  return /(s|x|ch|sh|to)$/.test(word) ? `${word}es` : `${word}s`
+}
+
+/** So many of a portion, as you'd say it: "1½ medium, 180 g", "4 slices, 430 g", "2 × 330 ml can", "155 g" when weighed. */
 export function amountText(qty: number, portion: string): string {
   if (qty === 1) return portion
   const size = portionSize(portion)
-  if (size && !Number.isInteger(qty * 4)) return `${num(Math.round(qty * size.amount))} ${size.unit}`
+  const total = size && `${num(Math.round(qty * size.amount))} ${size.unit}`
+  const quarters = Number.isInteger(qty * 4)
+  const m = /^(\d+) (?!g\b|ml\b)((?:[a-z]+ )*)([a-z]+)(?:, \d+ (?:g|ml))?$/.exec(portion)
+  const word = m && singular(m[3])
+  if (m && word && quarters) {
+    const n = Number(m[1]) * qty
+    return `${qtyText(n)} ${m[2]}${n > 1 ? several(word) : word}${total ? `, ${total}` : ''}`
+  }
+  if (total && (!quarters || /^(\d+ (g|ml)|half, .*)$/.test(portion))) return total
   return `${qtyText(qty)} × ${portion}`
 }
 
@@ -95,13 +121,13 @@ export function clockText(at: string, cycle: HourCycle): string {
 
 // ---------- Sugar and food ----------
 
-export const cubesOf = (grams: number): number => Math.round(grams / CUBE_G)
+/** Cubes to the nearest half, as they are drawn. */
+export const cubesOf = (grams: number): number => Math.round((grams / CUBE_G) * 2) / 2
 
-/** "under 1 sugar cube", "1 sugar cube", "9 sugar cubes". */
-export function cubesText(grams: number): string {
-  const n = cubesOf(grams)
-  return n <= 0 ? 'under 1 sugar cube' : plural(n, 'sugar cube')
-}
+const cubes = (n: number, noun: string): string => `${qtyText(n)} ${noun}${n > 1 ? 's' : ''}`
+
+/** "under 1 sugar cube", "1 sugar cube", "2½ sugar cubes". */
+export const cubesText = (grams: number): string => (grams < CUBE_G / 2 ? 'under 1 sugar cube' : cubes(cubesOf(grams), 'sugar cube'))
 
 /** Under the cubes of a day: what's left of the limit. Over it is said once, in gray, without a warning. */
 export function sugarLine(grams: number, limit: number, isToday: boolean): string {
@@ -109,31 +135,14 @@ export function sugarLine(grams: number, limit: number, isToday: boolean): strin
   if (left < 0) return isToday ? `${num(-left)} g over. Tomorrow starts at zero.` : `${num(-left)} g over ${num(limit)}`
   if (left === 0) return isToday ? `That’s your ${num(limit)} g for today` : `Exactly ${num(limit)} g`
   if (!isToday) return `${num(left)} g under ${num(limit)}`
-  const cubes = cubesOf(left)
-  return `${num(left)} g left${cubes > 0 ? `, ${plural(cubes, 'cube')}` : ''}`
-}
-
-/** How a food's sugar reads: what counts, or that none of it does. */
-export function sugarText(food: Pick<Food, 'sugar' | 'total'>, qty = 1): string {
-  const counted = Math.round(food.sugar * qty)
-  if (counted > 0) return `${num(counted)} g sugar`
-  return Math.round(food.total * qty) > 0 ? 'natural sugar' : 'no sugar'
-}
-
-/** "330 ml can · 145 kcal"; its sugar stands on its own at the row's end. */
-export const foodLine = (food: Food, countKcal: boolean): string => (countKcal ? `${food.portion} · ${num(food.kcal)} kcal` : food.portion)
-
-/** What was just logged, for its banner: "145 kcal · 34 g sugar". */
-export function eatenLine(food: Food, qty: number, countKcal: boolean): string {
-  const sugar = sugarText(food, qty)
-  return countKcal ? `${num(Math.round(food.kcal * qty))} kcal · ${sugar}` : `${sugar[0].toUpperCase()}${sugar.slice(1)}`
+  return `${num(left)} g left, ${cubes(cubesOf(left), 'cube')}`
 }
 
 /** "3 of 4 finished days this week stayed under your limit." Null before the first one is over. */
 export function lowDaysLine(low: { kept: number; of: number }, thisWeek: boolean): string | null {
   if (low.of === 0) return null
   const week = thisWeek ? 'this week' : 'that week'
-  if (low.of === 1) return low.kept === 1 ? `Low-sugar days ${week}: 1, and it’s the only one that’s over.` : null
+  if (low.of === 1) return low.kept === 1 ? `One low-sugar day ${week}${thisWeek ? ' already' : ''}.` : null
   if (low.kept === low.of) return `All ${num(low.of)} days ${week} stayed under your limit.`
   return low.kept === 0 ? null : `${num(low.kept)} of ${num(low.of)} days ${week} stayed under your limit.`
 }

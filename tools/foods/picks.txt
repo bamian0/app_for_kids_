@@ -76,12 +76,12 @@ rumcola | Rum and Cola | 1 glass, 225 ml | 225 | 93301190 | cuba libre whiskey c
 apple | Apple | 1 medium | 200 | 63101000 | green red
 banana | Banana | 1 medium | 126 | 63107010 |
 orange | Orange | 1 medium | 154 | 61119010 | citrus
-clementine | Clementine | 2, 170 g | 170 | 61100600 | mandarin tangerine satsuma citrus
+clementine | Clementine | 2 medium, 170 g | 170 | 61100600 | mandarin tangerine satsuma citrus
 pear | Pear | 1 medium | 180 | 63137010 |
 peach | Peach | 1 medium | 150 | 63135010 |
 nectarine | Nectarine | 1 medium | 140 | 63131010 |
-plum | Plums | 2, 150 g | 150 | 63143010 |
-apricot | Apricots | 3, 105 g | 105 | 63103010 |
+plum | Plums | 2 medium, 150 g | 150 | 63143010 |
+apricot | Apricots | 3 medium, 105 g | 105 | 63103010 |
 grapes | Grapes | 1 bowl, 150 g | 150 | 63123000 |
 strawberries | Strawberries | 1 bowl, 150 g | 150 | 63223020 | berries
 blueberries | Blueberries | 1 small bowl, 100 g | 100 | 63203010 | berries
@@ -94,18 +94,18 @@ watermelon | Watermelon | 1 slice, 300 g | 300 | 63149010 | melon
 melon | Melon | 1 bowl, 155 g | 155 | 63109010 | cantaloupe honeydew
 pineapple | Pineapple | 1 bowl, 165 g | 165 | 63141010 |
 mango | Mango | 1 bowl, 165 g | 165 | 63129010 |
-kiwi | Kiwi | 2, 150 g | 150 | 63126500 |
+kiwi | Kiwi | 2 medium, 150 g | 150 | 63126500 |
 pomegranate | Pomegranate | half, 125 g | 125 | 63145010 | seeds
-fig | Figs | 2, 100 g | 100 | 63119010 |
+fig | Figs | 2 medium, 100 g | 100 | 63119010 |
 grapefruit | Grapefruit | half, 150 g | 150 | 61101010 | citrus
 papaya | Papaya | 1 bowl, 165 g | 165 | 63133010 |
 persimmon | Persimmon | 1 medium | 170 | 63139010 | kaki sharon
 fruitsalad | Fruit Salad | 1 bowl, 150 g | 150 | 63311050 | mixed fresh
-dates | Dates | 3, 25 g | 24 | 62110100 | medjool dried
+dates | Dates | 3 dates, 25 g | 24 | 62110100 | medjool dried
 raisins | Raisins | 1 handful, 30 g | 30 | 62125100 | sultanas dried
-driedapricots | Dried Apricots | 5, 40 g | 40 | 62104100 |
-prunes | Prunes | 5, 40 g | 40 | 62122100 | dried plums
-driedfigs | Dried Figs | 4, 32 g | 32 | 62113100 |
+driedapricots | Dried Apricots | 5 pieces, 40 g | 40 | 62104100 |
+prunes | Prunes | 5 prunes, 40 g | 40 | 62122100 | dried plums
+driedfigs | Dried Figs | 4 figs, 32 g | 32 | 62113100 |
 driedcranberries | Dried Cranberries | 1 handful, 30 g | 30 | 62109100 | sweetened craisins | raisins walnuts
 cannedpeaches | Peaches in Syrup | 1 bowl, 125 g | 125 | 63135140 | canned tinned fruit cocktail | peach
 applesauce | Applesauce, Unsweetened | 1 small bowl, 120 g | 120 | 63101120 | puree compote
@@ -115,7 +115,7 @@ avocado | Avocado | half, 75 g | 75 | 63105010 | guacamole toast
 
 @ vegetable
 tomato | Tomato | 1 medium, 120 g | 120 | 74101000 | tomatoes raw
-cherrytomatoes | Cherry Tomatoes | 10, 100 g | 100 | 74101000 | grape
+cherrytomatoes | Cherry Tomatoes | 10 tomatoes, 100 g | 100 | 74101000 | grape
 cucumber | Cucumber | half, 100 g | 100 | 75111000 | gherkin
 greensalad | Green Salad | 1 bowl, 75 g | 75 | 75143000 | lettuce mixed leaves side
 # The salad with a tablespoon of olive oil, added up.
@@ -144,7 +144,7 @@ roastvegetables | Roasted Vegetables | 1 portion, 150 g | 150 | 75317010 | ratat
 sauerkraut | Sauerkraut | 1 portion, 70 g | 70 | 75230000 | fermented cabbage
 kimchi | Kimchi | 1 small bowl, 75 g | 75 | 75502520 | fermented cabbage korean
 pickles | Pickles | 1 large, 80 g | 80 | 75503010 | dill gherkin
-olives | Olives | 10, 45 g | 45 | 75510000 | green black
+olives | Olives | 10 olives, 45 g | 45 | 75510000 | green black
 edamame | Edamame | 1 small bowl, 80 g | 80 | 41420020 | soy beans
 boiledpotatoes | Boiled Potatoes | 1 portion, 180 g | 180 | 71103010 | potato new
 bakedpotato | Baked Potato | 1 medium, 230 g | 230 | 71101000 | jacket
@@ -163,7 +163,7 @@ friedegg | Fried Eggs | 2 eggs | 110 | 31105030 | egg oil
 scrambled | Scrambled Eggs | 2 eggs | 110 | 32130020 | egg butter
 # Two eggs and a slice of cheddar, added up.
 omelet | Cheese Omelet | 2 eggs, 145 g | 145 | = 320 1.2 0 | omelette egg
-eggwhite | Egg Whites | 3, 100 g | 100 | 31108110 | egg
+eggwhite | Egg Whites | 3 whites, 100 g | 100 | 31108110 | egg
 yogurt | Plain Yogurt | 1 bowl, 170 g | 170 | 11411100 | natural yoghurt whole
 greekyogurt | Greek Yogurt | 1 bowl, 170 g | 170 | 11411400 | yoghurt plain skyr full fat
 greekyogurt0 | Greek Yogurt, 0% Fat | 1 bowl, 170 g | 170 | 11411420 | yoghurt plain skyr nonfat quark
@@ -203,13 +203,13 @@ pita | Pita | 1 medium | 57 | 51109100 | bread flatbread lebanese
 naan | Naan | 1 piece, 88 g | 88 | 51108100 | bread flatbread indian
 roti | Roti | 1 medium, 40 g | 40 | 51300175 | chapati flatbread lavash
 tortilla | Tortilla | 1 medium, 45 g | 45 | 52215200 | wrap flour
-bagel | Bagel | 1, 105 g | 105 | 51180010 | bread
+bagel | Bagel | 1 bagel, 105 g | 105 | 51180010 | bread
 # USDA SR Legacy 172739, rye.
 crispbread | Crispbread | 2 slices, 20 g | 20 | = 73 0.2 0 | rye crackers wasa knackebrod
-ricecakes | Rice Cakes | 2, 18 g | 18 | 54318500 | crackers plain
-crackers | Crackers | 6, 18 g | 18 | 54204020 | wheat salted
+ricecakes | Rice Cakes | 2 cakes, 18 g | 18 | 54318500 | crackers plain
+crackers | Crackers | 6 crackers, 18 g | 18 | 54204020 | wheat salted
 croissant | Croissant | 1 medium | 57 | 51166000 | pastry butter | baguette wheatbread
-painauchocolat | Pain au Chocolat | 1, 70 g | 70 | 51166200 | chocolate croissant pastry | croissant wheatbread
+painauchocolat | Pain au Chocolat | 1 piece, 70 g | 70 | 51166200 | chocolate croissant pastry | croissant wheatbread
 # Labels of plain sliced brioche: 12 to 16.5 g of sugar per 100 g. The USDA only has a home recipe, with 3.
 brioche | Brioche | 2 slices, 70 g | 70 | = 260 8.4 8.4 | bun sweet bread | wheatbread
 
@@ -225,13 +225,13 @@ honeyrings | Honey Nut Rings | 1 bowl, 40 g | 40 | 57241000 | cereal cheerios ho
 plainrings | Oat Rings, Plain | 1 bowl, 30 g | 30 | 57123000 | cereal cheerios hoops
 branflakes | Bran Flakes | 1 bowl, 50 g | 50 | 57207000 | cereal fiber | shreddedwheat oatmeal
 shreddedwheat | Shredded Wheat | 1 bowl, 45 g | 45 | 57417000 | cereal weetabix plain whole
-pancakes | Pancakes | 2, 100 g | 100 | 55101000 | american
+pancakes | Pancakes | 2 pancakes, 100 g | 100 | 55101000 | american
 # The pancakes and two tablespoons of maple syrup, added up.
-syruppancakes | Pancakes with Maple Syrup | 2, 140 g | 140 | = 386 31 27.8 | american | pancakes oatmeal
-waffle | Waffle | 1, 75 g | 75 | 55200010 | belgian
+syruppancakes | Pancakes with Maple Syrup | 2 pancakes, 140 g | 140 | = 386 31 27.8 | american | pancakes oatmeal
+waffle | Waffle | 1 waffle, 75 g | 75 | 55200010 | belgian
 frenchtoast | French Toast | 2 slices, 130 g | 130 | 55301000 | eggy bread pain perdu | scrambled
-crepe | Crepe | 1, 65 g | 65 | 55401000 | pancake thin plain
-chocolatecrepe | Chocolate Crepe | 1, 100 g | 100 | 53430100 | pancake nutella | crepe
+crepe | Crepe | 1 crepe, 65 g | 65 | 55401000 | pancake thin plain
+chocolatecrepe | Chocolate Crepe | 1 crepe, 100 g | 100 | 53430100 | pancake nutella | crepe
 
 @ grain
 whiterice | White Rice, Cooked | 1 portion, 160 g | 160 | 56205001 | basmati jasmine
@@ -252,20 +252,20 @@ gnocchi | Gnocchi | 1 plate, 190 g | 188 | 58122220 | potato
 @ meat
 chicken | Chicken Breast | 1 medium, 120 g | 120 | 24122131 | grilled baked roasted fillet
 chickenthigh | Chicken Thigh | 1 medium, 80 g | 80 | 24152230 | roasted grilled leg
-drumsticks | Chicken Drumsticks | 2, 120 g | 120 | 24142300 | leg roasted
-wings | Chicken Wings | 6, 210 g | 210 | 24162130 | baked grilled
-schnitzel | Schnitzel | 1, 165 g | 165 | 24127202 | breaded chicken cutlet fried
+drumsticks | Chicken Drumsticks | 2 drumsticks, 120 g | 120 | 24142300 | leg roasted
+wings | Chicken Wings | 6 wings, 210 g | 210 | 24162130 | baked grilled
+schnitzel | Schnitzel | 1 piece, 165 g | 165 | 24127202 | breaded chicken cutlet fried
 turkey | Turkey Breast | 1 portion, 120 g | 120 | 24201020 | roasted
 turkeyslices | Turkey Slices | 3 slices, 60 g | 60 | 25230210 | deli cold cuts ham chicken
 steak | Beef Steak | 1 medium, 160 g | 160 | 21101000 | sirloin ribeye
 groundbeef | Ground Beef | 1 portion, 125 g | 125 | 21500100 | minced mince
 porkchop | Pork Chop | 1 medium, 120 g | 120 | 22101000 | grilled
 porktenderloin | Pork Tenderloin | 1 portion, 120 g | 120 | 22210300 | fillet
-lamb | Lamb Chops | 2, 120 g | 120 | 23101000 | grilled mutton
+lamb | Lamb Chops | 2 chops, 120 g | 120 | 23101000 | grilled mutton
 duck | Duck | 1 portion, 85 g | 85 | 24300110 | roasted breast
 kebab | Shish Kebab | 1 skewer, 200 g | 202 | 27430610 | kabob lamb beef skewer grilled
-meatballs | Meatballs in Sauce | 3, 130 g | 129 | 27160100 | kofta
-sausage | Sausage | 1, 75 g | 75 | 25220350 | bratwurst grilled pork
+meatballs | Meatballs in Sauce | 3 meatballs, 130 g | 129 | 27160100 | kofta
+sausage | Sausage | 1 sausage, 75 g | 75 | 25220350 | bratwurst grilled pork
 bacon | Bacon | 3 slices, 24 g | 24 | 22600100 | breakfast
 ham | Ham | 2 slices, 60 g | 60 | 22311000 | cold cuts deli
 prosciutto | Prosciutto | 3 slices, 28 g | 28 | 22311450 | cured ham
@@ -278,7 +278,7 @@ salmon | Salmon | 1 fillet, 130 g | 130 | 26137123 | grilled baked
 # USDA SR Legacy 173687.
 smokedsalmon | Smoked Salmon | 3 slices, 60 g | 60 | = 70 0 0 | lox
 tuna | Canned Tuna | 1 can, 110 g | 110 | 26155110 | water tin
-tunasteak | Tuna Steak | 1, 130 g | 130 | 26153120 | grilled
+tunasteak | Tuna Steak | 1 steak, 130 g | 130 | 26153120 | grilled
 cod | Cod | 1 fillet, 130 g | 130 | 26109120 | baked haddock white fish
 trout | Trout | 1 fillet, 130 g | 130 | 26151123 | grilled sea bass
 mackerel | Mackerel | 1 fillet, 100 g | 100 | 26121121 | grilled
@@ -295,7 +295,7 @@ blackbeans | Beans, Cooked | 1 portion, 120 g | 120 | 41101020 | black kidney wh
 bakedbeans | Baked Beans | 1 portion, 200 g | 200 | 41201010 | tomato sauce tin | blackbeans
 hummus | Hummus | 3 tablespoons, 60 g | 60 | 41205070 | houmous chickpea dip
 # USDA SR Legacy 172455.
-falafel | Falafel | 4, 68 g | 68 | = 226 2 0 | chickpea balls
+falafel | Falafel | 4 balls, 68 g | 68 | = 226 2 0 | chickpea balls
 # USDA SR Legacy 172475, firm: 144 kcal per 100 g. (FNDDS averages in soft tofu.)
 tofu | Tofu | 1 portion, 120 g | 120 | = 173 0.7 0 | soy bean curd
 # USDA SR Legacy 174272.
@@ -333,45 +333,45 @@ ravioli | Ravioli | 1 plate, 200 g | 200 | 58131100 | tortellini filled
 pizza | Pizza Margherita | 2 slices, 215 g | 214 | 58106225 | cheese
 pizzapepperoni | Pepperoni Pizza | 2 slices, 215 g | 214 | 58106514 | salami
 pizzavegetable | Vegetable Pizza | 2 slices, 200 g | 200 | 58106320 | veggie
-hamburger | Hamburger | 1, 145 g | 145 | 27510521 | burger beef
-cheeseburger | Cheeseburger | 1, 165 g | 165 | 27510155 | burger beef
-chickenburger | Chicken Burger | 1, 140 g | 140 | 27540146 | sandwich fried crispy
-hotdog | Hot Dog | 1, 102 g | 102 | 27564000 | sausage bun
-nuggets | Chicken Nuggets | 6, 96 g | 96 | 24198731 | fast food
+hamburger | Hamburger | 1 burger, 145 g | 145 | 27510521 | burger beef
+cheeseburger | Cheeseburger | 1 burger, 165 g | 165 | 27510155 | burger beef
+chickenburger | Chicken Burger | 1 burger, 140 g | 140 | 27540146 | sandwich fried crispy
+hotdog | Hot Dog | 1 hot dog, 102 g | 102 | 27564000 | sausage bun
+nuggets | Chicken Nuggets | 6 nuggets, 96 g | 96 | 24198731 | fast food
 onionrings | Onion Rings | 1 portion, 90 g | 90 | 75415022 | fried
 gyro | Gyro | 1 wrap, 200 g | 200 | 27516010 | doner kebab shawarma pita souvlaki
-falafelwrap | Falafel Wrap | 1, 215 g | 215 | 41901030 | pita sandwich
-burrito | Burrito | 1, 220 g | 220 | 58102530 | chicken beans mexican wrap
-tacos | Tacos | 2, 210 g | 210 | 58102010 | beef mexican
-quesadilla | Quesadilla | 1, 140 g | 140 | 58104740 | chicken cheese mexican
+falafelwrap | Falafel Wrap | 1 wrap, 215 g | 215 | 41901030 | pita sandwich
+burrito | Burrito | 1 burrito, 220 g | 220 | 58102530 | chicken beans mexican wrap
+tacos | Tacos | 2 tacos, 210 g | 210 | 58102010 | beef mexican
+quesadilla | Quesadilla | 1 quesadilla, 140 g | 140 | 58104740 | chicken cheese mexican
 nachos | Nachos with Cheese | 1 portion, 125 g | 125 | 58104120 | tortilla chips
 sushi | Sushi Rolls | 8 pieces, 240 g | 240 | 58151200 | salmon maki tuna
 ramen | Ramen | 1 bowl, 500 g | 500 | 58407034 | noodle soup japanese
 padthai | Pad Thai | 1 plate, 300 g | 300 | 58137230 | noodles
 friednoodles | Fried Noodles | 1 plate, 300 g | 300 | 27343910 | chow mein lo mein chicken wok
-dumplings | Dumplings | 6, 150 g | 150 | 58112510 | gyoza pot stickers dim sum manti pierogi steamed
-springrolls | Spring Rolls | 2, 128 g | 128 | 58110130 | egg roll fried
+dumplings | Dumplings | 6 dumplings, 150 g | 150 | 58112510 | gyoza pot stickers dim sum manti pierogi steamed
+springrolls | Spring Rolls | 2 rolls, 128 g | 128 | 58110130 | egg roll fried
 sweetsour | Sweet and Sour Chicken | 1 plate, 250 g | 252 | 27146100 | chinese orange | stirfry chickencurry
 stirfry | Chicken Stir-Fry | 1 plate, 250 g | 250 | 27442110 | vegetables wok
 chickencurry | Chicken Curry | 1 bowl, 240 g | 240 | 27146150 | tikka masala butter korma indian
 curryrice | Chicken Curry with Rice | 1 plate, 300 g | 300 | 27146155 | indian thai
 dal | Dal | 1 bowl, 200 g | 200 | 41305050 | lentil daal indian
 biryani | Biryani | 1 plate, 250 g | 245 | 27243100 | chicken rice
-samosa | Samosas | 2, 100 g | 100 | 58124500 | indian
-stuffedpeppers | Stuffed Peppers | 2, 300 g | 298 | 58162110 | meat rice
-cabbagerolls | Cabbage Rolls | 3, 310 g | 309 | 27315250 | stuffed sarmale golubtsi
-dolma | Stuffed Vine Leaves | 6, 126 g | 126 | 27315270 | dolma grape sarma
+samosa | Samosas | 2 samosas, 100 g | 100 | 58124500 | indian
+stuffedpeppers | Stuffed Peppers | 2 peppers, 300 g | 298 | 58162110 | meat rice
+cabbagerolls | Cabbage Rolls | 3 rolls, 310 g | 309 | 27315250 | stuffed sarmale golubtsi
+dolma | Stuffed Vine Leaves | 6 pieces, 126 g | 126 | 27315270 | dolma grape sarma
 beefstew | Beef Stew | 1 plate, 300 g | 300 | 27311410 | goulash
 chili | Chili con Carne | 1 bowl, 255 g | 255 | 27111406 | beans meat
 shepherdspie | Shepherd’s Pie | 1 portion, 210 g | 210 | 27311510 | cottage
 paella | Paella | 1 plate, 300 g | 300 | 27350020 | seafood rice
 meatloaf | Meatloaf | 1 slice, 110 g | 108 | 27214100 |
-hamsandwich | Ham and Cheese Sandwich | 1, 135 g | 135 | 27520220 | toast
-turkeysandwich | Turkey Sandwich | 1, 115 g | 115 | 27540030 | wheat chicken
-tunasandwich | Tuna Sandwich | 1, 180 g | 180 | 27550735 | salad mayo
-grilledcheese | Grilled Cheese Sandwich | 1, 116 g | 116 | 14640100 | toastie
-clubsandwich | BLT Sandwich | 1, 105 g | 105 | 27520610 | bacon lettuce tomato club
-chickenwrap | Chicken Wrap | 1, 200 g | 200 | 27500300 | tortilla sandwich
+hamsandwich | Ham and Cheese Sandwich | 1 sandwich, 135 g | 135 | 27520220 | toast
+turkeysandwich | Turkey Sandwich | 1 sandwich, 115 g | 115 | 27540030 | wheat chicken
+tunasandwich | Tuna Sandwich | 1 sandwich, 180 g | 180 | 27550735 | salad mayo
+grilledcheese | Grilled Cheese Sandwich | 1 sandwich, 116 g | 116 | 14640100 | toastie
+clubsandwich | BLT Sandwich | 1 sandwich, 105 g | 105 | 27520610 | bacon lettuce tomato club
+chickenwrap | Chicken Wrap | 1 wrap, 200 g | 200 | 27500300 | tortilla sandwich
 # A slice of whole wheat bread and half an avocado, added up.
 avocadotoast | Avocado Toast | 1 slice, 100 g | 100 | = 215 2.2 1.5 | bread
 tunasalad | Tuna Salad | 1 portion, 120 g | 119 | 27450060 | mayonnaise
@@ -413,19 +413,19 @@ wafer | Chocolate Wafer Bar | 1 bar, 42 g | 42 | 91705080 | kit kat twix kinder 
 mms | Chocolate Candies | 1 bag, 45 g | 45 | 91746100 | m&ms smarties | darkestchocolate almonds
 gummies | Gummy Bears | 1 handful, 40 g | 40 | 91745010 | haribo candy sweets jelly | grapes strawberries
 hardcandy | Hard Candy | 3 pieces, 15 g | 15 | 91745025 | lollipop sweets mint | clementine
-marshmallows | Marshmallows | 4, 28 g | 28 | 91723000 | candy | strawberries
-chocochipcookie | Chocolate Chip Cookies | 2, 60 g | 60 | 53206000 | biscuit | darkestchocolate apple
-sandwichcookie | Cream Sandwich Cookies | 3, 34 g | 34 | 53209015 | oreo biscuit | darkestchocolate apple
-oatmealcookie | Oatmeal Cookies | 2, 60 g | 60 | 53233000 | biscuit raisin | banana almonds
-buttercookies | Butter Cookies | 4, 40 g | 40 | 53239000 | shortbread biscuit | almonds apple
-teabiscuits | Tea Biscuits | 4, 28 g | 28 | 53241510 | marie digestive petit beurre cookies | crispbread apple
-brownie | Brownie | 1, 65 g | 65 | 53204010 | chocolate cake | darkestchocolate
+marshmallows | Marshmallows | 4 pieces, 28 g | 28 | 91723000 | candy | strawberries
+chocochipcookie | Chocolate Chip Cookies | 2 cookies, 60 g | 60 | 53206000 | biscuit | darkestchocolate apple
+sandwichcookie | Cream Sandwich Cookies | 3 cookies, 34 g | 34 | 53209015 | oreo biscuit | darkestchocolate apple
+oatmealcookie | Oatmeal Cookies | 2 cookies, 60 g | 60 | 53233000 | biscuit raisin | banana almonds
+buttercookies | Butter Cookies | 4 cookies, 40 g | 40 | 53239000 | shortbread biscuit | almonds apple
+teabiscuits | Tea Biscuits | 4 biscuits, 28 g | 28 | 53241510 | marie digestive petit beurre cookies | crispbread apple
+brownie | Brownie | 1 brownie, 65 g | 65 | 53204010 | chocolate cake | darkestchocolate
 muffin | Chocolate Chip Muffin | 1 medium, 130 g | 130 | 52302500 | cake | oatmealmilk banana
 blueberrymuffin | Blueberry Muffin | 1 medium, 130 g | 130 | 52302010 | cake fruit | oatmealmilk blueberries
-doughnut | Doughnut | 1, 60 g | 60 | 53521110 | donut glazed | banana darkestchocolate
+doughnut | Doughnut | 1 doughnut, 60 g | 60 | 53521110 | donut glazed | banana darkestchocolate
 cinnamonroll | Cinnamon Roll | 1 medium, 90 g | 90 | 51160110 | bun pastry | oatmealmilk
-danish | Danish Pastry | 1, 113 g | 113 | 53510000 | | oatmealmilk
-scone | Scone | 1, 70 g | 70 | 52105100 | | wheatbread
+danish | Danish Pastry | 1 pastry, 113 g | 113 | 53510000 | | oatmealmilk
+scone | Scone | 1 scone, 70 g | 70 | 52105100 | | wheatbread
 chocolatecake | Chocolate Cake | 1 slice, 120 g | 120 | 53105270 | icing birthday | darkestchocolate strawberries
 carrotcake | Carrot Cake | 1 slice, 120 g | 120 | 53104260 | frosting | walnuts orange
 spongecake | Sponge Cake | 1 slice, 70 g | 70 | 53118100 | plain | strawberries
@@ -437,11 +437,11 @@ baklava | Baklava | 1 piece, 50 g | 50 | = 220 19.2 19.2 | honey nuts | dates wa
 icecream | Vanilla Ice Cream | 2 scoops, 135 g | 135 | 13110100 | gelato | yogurtberries berries
 chocolateicecream | Chocolate Ice Cream | 2 scoops, 135 g | 135 | 13110110 | gelato | yogurtberries darkestchocolate
 # Magnum Classic's label: 311 kcal and 27 g of sugar per 100 g, about 5 of it the milk's. (The USDA's bar is half as sweet.)
-icecreambar | Ice Cream Bar | 1, 79 g | 79 | = 246 21.3 17.4 | magnum stick chocolate | yogurtberries
+icecreambar | Ice Cream Bar | 1 bar, 79 g | 79 | = 246 21.3 17.4 | magnum stick chocolate | yogurtberries
 sorbet | Sorbet | 2 scoops, 130 g | 130 | 63430150 | fruit ice | mango berries
 # 19.9 g of sugar per 100 g, of which the USDA counts 6 as added; plain yogurt has 4 of its own, so 16 are.
 frozenyogurt | Frozen Yogurt | 1 cup, 160 g | 160 | = 203 31.8 25.3 | froyo | yogurtberries
-popsicle | Ice Pop | 1, 80 g | 80 | 91610900 | popsicle lolly | watermelon grapes
+popsicle | Ice Pop | 1 ice pop, 80 g | 80 | 91610900 | popsicle lolly | watermelon grapes
 chocolatepudding | Chocolate Pudding | 1 cup, 130 g | 130 | 13230130 | dessert mousse | greekyogurt darkestchocolate
 ricepudding | Rice Pudding | 1 cup, 150 g | 150 | 13210410 | milk | oatmealmilk
 flan | Flan | 1 portion, 130 g | 130 | 13210350 | creme caramel custard | yogurtberries

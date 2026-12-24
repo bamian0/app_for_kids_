@@ -9,10 +9,10 @@ import { eatenOf, foodOf, foodsById, ideasAt, searchFoods, swapsFor } from '../.
 import type { Food } from '../../domain/foods.ts'
 import { SWEET_G, foodTotals } from '../../domain/health.ts'
 import type { DateId, Eaten, HealthFood } from '../../domain/health.ts'
-import { Button, GlassButton, Icon, Row, Screen, Section, SegmentedControl, TextField, TextFieldRow, cx, haptic, useAlert, useNav, useToast } from '../../ui/index.ts'
+import { Button, GlassButton, Icon, Row, Screen, Section, SegmentedControl, TextField, TextFieldRow, cx, haptic, useAlert, useNav } from '../../ui/index.ts'
 import { Loading } from '../components/Bits.tsx'
 import { deviceZone } from '../components/zone.ts'
-import { amountText, cubesText, eatenLine, num, portionSize, qtyText, sugarLine, weekdayName } from './copy.ts'
+import { amountText, cubesText, num, portionSize, qtyText, sugarLine, weekdayName } from './copy.ts'
 import { clockNow, useDay, useSaving, useToday } from './hooks.ts'
 import { emptyForm, foodFrom, formOf } from './ownFood.ts'
 import type { FoodForm } from './ownFood.ts'
@@ -37,21 +37,20 @@ function foodBehind(e: Eaten, byId: ReadonlyMap<string, Food>): Food {
   return known.portion === e.portion && same.kcal === e.kcal && same.sugar === e.sugar && same.total === e.total ? known : { ...known, ...foodOf(e) }
 }
 
-/** Logs an amount of a food on `date` and says what it came to. */
+/** Logs an amount of a food on `date`. The list says so itself: a banner would cover its Done. */
 function useLog(date: DateId): (day: HealthFood, food: Food, qty: number) => void {
-  const toast = useToast()
   const today = useToday()
   const { save } = useSaving()
   return (day, food, qty) => {
     haptic()
-    toast({ title: `${food.name} added`, message: eatenLine(food, qty, day.targets.kcal !== null), icon: 'checkmark', tone: 'success' })
     save(eat(day, [newEaten(food, qty, date === today ? clockNow() : '')]))
   }
 }
 
 const hourNow = () => Number(new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hourCycle: 'h23', timeZone: deviceZone() }).format(now()))
 const IDEAS_SHOWN = 4
-const ADDED_MS = 1400
+const ADDED_MS = 1800
+const capital = (text: string) => text.slice(0, 1).toUpperCase() + text.slice(1)
 
 // ---------- Finding ----------
 
@@ -67,8 +66,8 @@ export function FoodSearch({ date, close }: { date: DateId; close: () => void })
   // As they were when this opened: a list that sorts itself after every + would move under your finger.
   const [usuals, setUsuals] = useState<Eaten[] | null>(null)
   if (usuals === null && recent) setUsuals(recent)
-  // The row that turned its + into a ✓ a moment ago.
-  const [added, setAdded] = useState<string | null>(null)
+  // What went in a moment ago: its row has a ✓ in place of the +.
+  const [added, setAdded] = useState<Food | null>(null)
   const timer = useRef<number | undefined>(undefined)
   useEffect(() => () => window.clearTimeout(timer.current), [])
 
@@ -89,20 +88,20 @@ export function FoodSearch({ date, close }: { date: DateId; close: () => void })
 
   const countKcal = day.targets.kcal !== null
   const grams = foodTotals(day).sugar
-  const logged = (id: string) => {
+  const logged = (food: Food) => {
     setCount((n) => n + 1)
-    setAdded(id)
+    setAdded(food)
     window.clearTimeout(timer.current)
     timer.current = window.setTimeout(() => setAdded(null), ADDED_MS)
   }
   const add = (food: Food, qty: number) => {
     log(day, food, qty)
-    logged(food.id)
+    logged(food)
   }
   const open = (food: Food, qty: number) => nav.push(<FoodDetail date={date} food={food} qty={qty} onAdded={logged} />, { title: 'Food' })
-  const own = () => nav.push(<OwnFood name={text.trim()} date={date} onAdded={logged} />, { title: 'New Food' })
+  const own = () => nav.push(<OwnFood name={capital(text.trim())} date={date} onAdded={logged} />, { title: 'New Food' })
   const row = (food: Food, qty = 1) => (
-    <FindRow key={food.id} food={food} qty={qty} countKcal={countKcal} added={added === food.id} onAdd={() => add(food, qty)} onOpen={() => open(food, qty)} />
+    <FindRow key={food.id} food={food} qty={qty} countKcal={countKcal} added={added?.id === food.id} onAdd={() => add(food, qty)} onOpen={() => open(food, qty)} />
   )
   const typed = text.trim()
 
@@ -120,7 +119,7 @@ export function FoodSearch({ date, close }: { date: DateId; close: () => void })
       <div className="h-left">
         <Cubes grams={grams} limit={day.targets.sugar} size={19} />
         <span className="h-line t-tabular" aria-live="polite">
-          {sugarLine(grams, day.targets.sugar, date === today)}
+          {added ? `${added.name} added` : sugarLine(grams, day.targets.sugar, date === today)}
         </span>
       </div>
       {typed ? (
@@ -167,7 +166,7 @@ function FindRow({ food, qty, countKcal, added, onAdd, onOpen }: { food: Food; q
 
 // ---------- One food ----------
 
-function FoodDetail({ date, food: opened, qty: initial, onAdded }: { date: DateId; food: Food; qty: number; onAdded: (id: string) => void }) {
+function FoodDetail({ date, food: opened, qty: initial, onAdded }: { date: DateId; food: Food; qty: number; onAdded: (food: Food) => void }) {
   const nav = useNav()
   const today = useToday()
   const live = useDay(date)
@@ -180,7 +179,7 @@ function FoodDetail({ date, food: opened, qty: initial, onAdded }: { date: DateI
   const add = () => {
     if (!day) return
     log(day, food, qty)
-    onAdded(food.id)
+    onAdded(food)
     nav.popToRoot()
   }
   const left = day ? day.targets.sugar - foodTotals(day).sugar - eatenOf(food, qty).sugar : null
@@ -276,7 +275,7 @@ function FoodFacts({ food, qty, onQty, after, onSwap }: { food: Food; qty: numbe
         </Section>
       )}
       <Section header="How Much">
-        <StepperRow title="Portions" subtitle={food.portion} value={qty} onChange={onQty} step={0.5} min={0.5} max={20} format={qtyText} />
+        <StepperRow title="Portions" subtitle={amountText(qty, food.portion)} value={qty} onChange={onQty} step={0.5} min={0.5} max={20} format={qtyText} />
         {size && (
           <StepperRow
             title={size.unit === 'g' ? 'Weight' : 'Amount'}
@@ -296,7 +295,7 @@ function FoodFacts({ food, qty, onQty, after, onSwap }: { food: Food; qty: numbe
 
 // ---------- Your own ----------
 
-function OwnFood({ food, name = '', date, onAdded }: { food?: Food; name?: string; date: DateId; onAdded: (id: string) => void }) {
+function OwnFood({ food, name = '', date, onAdded }: { food?: Food; name?: string; date: DateId; onAdded: (food: Food) => void }) {
   const nav = useNav()
   const live = useDay(date)
   const log = useLog(date)
@@ -319,7 +318,7 @@ function OwnFood({ food, name = '', date, onAdded }: { food?: Food; name?: strin
     const made = day && create(() => createFood(input))
     if (!day || !made) return
     log(day, made, 1)
-    onAdded(made.id)
+    onAdded(made)
     nav.popToRoot()
   }
   const remove = async () => {

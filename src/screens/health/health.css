@@ -730,6 +730,12 @@
   gap: 9px;
   margin: -10px 24px 22px;
 }
+.h-left .h-line {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .h-find {
   padding-right: 0;
 }

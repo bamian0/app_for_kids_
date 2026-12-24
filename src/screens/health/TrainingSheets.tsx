@@ -199,7 +199,7 @@ export function WorkoutEditor({ workout, onMade, close }: { workout: Workout | n
       <Section header="Exercises" footer={workout ? 'Changes count from the next time you start it. Today keeps what it has.' : 'Next time, one tap brings the whole list back, with your last numbers.'}>
         {list.map((e, i) => (
           <SwipeToDelete key={e.id} onDelete={() => setList((l) => l.filter((x) => x.id !== e.id))}>
-            <Row title={e.name} leading={<span className="s-task__index t-tabular">{i + 1}</span>} detail={numbersLine(e)} chevron onPress={() => edit(e)} />
+            <Row title={e.name} leading={<span className="s-task__index t-tabular">{i + 1}</span>} subtitle={numbersLine(e) || undefined} chevron onPress={() => edit(e)} />
           </SwipeToDelete>
         ))}
         {!full && (

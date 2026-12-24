@@ -60,7 +60,7 @@ export function AimSheet({ aimId, close }: { aimId: string; close: () => void })
       <Section>
         <div className="h-aim">
           <ScoreRing value={share * 100} threshold={100} size={156} stroke={14} aria-label={`${aim.name}: ${num(now)} of ${num(target)} ${aim.unit}`}>
-            <span className="h-aim__now">
+            <span className="h-aim__now" data-long={num(now).length > 4 || undefined}>
               {num(now)}
               <small>{aim.unit}</small>
             </span>

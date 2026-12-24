@@ -54,16 +54,17 @@ function Ticker({ link, space, weekId }: { link: HealthLink; space: Space; weekI
   const bounds = boundsFor(space, weekId, live?.week)
   const window = linkWindow(bounds, nowMs, deviceZone())
   const list = { tasks: live?.plans[me]?.tasks ?? [], done: live?.progress[me]?.done ?? {} }
-  const open = nowMs >= bounds.startAt && nowMs < bounds.deadlineAt && linkTasks(list.tasks, link).length > 0
+  const task = linkTasks(list.tasks, link)[0]
+  const open = nowMs >= bounds.startAt && nowMs < bounds.deadlineAt && !!task
   const health = useWindowDays(open, window)
   const due = open && health ? linkDue(link, list, health, window) : null
   const fired = useRef(false)
 
   const act = () => {
-    if (due === null) return
+    if (due === null || !task) return
     if (due.length === 0) {
       // Shown once the tick is in the list, then the week is marked: taking it back by hand is never overruled.
-      if (fired.current) toast({ title: `“${link.title}” is ticked`, message: `${linkProgress(link.days, link.days)} in Health. Friends in ${space.name} see the tick.`, icon: 'heart', tone: 'success' })
+      if (fired.current) toast({ title: `“${task.title}” is ticked`, message: `${linkProgress(link.days, link.days)} in Health. Friends in ${space.name} see the tick.`, icon: 'heart', tone: 'success' })
       markLinkTicked(link.id, weekId).catch(() => {})
       return
     }
@@ -72,7 +73,7 @@ function Ticker({ link, space, weekId }: { link: HealthLink; space: Space; weekI
     fired.current = true
     for (const id of due) {
       setTaskDone(space, weekId, id, true).catch((e: unknown) =>
-        toast({ title: `Couldn’t tick “${link.title}”`, message: e instanceof Error ? e.message : undefined, tone: 'error' }),
+        toast({ title: `Couldn’t tick “${task.title}”`, message: e instanceof Error ? e.message : undefined, tone: 'error' }),
       )
     }
   }

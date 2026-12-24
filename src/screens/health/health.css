@@ -833,6 +833,10 @@
   font: 700 34px/38px var(--font);
   letter-spacing: -0.024em;
 }
+/* 107.5 and 1,000 would touch the ring. */
+.h-aim__now[data-long] {
+  font-size: 28px;
+}
 .h-aim__now small {
   margin-left: 3px;
   font: 400 17px/22px var(--font);

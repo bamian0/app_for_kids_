@@ -309,6 +309,8 @@ test('a task ticks itself when the days are there, once, and friends see only th
   await page.getByRole('checkbox', { name: 'Plank' }).click()
   await expect(shown(page, '“Gym 3 times” is ticked')).toBeVisible()
   await button(page, 'Add a glass').click()
+  // The banner quotes the task the way it's written in the list.
+  await expect(shown(page, /“Water 4 days” is ticked/)).toBeVisible()
   await expect.poll(done).toEqual({ t1: true, t2: true, t4: true })
   await tab(page, 'Spaces').click()
   await button(page, /Morning Crew/).first().click()

@@ -1,6 +1,6 @@
 // Batch 3 friends end to end (SPEC §11.2, §11.6, §11.9.1–§11.9.4, §11.11), in iPhone-sized browsers against the
 // emulators with the real rules: adding a friend with a code and with a link, the silent decline and the 30-day
-// wait after a cancel, removing a friend, the showcase and its editor, People in Your Spaces, the fourth tab with
+// wait after a cancel, removing a friend, the showcase and its editor, People in Your Spaces, the Friends tab with
 // its badge and Help, and deleting an account. Accounts, spaces, rings and stats (the job's) are seeded; what
 // people do goes through the UI. The phones run on the real clock (rings and earnings name this month and the
 // last one), in Rome like every e2e phone.
@@ -129,7 +129,7 @@ test('a friend request by code: the badge, Accept, and both rings', async ({ bro
   let code = ''
   await test.step('Ana’s Friends tab starts empty; Add Friend shows her code', async () => {
     await signIn(ana.page, ANA)
-    await expect(ana.page.getByRole('tab')).toHaveText(['Spaces', 'Overview', 'Goals', 'Friends'])
+    await expect(ana.page.getByRole('tab')).toHaveText(['Spaces', 'Overview', 'Health', 'Goals', 'Friends'])
     await openFriends(ana.page)
     await expect(shown(ana.page, 'Better with friends', true)).toBeVisible()
     await expect(shown(ana.page, 'Add friends with your link or code. You’ll see how their month is going, and you can fill shared goals together.', true)).toBeVisible()
@@ -518,7 +518,7 @@ test('People in Your Spaces: space members who aren’t friends can add each oth
   expect(ben.errors).toEqual([])
 })
 
-test('four tabs, the Friends tab remembered, Help, and no private money on Friends', async ({ browser }) => {
+test('five tabs, the Friends tab remembered, Help, and no private money on Friends', async ({ browser }) => {
   const t0 = Date.now() - 40 * DAY
   const [anaUid] = await accounts(t0, ANA)
   // Distinctive private amounts: a balance and an earning this month.
@@ -526,7 +526,7 @@ test('four tabs, the Friends tab remembered, Help, and no private money on Frien
   await setEarning(anaUid, { spaceId: SPACE_ID, weekId: weekIdFor(Date.now(), TZ), taskId: 't9', title: 'Design job', amount: 4321.09, earnedAt: Date.now() - HOUR })
   const ana = await phone(browser)
   await signIn(ana.page, ANA)
-  await expect(ana.page.getByRole('tab')).toHaveText(['Spaces', 'Overview', 'Goals', 'Friends'])
+  await expect(ana.page.getByRole('tab')).toHaveText(['Spaces', 'Overview', 'Health', 'Goals', 'Friends'])
   await openFriends(ana.page)
   await ana.page.reload()
   await expect(friendsTab(ana.page)).toHaveAttribute('aria-selected', 'true')

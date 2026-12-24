@@ -138,13 +138,12 @@ export function sugarLine(grams: number, limit: number, isToday: boolean): strin
   return `${num(left)} g left, ${cubes(cubesOf(left), 'cube')}`
 }
 
-/** "3 of 4 finished days this week stayed under your limit." Null before the first one is over. */
-export function lowDaysLine(low: { kept: number; of: number }, thisWeek: boolean): string | null {
-  if (low.of === 0) return null
+/** "3 of 4 days this week stayed under your limit." Null before the first day is over, and when none was kept. */
+export function lowDaysLine(low: { kept: number; of: number }, thisWeek: boolean, whose: 'your' | 'their' = 'your'): string | null {
+  if (low.of === 0 || low.kept === 0) return null
   const week = thisWeek ? 'this week' : 'that week'
-  if (low.of === 1) return low.kept === 1 ? `One low-sugar day ${week}${thisWeek ? ' already' : ''}.` : null
-  if (low.kept === low.of) return `All ${num(low.of)} days ${week} stayed under your limit.`
-  return low.kept === 0 ? null : `${num(low.kept)} of ${num(low.of)} days ${week} stayed under your limit.`
+  if (low.of === 1) return `One low-sugar day ${week}${thisWeek ? ' already' : ''}.`
+  return `${low.kept === low.of ? `All ${num(low.of)}` : `${num(low.kept)} of ${num(low.of)}`} days ${week} stayed under ${whose} limit.`
 }
 
 // ---------- Water and training ----------
@@ -205,21 +204,13 @@ export const linkLine = (kind: LinkKind, days: number): string => `${LINK_NAME[k
 /** "2 of 4 days"; before the week starts, or while it loads, "4 days". */
 export const linkProgress = (reached: number | null, days: number): string => (reached === null ? plural(days, 'day') : `${num(Math.min(reached, days))} of ${plural(days, 'day')}`)
 
-/** Under the switch in the task sheet: what happens, and who sees what. */
+/** Under the switch in the task sheet: when it's ticked, and who sees what. */
 export function linkFooter(kind: LinkKind, days: number): string {
-  const on = days === 1 ? 'one day' : `${num(days)} days`
-  const what = {
-    train: `an exercise ticked on ${on}`,
-    water: `all your water on ${on}`,
-    sugar: `stayed under your sugar limit on ${on}`,
+  const on = `on ${days === 1 ? 'one day' : `${num(days)} days`} this week`
+  const when = {
+    train: `you’ve trained ${on}`,
+    water: `you’ve had all your water ${on}`,
+    sugar: `you’ve stayed under your sugar limit ${on}. A day counts when it’s over and something is logged`,
   }[kind]
-  const rule = kind === 'sugar' ? ' A day counts once it’s over and something is logged.' : ''
-  return `Ticked for you once you’ve ${kind === 'sugar' ? '' : 'had '}${what} this week.${rule} Friends see the tick, never your numbers.`
-}
-
-/** What the days of a link are, under its stepper. */
-export const LINK_DAY: Record<LinkKind, string> = {
-  train: 'Days with an exercise ticked',
-  water: 'Days with all your water',
-  sugar: 'Finished days under your limit',
+  return `Ticked once ${when}. Friends see the tick, never your numbers.`
 }

@@ -23,10 +23,10 @@ import './health.css'
 
 // ---------- Sugar ----------
 
-export function SugarCard({ food, week, today, fact, onOpen }: { food: HealthFood; week: HealthFood[]; today: DateId; fact?: string; onOpen: () => void }) {
+export function SugarCard({ food, week, today, fact, mine = true, onOpen }: { food: HealthFood; week: HealthFood[]; today: DateId; fact?: string; mine?: boolean; onOpen: () => void }) {
   const grams = foodTotals(food).sugar
   const limit = food.targets.sugar
-  const low = lowDaysLine(lowSugarDays(week, today), mondayOf(food.date) === mondayOf(today))
+  const low = lowDaysLine(lowSugarDays(week, today), mondayOf(food.date) === mondayOf(today), mine ? 'your' : 'their')
   return (
     <section className="ui-section">
       <div className="h-card h-sugar">

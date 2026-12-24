@@ -74,7 +74,7 @@ export function SugarWeekScreen({ who, monday: first, title = 'Sugar' }: { who?:
             const food = byId.get(s.food)
             const swap = mine && food ? swapsFor(food, byId)[0] : undefined
             const times = s.times === 1 ? 'Once' : s.times === 2 ? 'Twice' : `${s.times} times`
-            return <Row key={s.food} title={s.name} subtitle={swap ? `${times}. Try ${swap.food.name}: ${num(swap.saves)} g less${s.times > 1 ? ' each time' : ''}.` : times} detail={<span className="t-tabular">{`${num(s.grams)} g`}</span>} />
+            return <Row key={s.food} title={s.name} subtitle={swap ? `${times}. Try ${swap.food.name}: ${num(swap.saves)}\u00a0g less${s.times > 1 ? ' each time' : ''}.` : times} detail={<span className="t-tabular">{`${num(s.grams)} g`}</span>} />
           })
         )}
       </Section>

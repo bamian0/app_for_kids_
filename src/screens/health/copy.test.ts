@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { FOODS } from '../../data/foods.ts'
 import { DEFAULT_TARGETS, dayTargets, emptyDay } from '../../domain/health.ts'
 import type { HealthDay } from '../../domain/health.ts'
-import { aimLine, amountText, clockText, cubesText, dayLine, dayName, dayTitle, litres, lowDaysLine, numbersLine, parseNumber, portionSize, qtyText, seenBy, shortDate, sugarLine, waterLine, weekTitle, weekdayLetter } from './copy.ts'
+import { aimLine, amountText, clockText, cubesText, dayLine, dayName, dayTitle, linkFooter, linkLine, linkProgress, litres, lowDaysLine, numbersLine, parseNumber, portionSize, qtyText, seenBy, shortDate, sugarLine, waterLine, weekTitle, weekdayLetter } from './copy.ts'
 
 const TODAY = '2026-12-24'
 const day = (patch: Partial<HealthDay> = {}): HealthDay => ({ ...emptyDay(TODAY, dayTargets(DEFAULT_TARGETS)), ...patch })
@@ -56,6 +56,7 @@ describe('sugar and food', () => {
     expect([lowDaysLine({ kept: 1, of: 1 }, true), lowDaysLine({ kept: 0, of: 1 }, true)]).toEqual(['One low-sugar day this week already.', null])
     expect(lowDaysLine({ kept: 3, of: 4 }, true)).toBe('3 of 4 days this week stayed under your limit.')
     expect(lowDaysLine({ kept: 7, of: 7 }, false)).toBe('All 7 days that week stayed under your limit.')
+    expect(lowDaysLine({ kept: 2, of: 3 }, true, 'their')).toBe('2 of 3 days this week stayed under their limit.')
   })
 
   it('says how much of a food the way you would', () => {
@@ -133,4 +134,13 @@ describe('water and training', () => {
 
 it('says who sees it', () => {
   expect([[], ['Ana'], ['Ana', 'Ben'], ['Ana', 'Ben', 'Cleo']].map(seenBy)).toEqual(['Only you see this.', 'Shared with Ana', 'Shared with Ana and Ben', 'Shared with Ana and 2 more'])
+})
+
+describe('tasks that tick themselves', () => {
+  it('says how far a task is and when it is ticked', () => {
+    expect([linkProgress(null, 4), linkProgress(0, 4), linkProgress(2, 4), linkProgress(5, 4), linkProgress(0, 1)]).toEqual(['4 days', '0 of 4 days', '2 of 4 days', '4 of 4 days', '0 of 1 day'])
+    expect([linkLine('train', 4), linkLine('sugar', 1)]).toEqual(['Training, 4 days a week', 'Low Sugar, 1 day a week'])
+    expect(linkFooter('train', 4)).toBe('Ticked once you’ve trained on 4 days this week. Friends see the tick, never your numbers.')
+    expect(linkFooter('sugar', 1)).toBe('Ticked once you’ve stayed under your sugar limit on one day this week. A day counts when it’s over and something is logged. Friends see the tick, never your numbers.')
+  })
 })

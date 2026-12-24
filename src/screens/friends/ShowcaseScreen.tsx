@@ -118,7 +118,7 @@ function HealthSection({ uid, name }: { uid: UID; name: string }) {
   return (
     <Section header="Health">
       {theirs && <Row title={`${who}’s Health`} detail={LEVEL_NAME[theirs]} chevron onPress={() => nav.push(<FriendHealthScreen uid={uid} name={name} />, { title: 'Health' })} />}
-      <Row title={`${who} Sees of Yours`} detail={mine ? LEVEL_NAME[mine] : 'Nothing'} chevron disabled={busy !== null} onPress={() => void choose(uid, name, mine)} />
+      <Row title={`What ${who} Sees`} detail={mine ? LEVEL_NAME[mine] : 'Nothing'} chevron disabled={busy !== null} onPress={() => void choose(uid, name, mine)} />
     </Section>
   )
 }

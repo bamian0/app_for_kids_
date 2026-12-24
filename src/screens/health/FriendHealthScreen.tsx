@@ -86,7 +86,7 @@ function Shown({ uid, name, level, title }: { uid: UID; name: string; level: Sha
         <>
           {food && week.foods && (
             <>
-              <SugarCard food={food} week={week.foods} today={today} onOpen={() => nav.push(<SugarWeekScreen who={uid} monday={monday} title={`${who}’s Sugar`} />, { title: 'Sugar' })} />
+              <SugarCard food={food} week={week.foods} today={today} mine={false} onOpen={() => nav.push(<SugarWeekScreen who={uid} monday={monday} title={`${who}’s Sugar`} />, { title: 'Sugar' })} />
               <FoodSection key={`food-${date}`} food={food} today={today} mine={false} />
             </>
           )}

@@ -12,7 +12,7 @@ import type { Space, Task, WeekId } from '../../domain/types.ts'
 import { Row, Section, SegmentedControl, transitionFor, useToast } from '../../ui/index.ts'
 import { useNow } from '../components/clock.ts'
 import { deviceZone } from '../components/zone.ts'
-import { LINK_DAY, LINK_NAME, linkFooter, linkProgress } from './copy.ts'
+import { LINK_NAME, linkFooter, linkProgress } from './copy.ts'
 import { StepperRow } from './parts.tsx'
 import './health.css'
 
@@ -153,7 +153,7 @@ export function LinkSection({ value, onChange, title, week, steps }: { value: Li
             <div className="h-link-kind">
               <SegmentedControl aria-label="What ticks it" options={KINDS.map((k) => ({ value: k, label: LINK_NAME[k] }))} value={kind} onChange={pick} />
             </div>
-            <StepperRow title="Days a Week" subtitle={LINK_DAY[kind]} value={days} onChange={(n) => onChange({ kind, days: n })} step={1} min={1} max={Math.max(1, linkMaxDays(kind, week, deviceZone()))} />
+            <StepperRow title="Days a Week" value={days} onChange={(n) => onChange({ kind, days: n })} step={1} min={1} max={Math.max(1, linkMaxDays(kind, week, deviceZone()))} />
           </motion.div>
         )}
       </AnimatePresence>

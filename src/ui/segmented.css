@@ -35,7 +35,6 @@
     0 3px 8px rgba(0, 0, 0, 0.12),
     0 3px 1px rgba(0, 0, 0, 0.04),
     0 0 0 0.5px rgba(0, 0, 0, 0.04);
-  transition: background-color 0.2s ease;
 }
 
 .ui-segmented__option {
@@ -56,7 +55,6 @@
   font: 500 14px/18px var(--font);
   letter-spacing: -0.006em;
   white-space: nowrap;
-  transition: color 0.15s ease;
 }
 .ui-segmented__label {
   min-width: 0;
@@ -88,9 +86,9 @@
 .ui-mark[data-mark="1"] .ui-mark__thumb {
   background: var(--label);
 }
-/* (In the glass, once it comes down on the black thumb.) */
+/* (In the glass too, while it's leaving the black thumb or coming down on it.) */
 .ui-mark[data-mark="1"] .ui-mark__option .ui-mark__face.is-selected,
-.ui-mark[data-mark="1"] .ui-lens[data-landing] .ui-mark__face[data-value="1"] {
+.ui-mark[data-mark="1"] .ui-lens[data-pill] .ui-mark__face[data-value="1"] {
   color: var(--on-label);
 }
 .ui-mark[data-mark="0"] .ui-mark__option .ui-mark__face.is-selected {
@@ -103,6 +101,15 @@
 }
 .ui-mark--compact .ui-mark__face {
   padding: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-segmented__thumb {
+    transition: background-color 0.2s ease;
+  }
+  .ui-segmented__face {
+    transition: color 0.15s ease;
+  }
 }
 
 @media (prefers-color-scheme: dark) {

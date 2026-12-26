@@ -71,7 +71,7 @@ export function SegmentedControl<T extends string>({
               onChange(o.value)
             }}
           >
-            <span className={cx('ui-segmented__face', selected && 'is-selected')} data-face>
+            <span className={cx('ui-segmented__face', selected && !lens.moving && 'is-selected')} data-face>
               <span className="ui-segmented__label">{o.label}</span>
             </span>
           </button>
@@ -131,7 +131,7 @@ export function MarkPicker({ value, onChange, choices = 'marks', size = 'regular
       role="radiogroup"
       aria-label={ariaLabel ?? 'Mark'}
       className={cx('ui-segmented ui-mark', choices === 'vote' && 'ui-mark--vote', compact ? 'ui-mark--compact' : 'ui-segmented--full', className)}
-      data-mark={index < 0 ? undefined : String(value)}
+      data-mark={options[lens.worn] && String(options[lens.worn].value)}
     >
       <span
         ref={lens.thumb}
@@ -157,7 +157,7 @@ export function MarkPicker({ value, onChange, choices = 'marks', size = 'regular
               onChange(m.value)
             }}
           >
-            <span className={cx('ui-segmented__face ui-mark__face', selected && 'is-selected')} data-face>
+            <span className={cx('ui-segmented__face ui-mark__face', selected && !lens.moving && 'is-selected')} data-face>
               {icon(m)}
               {!compact && <span className="ui-segmented__label">{m.label}</span>}
             </span>

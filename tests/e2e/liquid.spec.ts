@@ -126,9 +126,13 @@ test.describe('the pickers', () => {
     const month = await middle(option(page, 'Month'))
     await touch.down(week.x, week.y)
     await touch.drag(week, month)
+    // What's picked is only in the glass meanwhile, so nothing in the row is drawn for a pill that isn't there.
+    await expect(option(page, 'This Week')).toHaveAttribute('aria-checked', 'true')
+    await expect(page.getByRole('radiogroup', { name: 'Week' }).locator('[data-face].is-selected')).toHaveCount(0)
     await touch.up()
     await expect(option(page, 'Month')).toHaveAttribute('aria-checked', 'true')
     await expect(lens(page)).toHaveCount(0)
+    await expect(option(page, 'Month').locator('.is-selected')).toHaveCount(1)
 
     // A finger that starts on it and goes up is a scroll.
     const scroller = page.locator('.ui-screen__scroll').first()

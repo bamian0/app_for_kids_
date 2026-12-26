@@ -33,7 +33,10 @@ export interface LensOptions {
 }
 
 export interface Lens {
+  /** Meanwhile the row has no picked place: what's picked is what's in the glass. */
   moving: boolean
+  /** The place whose colours the pill has: the picked one, only it changes them while it's all glass. */
+  worn: number
   track: RefObject<HTMLDivElement | null>
   thumb: RefObject<HTMLSpanElement | null>
   glass: RefObject<HTMLSpanElement | null>
@@ -62,6 +65,7 @@ interface Model {
   lift: Spring
   stretch: Spring
   held: boolean
+  worn: number
   /** One place, in px. */
   w: number
   h: number
@@ -71,6 +75,8 @@ interface Model {
 
 /** Past this much lift it's all glass, before it a mix with the pill it was. */
 const GLASS_AT = 0.45
+/** Less glass than this and it's rather a pill. */
+const PILL_UNDER = 0.6
 /** What the rim shows of its surroundings, squeezed in like at the edge of a real lens. */
 const EDGE_ZOOM = 0.74
 /** A finger moves this far before it's a drag. */
@@ -86,14 +92,21 @@ export function useLens(options: LensOptions): Lens {
   const latest = useRef(options)
   latest.current = options
   const [moving, setMoving] = useState(false)
+  const [worn, setWorn] = useState(index)
   const track = useRef<HTMLDivElement>(null)
   const thumb = useRef<HTMLSpanElement>(null)
   const glass = useRef<HTMLSpanElement>(null)
   const view = useRef<HTMLSpanElement>(null)
   const edge = useRef<HTMLSpanElement>(null)
-  const model = useRef<Model>({ pos: spring(Math.max(0, index)), lift: spring(), stretch: spring(), held: false, w: 0, h: 0, faces: [], stop: null })
+  const model = useRef<Model>({ pos: spring(Math.max(0, index)), lift: spring(), stretch: spring(), held: false, worn: index, w: 0, h: 0, faces: [], stop: null })
   const press = useRef<{ id: number; x: number; y: number; at: number; since: number; dragged: boolean; timer: number } | null>(null)
   const home = useRef(0)
+
+  const wear = useCallback((place: number) => {
+    if (model.current.worn === place) return
+    model.current.worn = place
+    setWorn(place)
+  }, [])
 
   const draw = useCallback(() => {
     const m = model.current
@@ -116,8 +129,8 @@ export function useLens(options: LensOptions): Lens {
     if (glass.current) {
       glass.current.style.transform = `translate3d(${(pad + at * m.w).toFixed(2)}px, ${pad}px, 0) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`
       glass.current.style.setProperty('--glass', alpha.toFixed(3))
-      if (alpha < 0.6 && m.lift.to === 0) glass.current.dataset.landing = ''
-      else delete glass.current.dataset.landing
+      if (alpha < PILL_UNDER) glass.current.dataset.pill = ''
+      else delete glass.current.dataset.pill
       const show = (el: HTMLElement | null, scale: number) => {
         if (el) el.style.transform = `scale(${(scale / grownX).toFixed(4)}, ${(scale / grownY).toFixed(4)}) translate(${(-cx).toFixed(2)}px, ${-cy}px)`
       }
@@ -146,8 +159,9 @@ export function useLens(options: LensOptions): Lens {
       f.el.style.clipPath = `path(evenodd, "M-40 -40H${f.w + 40}V${f.h + 40}H-40Z M${p(l + rx, t)}L${p(right - rx, t)}${arc}${p(right, t + ry)}L${p(right, b - ry)}${arc}${p(right - rx, b)}L${p(l + rx, b)}${arc}${p(l, b - ry)}L${p(l, t + ry)}${arc}${p(l + rx, t)}Z")`
       f.cut = true
     }
+    if (alpha === 1 || m.lift.to === 0) wear(picked)
     onFrame?.(lift, at - clamp(at, 0, n - 1))
-  }, [])
+  }, [wear])
 
   const rest = useCallback(() => {
     const m = model.current
@@ -163,8 +177,9 @@ export function useLens(options: LensOptions): Lens {
       thumb.current.style.opacity = latest.current.index < 0 ? '0' : ''
     }
     latest.current.onFrame?.(0, 0)
+    wear(latest.current.index)
     setMoving(false)
-  }, [])
+  }, [wear])
 
   /** Measures the row and starts the clock, if it isn't running. */
   const wake = useCallback(() => {
@@ -343,7 +358,7 @@ export function useLens(options: LensOptions): Lens {
     },
   }
 
-  return { moving, track, thumb, glass, view, edge, handlers }
+  return { moving, worn, track, thumb, glass, view, edge, handlers }
 }
 
 /** The glass itself; `children` draw the row once more, every place as if it were the picked one. */

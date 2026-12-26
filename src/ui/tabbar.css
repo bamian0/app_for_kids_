@@ -120,7 +120,6 @@
   height: 100%;
   padding: 0 10px;
   color: var(--tab-bar-item);
-  transition: color 0.2s ease;
 }
 .ui-tab-bar__face.is-selected {
   color: var(--label);
@@ -195,6 +194,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .ui-tab-bar__face {
+    transition: color 0.2s ease;
+  }
   .ui-tab-bar {
     transition:
       opacity 0.2s ease,

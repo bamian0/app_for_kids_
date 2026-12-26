@@ -52,9 +52,9 @@
 .ui-lens__text::before {
   content: attr(data-text);
 }
-/* It lands in no time: colours can't take theirs. */
+/* It lands in no time, and so do the colours. */
 .ui-lens__view > * {
-  transition-duration: 0.05s;
+  transition: color 0.05s ease;
 }
 
 /* Light around the edge: bright where it falls in, a breath of the prism where it leaves. */

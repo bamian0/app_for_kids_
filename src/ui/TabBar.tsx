@@ -78,6 +78,7 @@ export function TabBar<T extends string>({ items, selected, onSelect, hidden, id
               key={item.id}
               item={item}
               selected={i === index}
+              lit={i === index && !lens.moving}
               id={idPrefix ? `${idPrefix}-tab-${item.id}` : undefined}
               controls={idPrefix ? `${idPrefix}-panel-${item.id}` : undefined}
               buttonRef={(el) => {
@@ -106,6 +107,8 @@ export function TabBar<T extends string>({ items, selected, onSelect, hidden, id
 interface TabButtonProps {
   item: TabItem
   selected: boolean
+  /** Drawn as the selected one: not while the lens shows it. */
+  lit: boolean
   id?: string
   controls?: string
   buttonRef: (el: HTMLButtonElement | null) => void
@@ -114,7 +117,7 @@ interface TabButtonProps {
 
 const badgeOf = ({ badge }: TabItem) => (badge !== undefined && Number.isFinite(badge) && badge > 0 ? Math.floor(badge) : 0)
 
-function TabButton({ item, selected, id, controls, buttonRef, onPress }: TabButtonProps) {
+function TabButton({ item, selected, lit, id, controls, buttonRef, onPress }: TabButtonProps) {
   const badge = badgeOf(item)
   return (
     <button
@@ -129,9 +132,9 @@ function TabButton({ item, selected, id, controls, buttonRef, onPress }: TabButt
       className="ui-tab-bar__item"
       onClick={onPress}
     >
-      <span className={cx('ui-tab-bar__face', selected && 'is-selected')} data-face>
+      <span className={cx('ui-tab-bar__face', lit && 'is-selected')} data-face>
         <span className="ui-tab-bar__glyph">
-          <Icon name={item.icon} size={25} weight={selected ? 2 : 1.8} />
+          <Icon name={item.icon} size={25} weight={lit ? 2 : 1.8} />
           <AnimatePresence initial={false}>
             {badge > 0 && (
               <motion.span

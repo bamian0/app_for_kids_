@@ -2630,7 +2630,7 @@ Asked for by the owner on December 26, 2026 ("a bigger list of foods … with a 
 | part | foods | where the numbers come from |
 |---|---|---|
 | everyday foods | 649 | the USDA (§13.6) |
-| what restaurants serve | 292, 17 chains | each chain's own published tables, or the USDA's measurements in its restaurants |
+| what restaurants serve | 292, 17 chains | each chain's own published tables, the USDA's measurements in its restaurants, or, for some of McDonald's and Burger King, Open Food Facts entries of their European menus and boxes (marked `*` in `tools/foods/restaurants.txt`) |
 | dishes of Moldova and around it | 88 | worked out from common recipes: nobody publishes numbers, Andy's Pizza and La Plăcinte neither. A cook heavier on the oil makes them 10–20% more |
 | supermarket products | 634 | Open Food Facts: everything made in Moldova (barcodes from 484) whose numbers can be right, and picked products from elsewhere |
 
@@ -2643,7 +2643,7 @@ Asked for by the owner on December 26, 2026 ("a bigger list of foods … with a 
 
 - Add Food before you type: your usuals, ideas without added sugar for the hour, **Browse** (Everyday Foods, Moldovan Dishes, Restaurants by chain, Supermarket by kind), and **Scan a Barcode**.
 - Typing searches the list by name, brand and other words, in Romanian, Russian and English, without accents ("молоко" finds Lapte). Under the results, **Search Online for “…”**.
-- **Online** (`searchProducts`): two searches of `search.openfoodfacts.org` at once, products sold in Moldova, Romania and Ukraine first, then the rest of the world. The same product under several barcodes shows once. A product whose numbers are missing opens "Add Your Own Food" with what is known.
+- **Online** (`searchProducts`): two searches of `search.openfoodfacts.org` at once, products sold in Moldova and Romania first, then the rest of the world. The same product under several barcodes shows once. A product whose numbers are missing opens "Add Your Own Food" with what is known.
 - **The scanner** (`scan.ts`): the camera, a photo, or the number typed in. ZXing compiled to WebAssembly (zxing-wasm, MIT) reads it on the phone, from the app's own files, loaded the first time the scanner opens (419 kB). No picture leaves the phone. The number is looked up in your own foods, then the list, then at Open Food Facts.
 - `readProduct` drops numbers that can't be right (calories that don't match the fats, carbs and protein; more sugar than carbs) and reads kJ typed in as kcal. Such a product counts as one without numbers.
 
@@ -2657,7 +2657,7 @@ Asked for by the owner on December 26, 2026 ("a bigger list of foods … with a 
 
 - Many products tagged for Moldova at Open Food Facts have no numbers yet. People can add them there; until then "Add Your Own Food" takes them once from the label.
 - Its search has no accents for the words people type without them; the list's own words and brands are used to put them back (`accentsOf`).
-- On iPhone the camera asks for permission every time a web app is opened anew. That's Safari's rule.
+- How often an iPhone asks for the camera again is up to Safari; an installed web app may be asked each time it's opened anew. Not tried on an iPhone.
 
 ## 16. Liquid motion
 

@@ -649,7 +649,7 @@ export function appendTask(tx: Transaction, ref: DocumentReference, snap: Docume
  * addedAt is the device's estimate until the plan's snapshot brings the server time. Keeps the plan's
  * cross-outs (an update of an existing plan, SPEC §10.3); without a plan it starts one.
  */
-export function addTaskAfterLock(space: Space, weekId: WeekId, input: NewTaskInput): Promise<Task> {
+export async function addTaskAfterLock(space: Space, weekId: WeekId, input: NewTaskInput): Promise<Task> {
   return appendAfterLock(space, weekId, taskToAdd(input))
 }
 
@@ -657,7 +657,7 @@ export function addTaskAfterLock(space: Space, weekId: WeekId, input: NewTaskInp
 export const TAKEN_BACK = 'This task was taken back, so there’s nothing to accept.'
 
 /** Accepts a friend's task after the lock (SPEC §14.5): added like one of your own, and its offer goes, in one transaction. */
-export function acceptOffer(space: Space, weekId: WeekId, offer: Offer): Promise<Task> {
+export async function acceptOffer(space: Space, weekId: WeekId, offer: Offer): Promise<Task> {
   return appendAfterLock(space, weekId, offeredTask(offer), offerRef(space.id, offer.id))
 }
 

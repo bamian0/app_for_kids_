@@ -100,6 +100,22 @@ test.describe('the tab bar', () => {
   })
 })
 
+test('a mouse let go somewhere else picks nothing and leaves nothing floating', async ({ page }) => {
+  await page.goto('/gallery.html?tabs')
+  const goals = await middle(tab(page, 'Goals'))
+  await page.mouse.move(goals.x, goals.y)
+  await page.mouse.down()
+  await expect(lens(page)).toHaveCount(1)
+  await page.mouse.move(goals.x + 2, goals.y - 300)
+  await page.mouse.up()
+  await expect(lens(page)).toHaveCount(0)
+  await expect(tab(page, 'Spaces')).toHaveAttribute('aria-selected', 'true')
+  await tab(page, 'Goals').click()
+  await expect(tab(page, 'Goals')).toHaveAttribute('aria-selected', 'true')
+  await expect(lens(page)).toHaveCount(0)
+  await expect.poll(() => traces(page)).toEqual([])
+})
+
 test.describe('the pickers', () => {
   test.beforeEach(({ page }) => page.goto('/gallery.html'))
 

@@ -281,8 +281,19 @@ export function useLens(options: LensOptions): Lens {
 
   const handlers: Lens['handlers'] = {
     onPointerDown(e) {
-      if (disabled || press.current || !e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0) || prefersReducedMotion()) return
-      press.current = { id: e.pointerId, x: e.clientX, y: e.clientY, at: index, since: performance.now(), dragged: false, timer: 0 }
+      if (disabled || !e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0) || prefersReducedMotion()) return
+      if (press.current) cancel()
+      const id = e.pointerId
+      press.current = { id, x: e.clientX, y: e.clientY, at: index, since: performance.now(), dragged: false, timer: 0 }
+      // A mouse can be let go anywhere, and then the row itself never hears of it.
+      const over = (up: PointerEvent) => {
+        if (up.pointerId !== id) return
+        window.removeEventListener('pointerup', over)
+        window.removeEventListener('pointercancel', over)
+        if (press.current?.id === id) cancel()
+      }
+      window.addEventListener('pointerup', over)
+      window.addEventListener('pointercancel', over)
       const { delayMs = 0 } = latest.current
       if (delayMs === 0 || e.pointerType === 'mouse') lift()
       else press.current.timer = window.setTimeout(lift, delayMs)

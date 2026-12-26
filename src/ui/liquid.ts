@@ -205,7 +205,9 @@ export function attachLiquid(root: Document): () => void {
   }
 
   const down = (e: PointerEvent) => {
-    if (pointer !== -1 || !e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return
+    if (!e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return
+    // (The one before never said it was over.)
+    if (pointer !== -1) end(false)
     const target = e.target instanceof Element ? e.target.closest<HTMLElement>(PRESSABLE) : null
     if (!target || target.matches(':disabled, [aria-disabled="true"], [data-loading]')) return
     el = target

@@ -33,10 +33,13 @@ function number(v: unknown): number | null {
 }
 const round1 = (n: number) => Math.round(n * 10) / 10
 
-/** The digits of a barcode, or null for anything that isn't one a shop uses. */
+/**
+ * The digits of a barcode as Open Food Facts writes them, or null for anything that isn't one a shop uses. The 12 digits
+ * of an American one are 13 with a zero in front.
+ */
 export function barcode(raw: unknown): string | null {
-  const digits = text(raw).replace(/\s/g, '')
-  return /^\d{8}$|^\d{12,14}$/.test(digits) ? digits : null
+  const digits = text(raw).replace(/[\s-]/g, '').replace(/^0(?=\d{13}$)/, '')
+  return /^\d{12}$/.test(digits) ? `0${digits}` : /^\d{8}$|^\d{13,14}$/.test(digits) ? digits : null
 }
 
 /** The last digit of a barcode checks the others, so a slip while typing it is caught. */
@@ -420,4 +423,38 @@ export function readProduct(raw: unknown, nameMax = NAME_MAX_PRODUCT): Product |
     ...base,
     food: { id: PRODUCT_PREFIX + code, name: label, ...(base.brand ? { brand } : {}), portion, group: kind.group, kcal: Math.round(kcal * times), sugar, total: all, ...(words ? { words } : {}) },
   }
+}
+
+// ---------- Looking for one by its name ----------
+
+/** How words of these names are really written, by how people type them: "capsuni" is căpșuni. */
+export function accentsOf(foods: Food[]): Map<string, string[]> {
+  const written = new Map<string, string[]>()
+  for (const food of foods) {
+    for (const word of food.name.toLowerCase().split(/[^\p{L}\p{N}]+/u)) {
+      const typed = plain(word)
+      if (typed.length < 3 || typed === word) continue
+      const known = written.get(typed)
+      if (!known) written.set(typed, [word])
+      else if (!known.includes(word)) known.push(word)
+    }
+  }
+  return written
+}
+
+const WORDS_MAX = 6
+/**
+ * What to ask Open Food Facts for these words: every one of them in a product's name or its brand, in any order. Null
+ * when nothing is left to look for. The words are letters and digits only, so they can't change the question.
+ */
+export function productQuery(typed: string, accents: ReadonlyMap<string, string[]>, near: boolean): string | null {
+  const words = typed.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 1 || /\d/.test(w)).slice(0, WORDS_MAX)
+  if (words.length === 0 || words.join('').length < 2) return null
+  const each = words.map((word) => {
+    const bare = plain(word)
+    const forms = [...new Set([word, bare, ...(accents.get(bare) ?? [])])]
+    const brands = [...new Set([bare, bare.slice(0, 1).toUpperCase() + bare.slice(1), bare.toUpperCase()])]
+    return `(${forms.join(' OR ')} OR brands:(${brands.map((b) => `*${b}*`).join(' OR ')}))`
+  })
+  return each.join(' AND ') + (near ? ' AND countries:("en:moldova" OR "en:romania")' : '')
 }

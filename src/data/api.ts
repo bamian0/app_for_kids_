@@ -608,3 +608,8 @@ export {
   isHealthOf,
 } from './health.ts'
 export type { Created, FoodInput, HealthWeek } from './health.ts'
+
+// ---------- Open Food Facts (§15) ----------
+
+/** Labels people typed in: by barcode (null: nobody added it), and by name or brand. Nothing about you goes along. */
+export { findProduct, searchProducts } from './products.ts'

@@ -17,6 +17,8 @@ export interface NavApi {
   push: (element: ReactNode, options?: PushOptions) => void
   pop: () => void
   popToRoot: () => void
+  /** Back to the screen that has this many below it (0 is the root). */
+  popTo: (depth: number) => void
   /** Number of screens above the root (0 at root). */
   depth: number
   /** Where the stack is heading: a pop lowers it as the pop starts rather than once it lands, so
@@ -63,7 +65,7 @@ interface Entry {
   title?: string
 }
 
-type Pending = 'push' | 'settle' | 'popToRoot' | null
+type Pending = 'push' | 'settle' | 'popTo' | null
 
 const EDGE_WIDTH = 24
 const PARALLAX = 0.3
@@ -187,20 +189,25 @@ export function NavigationStack({ root, rootTitle, className }: NavigationStackP
     animateTo(1, 0, commitPop)
   }, [animateTo, commitPop, settleNow])
 
-  const popToRoot = useCallback(() => {
-    settleNow()
-    const list = entriesRef.current
-    if (list.length < 2) return
-    fade.current = prefersReducedMotion()
-    setPopping(true)
-    if (list.length === 2) {
-      animateTo(1, 0, commitPop)
-      return
-    }
-    // Like UIKit: drop the middle screens, then slide the top one away to reveal the root.
-    pending.current = 'popToRoot'
-    setEntries([list[0], list[list.length - 1]])
-  }, [animateTo, commitPop, settleNow])
+  const popTo = useCallback(
+    (depth: number) => {
+      settleNow()
+      const list = entriesRef.current
+      const kept = Math.max(0, depth) + 1
+      if (list.length <= kept) return
+      fade.current = prefersReducedMotion()
+      setPopping(true)
+      if (list.length === kept + 1) {
+        animateTo(1, 0, commitPop)
+        return
+      }
+      // Like UIKit: drop the middle screens, then slide the top one away to reveal the one asked for.
+      pending.current = 'popTo'
+      setEntries([...list.slice(0, kept), list[list.length - 1]])
+    },
+    [animateTo, commitPop, settleNow],
+  )
+  const popToRoot = useCallback(() => popTo(0), [popTo])
 
   useLayoutEffect(() => {
     const kind = pending.current
@@ -209,7 +216,7 @@ export function NavigationStack({ root, rootTitle, className }: NavigationStackP
       progress.current = 1
       apply(1)
       animateTo(0, 0)
-    } else if (kind === 'popToRoot') {
+    } else if (kind === 'popTo') {
       apply(0)
       animateTo(1, 0, commitPop)
     } else if (kind === 'settle') {
@@ -291,8 +298,8 @@ export function NavigationStack({ root, rootTitle, className }: NavigationStackP
   }
 
   const navApi = useMemo<NavApi>(
-    () => ({ push, pop, popToRoot, depth: entries.length - 1, toDepth: Math.max(0, entries.length - (popping ? 2 : 1)), canGoBack: entries.length > 1 }),
-    [push, pop, popToRoot, entries.length, popping],
+    () => ({ push, pop, popToRoot, popTo, depth: entries.length - 1, toDepth: Math.max(0, entries.length - (popping ? 2 : 1)), canGoBack: entries.length > 1 }),
+    [push, pop, popToRoot, popTo, entries.length, popping],
   )
 
   const setTitleFor = useCallback((key: number, title: string) => {

@@ -49,10 +49,11 @@ An in-memory stack, like UINavigationController, with no URL routes:
 | `rootTitle?` | string | Back label for screens pushed from root. Defaults to the root `Screen` title. |
 
 ```tsx
-const nav = useNav()  // { push, pop, popToRoot, depth, toDepth, canGoBack }
+const nav = useNav()  // { push, pop, popToRoot, popTo, depth, toDepth, canGoBack }
 nav.push(<SpaceScreen spaceId={id} />, { title: 'Film Crew' })
 nav.pop()
 nav.popToRoot()
+nav.popTo(1)  // back to the screen with one below it
 ```
 `push(element, { title })`: `title` is used for the *next* screen's back button. A `<Screen title>` inside the pushed element overrides it automatically. `toDepth` is where the stack is heading: it drops as a pop starts (so chrome like the tab bar can return alongside it), while `depth` follows the mounted screens. `useNav()` throws outside a stack. Sheets start a fresh navigation context, so put a `NavigationStack` inside a sheet if the flow has steps.
 

@@ -32,6 +32,10 @@ export const OWN_PREFIX = 'own-'
 export const PRODUCT_PREFIX = 'off'
 
 export const isProduct = (food: Food): boolean => /^off\d+$/.test(food.id)
+/** Your own copy of a product: scanned or found online, or one whose numbers you corrected. */
+export const ownProductId = (code: string): string => `${OWN_PREFIX}b${code}`
+/** The barcode a food goes by, if any. */
+export const codeOf = (food: Food): string | undefined => /^(?:off|own-b)(\d{8,14})$/.exec(food.id)?.[1]
 
 /** What a food is called on its own, away from its brand's list: "McDonald’s Big Mac". */
 export function fullName(food: Pick<Food, 'name' | 'brand'>): string {
@@ -57,21 +61,34 @@ const NONE = 9
 /** Somewhere inside the name. */
 const INSIDE = 5
 
+interface Read {
+  name: string
+  full: string
+  own: string[]
+  all: string[]
+}
+/** A list is searched on every letter you type, so its names are read once. */
+const reads = new WeakMap<Food, Read>()
+function read(food: Food): Read {
+  let r = reads.get(food)
+  if (!r) {
+    const name = plain(food.name)
+    const brand = food.brand ? plain(food.brand) : ''
+    const own = [...name.split(' '), ...(brand ? brand.split(' ') : [])]
+    r = { name, full: brand ? `${brand} ${name}` : name, own, all: food.words ? [...own, ...plain(food.words).split(' ')] : own }
+    reads.set(food, r)
+  }
+  return r
+}
+
 /**
  * 0 the exact name, 1 whole words of the name (or brand), 2 whole words people use for it, 3 and 4 the same with words
  * only begun, so "mar" is an apple (măr) before a Bloody Mary; INSIDE; NONE for no match.
  */
 function rank(food: Food, query: string, tokens: string[]): number {
-  const name = plain(food.name)
-  if (name === query) return 0
-  const own = name.split(' ')
-  if (food.brand) {
-    const brand = plain(food.brand)
-    if (`${brand} ${name}` === query) return 0
-    own.push(...brand.split(' '))
-  }
+  const { name, full, own, all } = read(food)
+  if (name === query || full === query) return 0
   if (tokens.every((t) => own.includes(t))) return 1
-  const all = food.words ? [...own, ...plain(food.words).split(' ')] : own
   if (tokens.every((t) => all.includes(t))) return 2
   if (tokens.every((t) => own.some((w) => w.startsWith(t)))) return 3
   if (tokens.every((t) => all.some((w) => w.startsWith(t)))) return 4

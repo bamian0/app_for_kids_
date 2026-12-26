@@ -29,7 +29,7 @@ import {
 } from 'firebase/firestore'
 import { now } from '../domain/clock.ts'
 import type { Food } from '../domain/foods.ts'
-import { OWN_PREFIX, eatenOf } from '../domain/foods.ts'
+import { OWN_PREFIX, ownProductId, eatenOf } from '../domain/foods.ts'
 import { pairId } from '../domain/friends.ts'
 import {
   DEFAULT_TARGETS,
@@ -599,11 +599,12 @@ function checkFood(input: FoodInput): FoodInput {
   return { name, portion: oneLine(input.portion).slice(0, PORTION_MAX) || '1 portion', kcal: Math.round(amount(input.kcal, 5000)), sugar, total: Math.max(sugar, amount(input.total, 1000)) }
 }
 
-export function createFood(input: FoodInput): Created<Food> {
+/** `code`: the barcode it came with. It's found by it from then on, and there's one copy of a product. */
+export function createFood(input: FoodInput, code?: string): Created<Food> {
   const uid = requireUser().uid
   const food = checkFood(input)
   if ((peek<Food[]>(healthKeys.foods(uid)).data?.length ?? 0) >= MAX_FOODS) throw new Error(HEALTH_MSG.foods)
-  const ref = doc(userCol(uid, 'foods'))
+  const ref = code ? doc(userCol(uid, 'foods'), ownProductId(code).slice(OWN_PREFIX.length)) : doc(userCol(uid, 'foods'))
   return { item: { id: OWN_PREFIX + ref.id, ...food, own: true }, saved: settled(setDoc(ref, { ...food, createdAt: serverTimestamp() })) }
 }
 

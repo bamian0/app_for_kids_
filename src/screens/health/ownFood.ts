@@ -1,7 +1,9 @@
 // "Add Your Own Food": from what stands on a label to one portion of it. Pure. Labels in Europe count per 100 g (and give
 // the energy in kJ first), others per portion, so the form takes both.
 import type { FoodInput } from '../../data/api.ts'
+import { fullName } from '../../domain/foods.ts'
 import type { Food } from '../../domain/foods.ts'
+import type { Product } from '../../domain/products.ts'
 import { num, parseNumber } from './copy.ts'
 
 export interface FoodForm {
@@ -13,12 +15,22 @@ export interface FoodForm {
   sugar: string
   /** All of its sugar is its own (fruit, vegetables, plain milk), so none of it counts. */
   natural: boolean
+  /** Grams of `sugar` that are its own where only the rest was added, like the milk's in a fruit yogurt. */
+  own: number
 }
 
-export const emptyForm = (name: string): FoodForm => ({ name, per: 'portion', portion: '', kcal: '', sugar: '', natural: false })
+export const emptyForm = (name: string): FoodForm => ({ name, per: 'portion', portion: '', kcal: '', sugar: '', natural: false, own: 0 })
+
+const its = (total: number, sugar: number) => ({ natural: total > 0 && sugar === 0, own: sugar === 0 ? 0 : Math.round((total - sugar) * 10) / 10 })
 
 export function formOf(food: Food): FoodForm {
-  return { name: food.name, per: 'portion', portion: food.portion, kcal: String(food.kcal), sugar: String(food.total), natural: food.total > 0 && food.sugar === 0 }
+  return { name: fullName(food), per: 'portion', portion: food.portion, kcal: String(food.kcal), sugar: String(food.total), ...its(food.total, food.sugar) }
+}
+
+/** A product without all its numbers: what's known of it, to fill in the rest from the label. */
+export function formFor(product: Product): FoodForm {
+  const { kcal, total, sugar, size } = product
+  return { name: fullName(product), per: '100', portion: `${size.amount} ${size.unit}`, kcal: kcal === null ? '' : String(Math.round(kcal)), sugar: total === null ? '' : String(total), ...its(total ?? 0, sugar ?? 0) }
 }
 
 /** The most energy 100 g of anything has, pure fat, with a little room: above it the number is in kJ. */
@@ -49,6 +61,6 @@ export function foodFrom(form: FoodForm): { food: FoodInput; problem: null } | {
   }
   if (kcal * times > 5000 || total * times > 1000) return wrong('That’s too much for one portion.')
   if (form.name.trim() === '') return wrong(null)
-  const sugar = Math.round(total * times * 10) / 10
-  return { food: { name: form.name, portion, kcal: Math.round(kcal * times), sugar: form.natural ? 0 : sugar, total: sugar }, problem: null }
+  const grams = (v: number) => Math.round(v * times * 10) / 10
+  return { food: { name: form.name, portion, kcal: Math.round(kcal * times), sugar: form.natural ? 0 : grams(Math.max(0, total - form.own)), total: grams(total) }, problem: null }
 }

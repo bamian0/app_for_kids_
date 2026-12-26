@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { fullName } from './foods.ts'
-import { barcode, readProduct, validBarcode } from './products.ts'
+import { accentsOf, barcode, productQuery, readProduct, validBarcode } from './products.ts'
 
 // As Open Food Facts answers, cut down to what's read. The first ones are real.
 const LATTI = { code: '4841259001280', product_name_ro: 'Iaurt cu căpșuni', brands: ['xx:Latti'], nutriments: { 'energy-kcal_100g': 77, 'energy-kj_100g': 322.8, sugars_100g: 12 }, countries: ['en:moldova'] }
@@ -116,7 +116,28 @@ describe('barcodes', () => {
 
   it('are read as digits', () => {
     expect(barcode(' 5449000 000996 ')).toBe('5449000000996')
+    // An American one is the same number with a zero in front.
+    expect(barcode('036000291452')).toBe('0036000291452')
+    expect(barcode('0036000291452')).toBe('0036000291452')
+    expect(barcode('04841259001280')).toBe('4841259001280')
     expect(barcode('123')).toBeNull()
     expect(barcode(5449000000996)).toBeNull()
+  })
+})
+
+describe('a question to Open Food Facts', () => {
+  const accents = accentsOf([{ id: 'x', name: 'Iaurt cu Căpșuni', portion: '1', kcal: 0, sugar: 0, total: 0 }, { id: 'y', name: 'Brânză', portion: '1', kcal: 0, sugar: 0, total: 0 }])
+
+  it('takes every word as a name or a brand, however its accents are typed', () => {
+    expect(productQuery('Căpșuni', accents, false)).toBe('(căpșuni OR capsuni OR brands:(*capsuni* OR *Capsuni* OR *CAPSUNI*))')
+    expect(productQuery('capsuni', accents, false)).toBe('(capsuni OR căpșuni OR brands:(*capsuni* OR *Capsuni* OR *CAPSUNI*))')
+    expect(productQuery('jlc lapte', accents, true)).toBe('(jlc OR brands:(*jlc* OR *Jlc* OR *JLC*)) AND (lapte OR brands:(*lapte* OR *Lapte* OR *LAPTE*)) AND countries:("en:moldova" OR "en:romania")')
+  })
+
+  it('can’t be changed by what is typed', () => {
+    expect(productQuery('") OR brands:* (', accents, false)).toBe('(or OR brands:(*or* OR *Or* OR *OR*)) AND (brands OR brands:(*brands* OR *Brands* OR *BRANDS*))')
+    expect(productQuery('*** ~ ^', accents, false)).toBeNull()
+    expect(productQuery('a', accents, false)).toBeNull()
+    expect(productQuery('unu doi trei patru cinci sase sapte opt', accents, false)!.split(' AND ')).toHaveLength(6)
   })
 })

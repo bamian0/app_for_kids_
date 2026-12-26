@@ -390,6 +390,25 @@ describe('your own foods', () => {
     expect(() => createFood({ name: 'Cake', portion: '', kcal: 9000, sugar: 0, total: 0 })).toThrow('That’s too much for one portion.')
     expect(() => createFood({ name: 'Cake', portion: '', kcal: NaN, sugar: 0, total: 0 })).toThrow('Enter a number.')
   })
+
+  it('from a barcode there is one of each, wherever you scan it', async () => {
+    await as(ana)
+    const label = { name: 'Latti Iaurt cu Căpșuni', portion: '1 cup, 150 g', kcal: 116, sugar: 10.5, total: 18 }
+    const { item, saved } = createFood(label, '4841259001280')
+    expect(item.id).toBe('own-b4841259001280')
+    await saved
+    expect(await stored(ana, 'foods/b4841259001280')).toMatchObject(label)
+    await changeFood(item.id, { ...label, kcal: 120 })
+    expect(await stored(ana, 'foods/b4841259001280')).toMatchObject({ ...label, kcal: 120 })
+    // Another phone that hasn't heard of it can't undo what you corrected.
+    await expect(createFood(label, '4841259001280').saved).rejects.toThrow()
+    expect((await stored(ana, 'foods/b4841259001280'))?.kcal).toBe(120)
+    await deleteFood(item.id)
+    expect(await stored(ana, 'foods/b4841259001280')).toBeUndefined()
+    await createFood(label, '4841259001280').saved
+    expect((await stored(ana, 'foods/b4841259001280'))?.kcal).toBe(116)
+    await deleteFood(item.id)
+  })
 })
 
 describe('links to tasks', () => {

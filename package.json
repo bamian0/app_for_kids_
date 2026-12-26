@@ -19,7 +19,8 @@
     "luxon": "^3.7.2",
     "motion": "^13.5.1",
     "react": "^19.3.0",
-    "react-dom": "^19.3.0"
+    "react-dom": "^19.3.0",
+    "zxing-wasm": "^3.1.9"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^5.0.2",

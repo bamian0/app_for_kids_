@@ -21,9 +21,10 @@
 /* A rounded square, bigger than the glass, turns as it comes up: its edge is the surface, and it sloshes. */
 .ui-liquid {
   position: absolute;
-  inset: 2%;
+  inset: 0;
   overflow: hidden;
-  border-radius: 50%;
+  /* (A path, so it isn't rounded to whole pixels: just inside the ring's edge.) */
+  clip-path: circle(47.9%);
   color: var(--label);
   pointer-events: none;
 }

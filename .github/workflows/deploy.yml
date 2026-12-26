@@ -1,13 +1,30 @@
 name: Deploy
 
-# Builds the app and publishes dist/ to the gh-pages branch.
+# Builds the app and publishes dist/ to the gh-pages branch, after the database rules it needs.
 # One-time setup: Settings → Pages → Build and deployment → Deploy from a branch → gh-pages / (root).
 # Only the app branches deploy: main carries just the reminders schedule and is behind the app, so a push
 # there must never publish its older build (docs/SPEC.md §9.14).
+#
+# The rules go first, always (docs/SPEC.md §4): started by hand, this workflow publishes firestore.rules to Firebase
+# when it changed, once the rules tests pass on them, and only then the app. A push never publishes rules: it stops
+# when they changed. The owner allowed this on December 26, 2026 (docs/SPEC.md §14).
 on:
   push:
     branches: ['claude/**']
   workflow_dispatch:
+    inputs:
+      job:
+        description: What to do
+        type: choice
+        options:
+          - deploy
+          - rules-check
+          - rules-restore
+        default: deploy
+      ruleset:
+        description: rules-restore only - the ruleset to go back to (named in the log of the run that replaced it)
+        type: string
+        default: ''
 
 permissions:
   contents: write
@@ -17,7 +34,69 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  rules:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    env:
+      FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+    steps:
+      # The whole history: the live rules must be a version this repository had, or they aren't overwritten.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Compare with the live rules
+        id: check
+        run: node scripts/rules.ts check
+
+      - name: Go back to an earlier ruleset
+        if: inputs.job == 'rules-restore'
+        env:
+          RULESET: ${{ inputs.ruleset }}
+        run: node scripts/rules.ts restore "$RULESET"
+
+      - name: A push doesn't publish rules
+        if: github.event_name == 'push' && steps.check.outputs.changed == 'true'
+        run: |
+          echo "::error::firestore.rules changed. Start Deploy by hand: it publishes the rules first."
+          exit 1
+
+      # The Firestore emulator is a Java program.
+      - uses: actions/setup-java@v6
+        if: inputs.job == 'deploy' && steps.check.outputs.changed == 'true'
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: actions/cache@v6
+        if: inputs.job == 'deploy' && steps.check.outputs.changed == 'true'
+        with:
+          path: ~/.cache/firebase/emulators
+          key: firebase-emulators-${{ hashFiles('package-lock.json') }}
+
+      # Without the key: the emulator needs none.
+      - name: Test the new rules
+        if: inputs.job == 'deploy' && steps.check.outputs.changed == 'true'
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ''
+        run: npm run test:rules
+
+      - name: Publish the new rules
+        if: inputs.job == 'deploy' && steps.check.outputs.changed == 'true'
+        run: node scripts/rules.ts publish
+
   deploy:
+    needs: rules
+    if: github.event_name == 'push' || inputs.job == 'deploy'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

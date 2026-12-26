@@ -114,7 +114,8 @@
   :root:not([data-theme="light"]) .ui-mark[data-mark="0"] .ui-mark__thumb {
     background: color-mix(in srgb, var(--system-red) 25%, #2c2c2e);
   }
-  :root:not([data-theme="light"]) .ui-mark[data-mark="0"] .ui-mark__face.is-selected {
+  :root:not([data-theme="light"]) .ui-mark[data-mark="0"] .ui-mark__option .ui-mark__face.is-selected,
+  :root:not([data-theme="light"]) .ui-lens .ui-mark__face[data-value="0"] {
     color: color-mix(in srgb, var(--system-red) 80%, #fff);
   }
 }
@@ -124,6 +125,7 @@
 :root[data-theme="dark"] .ui-mark[data-mark="0"] .ui-mark__thumb {
   background: color-mix(in srgb, var(--system-red) 25%, #2c2c2e);
 }
-:root[data-theme="dark"] .ui-mark[data-mark="0"] .ui-mark__face.is-selected {
+:root[data-theme="dark"] .ui-mark[data-mark="0"] .ui-mark__option .ui-mark__face.is-selected,
+:root[data-theme="dark"] .ui-lens .ui-mark__face[data-value="0"] {
   color: color-mix(in srgb, var(--system-red) 80%, #fff);
 }

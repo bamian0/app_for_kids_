@@ -565,6 +565,10 @@ button.tk-step__main {
 .tk-offer .ui-row__leading {
   min-width: 30px;
 }
+/* The friend's picture sits beside both lines, "From Ben" included. */
+.tk-offer__from > .ui-row__leading {
+  align-self: center;
+}
 .tk-offer__actions {
   display: flex;
   flex-shrink: 0;

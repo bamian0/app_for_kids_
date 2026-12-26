@@ -579,9 +579,9 @@ describe('the deal pushes', () => {
     reads.after = (await runReminders({ db, send: noPush, nowMs: at('2026-11-07T11:17:00Z'), log: quiet })).reads
     console.log(`deals reads: ${JSON.stringify(reads)}`)
     // Night: spaces, results, scores marker, the open deals (1), this week and the month's list (who is in them).
-    // Day: + the recent ends query and the stakes query.
+    // Day: + the recent ends query, the stakes query and the friends' tasks.
     expect(reads.night).toBe(6)
-    expect(reads.day).toBe(8)
+    expect(reads.day).toBe(9)
     expect(reads.after).toBeLessThan(reads.close)
   })
 

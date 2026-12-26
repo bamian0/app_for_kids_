@@ -7,9 +7,11 @@
 // exactly the windows from before batch 2 (scripts/reminders-legacy-oracle.ts is the test oracle). Deals (SPEC §12.11)
 // add two event pushes, `deal` and `deal-end`, and from `dealsFrom` change the verdict, `house` and `stakes`; on spaces
 // without deals and before the cutover the planner decides exactly what scripts/reminders-predeals-oracle.ts decides.
+// Friends' tasks (SPEC §14.7) add one more event push, `offer`, on spaces whose offers the job loaded.
 import { DateTime } from 'luxon'
 import { isCancelled } from '../src/domain/cancel.ts'
 import { DEAL_PUSH_DAYS, DEALS_FROM_MONTH, dealClock, dealLengthText, dealPairTerms, dealPeriodKey, dealState, periodLabel } from '../src/domain/deals.ts'
+import { standing, waitingFor } from '../src/domain/offers.ts'
 import { isWeekPaused, pauseNeeded } from '../src/domain/pause.ts'
 import { boundsFor, momentText, scheduleOf } from '../src/domain/schedule.ts'
 import { goalEndsAt, goalWeek, isGoalId, progressText } from '../src/domain/shared.ts'
@@ -64,6 +66,7 @@ import type {
   MonthlyData,
   MonthlyList,
   MonthResults,
+  Offer,
   ScoreEntry,
   SharedGoal,
   Space,
@@ -95,6 +98,8 @@ export type ReminderKind =
   // Deals (SPEC §12.11), event pushes tagged per deal: a deal waits on your Agree; a deal you're in ended.
   | 'deal'
   | 'deal-end'
+  // Friends' tasks (SPEC §14.7), an event push: one or more wait on your list.
+  | 'offer'
 
 /** The midweek nudges: they need only the plans and progress of the members still waiting for one. */
 export function isNudge(kind: ReminderKind): boolean {
@@ -114,7 +119,7 @@ function serves(have: WeekLoad, need: WeekLoad): boolean {
 
 /** Kinds that, in a month's last week, also carry that month's list as a part with its own key. */
 const MONTHLY_PARTS: ReadonlySet<ReminderKind> = new Set(['review', 'last-call', 'results'])
-const EVENT_KINDS: ReadonlySet<ReminderKind> = new Set(['pause-ask', 'paused', 'schedule', 'stakes', 'house', 'deal', 'deal-end'])
+const EVENT_KINDS: ReadonlySet<ReminderKind> = new Set(['pause-ask', 'paused', 'schedule', 'stakes', 'house', 'deal', 'deal-end', 'offer'])
 
 export interface DueWindow {
   kind: ReminderKind
@@ -188,6 +193,8 @@ export interface SpaceInput {
   /** The first month without month stakes (SPEC §12.3; absent = DEALS_FROM_MONTH): from it the verdict quotes only
    *  streak rewards, `house` sends nothing and `stakes` is about streak rewards. */
   dealsFrom?: MonthId
+  /** Friends' tasks (SPEC §14.7), loaded only during the space's event hours. Absent: no `offer` push. */
+  offers?: Offer[]
 }
 
 export type WeekLoad = 'full' | 'nudge' | 'doc'
@@ -212,7 +219,7 @@ const DAY_MS = 24 * HOUR
 const DAY = 1440
 /** Two periods' review windows that differ by more than this aren't the same window yet (a list not healed). */
 const SAME_WINDOW_MS = 60_000
-/** How long the `schedule` and `house` pushes stay worth sending, and how far back `stakes` changes count. */
+/** How long the `schedule`, `house` and `offer` pushes stay worth sending, and how far back `stakes` changes count. */
 const EVENT_DAYS = 3
 const STAKES_DAYS = 7
 const LOCALE = 'en-US'
@@ -465,6 +472,7 @@ export function planWindows(input: SpaceInput, nowMs: number): DueWindow[] {
   const stakes = input.memberStakes ? stakesWindow(input.space, nowMs) : null
   if (stakes) windows.push(stakes)
   if (input.deals) windows.push(...dealWindows(input.space, nowMs))
+  if (input.offers) windows.push(...allDay(input.space, nowMs, ['offer']))
   return windows
 }
 
@@ -473,15 +481,21 @@ export function planWindows(input: SpaceInput, nowMs: number): DueWindow[] {
  * keys depend on the deals (dealCandidates), so they have no period of their own.
  */
 export function dealWindows(space: Space, nowMs: number): DueWindow[] {
+  return allDay(space, nowMs, ['deal', 'deal-end'])
+}
+
+/** 09:00–21:00 local today, for kinds whose keys come from the docs they're about. */
+function allDay(space: Space, nowMs: number, kinds: ReminderKind[]): DueWindow[] {
   if (!eventHours(space, nowMs)) return []
   const tz = space.timezone
   const today = DateTime.fromMillis(nowMs, { zone: tz }).toISODate() ?? ''
   const opensAt = localTime(today, 0, 9, tz)
   const closesAt = localTime(today, 0, 21, tz)
-  return (['deal', 'deal-end'] as const).map((kind) => ({ kind, period: null, weekIds: [], opensAt, closesAt, expiresAt: closesAt }))
+  return kinds.map((kind) => ({ kind, period: null, weekIds: [], opensAt, closesAt, expiresAt: closesAt }))
 }
 
-/** Whether deal pushes can go out now in a space (its 09:00–21:00): the job loads deals for them only then. */
+/** Whether event pushes can go out now in a space (its 09:00–21:00): the job loads deals and friends' tasks for them only
+ *  then. */
 export function dealHours(space: Pick<Space, 'timezone'>, nowMs: number): boolean {
   return eventHours(space, nowMs)
 }
@@ -1127,6 +1141,51 @@ function decideDeals(ctx: Context, kind: DealCandidate['kind']): Outcome[] {
     })
 }
 
+// ---------- Friends' tasks (SPEC §14.7) ----------
+
+export interface OfferCandidate {
+  offer: Offer
+  /** `${spaceId}_${by}@${at}_offer_${to}` */
+  key: string
+}
+
+/** The friends' tasks a push may tell of now: made in the last 3 days and still waiting on the list of a member who
+ *  plays. Keys are read from the sent log after loading the offers. */
+export function offerCandidates(space: Space, offers: Offer[], nowMs: number): OfferCandidate[] {
+  // A player's next list always takes tasks, so whether one waits doesn't depend on this week's doc.
+  return space.memberIds.flatMap((uid) =>
+    waitingFor(offers, space, uid, undefined, nowMs)
+      .filter((offer) => nowMs < offer.at + EVENT_DAYS * DAY_MS)
+      .map((offer) => ({ offer, key: reminderKey(space.id, `${offer.by}@${offer.at}`, 'offer', uid) })),
+  )
+}
+
+/** The offers nobody can see any more (SPEC §14.2), for the job to delete. */
+export function deadOffers(space: Space, offers: Offer[], nowMs: number): Offer[] {
+  const alive = new Set(standing(offers, space, nowMs).map((offer) => offer.id))
+  return offers.filter((offer) => !alive.has(offer.id))
+}
+
+/** One push per person with everything new for them, tagged by its newest task, so a later one doesn't replace it. */
+function decideOffers(ctx: Context): Outcome[] {
+  const { space } = ctx
+  const fresh = offerCandidates(space, ctx.input.offers ?? [], ctx.nowMs).filter((c) => !ctx.sent.has(c.key))
+  return space.memberIds.flatMap((uid): Outcome[] => {
+    const mine = fresh.filter((c) => c.offer.to === uid)
+    if (mine.length === 0) return []
+    const by = [...new Set(mine.map((c) => c.offer.by))].map(ctx.name)
+    const newest = Math.max(...mine.map((c) => c.offer.at))
+    const copy =
+      mine.length === 1
+        ? { title: `New task from ${by[0]}`, body: `“${mine[0].offer.title}” is waiting on your list in ${space.name}. It counts once you accept it.` }
+        : {
+            title: `${mine.length} new tasks from ${by.length === 1 ? by[0] : 'friends'}`,
+            body: `${by.length === 1 ? 'They’re' : `From ${listNames(by)},`} waiting on your list in ${space.name}. Each counts once you accept it.`,
+          }
+    return [{ uid, keys: mine.map((c) => c.key), ...copy, expiresAt: newest + EVENT_DAYS * DAY_MS, tag: `offer-${space.id}-${newest}` }]
+  })
+}
+
 function decide(ctx: Context, window: DueWindow): Outcome[] {
   switch (window.kind) {
     case 'plan':
@@ -1145,6 +1204,8 @@ function decide(ctx: Context, window: DueWindow): Outcome[] {
     case 'deal':
     case 'deal-end':
       return decideDeals(ctx, window.kind)
+    case 'offer':
+      return decideOffers(ctx)
     default:
       return decideEvent(ctx, window)
   }

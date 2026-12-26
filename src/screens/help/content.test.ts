@@ -76,7 +76,7 @@ describe('help content', () => {
     expect(section('scores')).toContain('marks each one Settled')
     expect(section('reminders')).toContain('Spaces with their own times follow them;')
     expect(REMINDER_TIMES).toBe(
-      'Monday evening if your list is empty, Wednesday evening if nothing is ticked yet, Thursday evening if tasks are still open, Friday to review, and when results are in. A space with its own times follows them, and you hear when a friend needs your OK or a deal ends. Shared goals remind you to check in as each week ends.',
+      'Monday evening if your list is empty, Wednesday evening if nothing is ticked yet, Thursday evening if tasks are still open, Friday to review, and when results are in. A space with its own times follows them, and you hear when a friend adds a task for you or needs your OK, and when a deal ends. Shared goals remind you to check in as each week ends.',
     )
   })
 
@@ -108,6 +108,11 @@ describe('help content', () => {
     expect(section('week')).toContain('They can’t be changed, show the day you added them')
   })
 
+  it('covers tasks from friends (SPEC §14.6)', () => {
+    expect(section('week')).toContain('Friends can add tasks to your list; they count once you accept them.')
+    expect(REMINDER_TIMES).toContain('you hear when a friend adds a task for you')
+  })
+
   it('covers friends, the showcase and shared goals (SPEC §11.11)', () => {
     const friends = sections.find((s) => s.id === 'friends')
     expect(friends?.title).toBe('Friends and shared goals')
@@ -132,8 +137,8 @@ describe('help content', () => {
 
   it('reads in about three minutes', () => {
     const words = helpText.split(/\s+/).filter(Boolean).length
-    // SPEC §12.12: 696 words with deals; the cap is 700.
-    expect(words).toBe(696)
+    // SPEC §14.6: 695 words with friends' tasks; the cap is 700.
+    expect(words).toBe(695)
     expect(words).toBeLessThanOrEqual(700)
     for (const s of sections) for (const p of s.paragraphs) expect(p.length, p).toBeLessThanOrEqual(190)
   })
@@ -257,8 +262,8 @@ describe('help for a space’s own times', () => {
 
   it('stays within the limits', () => {
     const text = custom.flatMap((s) => [s.title, ...s.paragraphs]).join('\n')
-    // SPEC §12.12: 699 words on these times.
-    expect(text.split(/\s+/).filter(Boolean).length).toBe(699)
+    // SPEC §14.6: 698 words on these times.
+    expect(text.split(/\s+/).filter(Boolean).length).toBe(698)
     expect(text).not.toMatch(/['"]/)
     for (const s of custom) for (const p of s.paragraphs) expect(p.length, p).toBeLessThanOrEqual(190)
   })

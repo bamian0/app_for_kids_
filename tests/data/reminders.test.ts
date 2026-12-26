@@ -223,9 +223,9 @@ describe('reminders job, batch 2', () => {
     await scoresWritten(db, 's1', ['2026-10-05', '2026-10-12'])
     const push = fakePush()
     for (const iso of ['2026-10-12T18:17:00Z', '2026-10-14T18:17:00Z', '2026-10-16T09:17:00Z', '2026-10-16T20:17:00Z', '2026-10-17T09:17:00Z']) {
-      // Just the spaces, and the daytime query for changed stakes (the one window open): no week, no sent log. Plus
+      // Just the spaces, and the daytime queries for changed stakes and friends' tasks (the two windows open): no week, no sent log. Plus
       // the scores writer's marker for the last closed week (batch 3, SPEC §11.10), written already.
-      expect(await runReminders({ db, send: push.send, nowMs: at(iso), log: quiet })).toMatchObject({ windows: 1, reads: 3, sent: 0 })
+      expect(await runReminders({ db, send: push.send, nowMs: at(iso), log: quiet })).toMatchObject({ windows: 2, reads: 4, sent: 0 })
     }
     expect(push.sent).toEqual([])
   })

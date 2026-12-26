@@ -76,9 +76,9 @@ describe('the scores writer', () => {
     expect(await markers()).toEqual(['s1_2026-10-05_scores', 's2_2026-10-05_scores'])
 
     // The markers keep the next runs from writing again: one read per space (2 spaces, 2 markers, and each space's
-    // daytime query for changed stakes).
+    // daytime queries for changed stakes and friends' tasks).
     const before = (await data('scores/a'))!.updatedAt as Timestamp
-    expect(await runReminders({ db, send: noPush, nowMs: at('2026-10-14T13:17:00Z'), log: quiet })).toMatchObject({ errors: 0, rings: 0, stats: 0, reads: 6 })
+    expect(await runReminders({ db, send: noPush, nowMs: at('2026-10-14T13:17:00Z'), log: quiet })).toMatchObject({ errors: 0, rings: 0, stats: 0, reads: 8 })
     expect(((await data('scores/a'))!.updatedAt as Timestamp).isEqual(before)).toBe(true)
   })
 
@@ -280,7 +280,8 @@ describe('the check-in push', () => {
       expect(summary.errors).toBe(0)
       reads[name] = summary.reads
     }
-    // Wednesday night and day: the spaces (2), each space's scores marker; by day each space's changed-stakes query.
+    // Wednesday night and day: the spaces (2), each space's scores marker; by day each space's changed-stakes query
+    // and its friends' tasks.
     await run('night', '2026-10-14T02:17:00Z')
     await run('day', '2026-10-14T12:17:00Z')
     // Saturday 00:17 UTC: the week of Oct 12 has just closed: each space reads its marker, October's weeks so far
@@ -300,6 +301,6 @@ describe('the check-in push', () => {
     // devices and the week's check-ins. An hour later, only the keys (all sent or final by then).
     await run('sunday evening', '2026-10-18T17:17:00Z')
     await run('sunday later', '2026-10-18T18:17:00Z')
-    expect(reads).toEqual({ night: 4, day: 6, 'week close': 62, after: 4, 'sunday evening': 17, 'sunday later': 9 })
+    expect(reads).toEqual({ night: 4, day: 8, 'week close': 62, after: 4, 'sunday evening': 17, 'sunday later': 9 })
   })
 })

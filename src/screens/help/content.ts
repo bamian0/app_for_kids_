@@ -50,7 +50,7 @@ const points = (n: number) => `${n} ${n === 1 ? 'point' : 'points'}`
 
 /** When reminders come, as the profile's Notifications footer says it; the job sends these (SPEC §4, §9.11, §11.10). */
 export const REMINDER_TIMES =
-  'Monday evening if your list is empty, Wednesday evening if nothing is ticked yet, Thursday evening if tasks are still open, Friday to review, and when results are in. A space with its own times follows them, and you hear when a friend needs your OK or a deal ends. Shared goals remind you to check in as each week ends.'
+  'Monday evening if your list is empty, Wednesday evening if nothing is ticked yet, Thursday evening if tasks are still open, Friday to review, and when results are in. A space with its own times follows them, and you hear when a friend adds a task for you or needs your OK, and when a deal ends. Shared goals remind you to check in as each week ends.'
 
 /** The Help sheet, in the order a newcomer meets things. About three minutes of reading, at most. */
 export function helpSections(rules: HelpRules = RULES): HelpSection[] {
@@ -83,6 +83,7 @@ export function helpSections(rules: HelpRules = RULES): HelpSection[] {
         'From the lock on, the week counts, even if you leave. An empty list scores 0%.',
         `Tick tasks off as you finish them; everyone in the space sees your ticks. A task can have up to ${maxSteps} steps.`,
         `Until ${momentText(reviewOpen, hourCycle)} you can still add tasks. They can’t be changed, show the day you added them, and are reviewed ${isMidnight(reviewOpen) ? `on ${reviewDay} like` : 'with'} the rest.`,
+        'Friends can add tasks to your list; they count once you accept them.',
         'Each month can also have a list of bigger things: it locks with the second week’s list and counts as one extra week. You can add to it until reviews open.',
         'Can’t do a task for reasons outside your control? Cross it out with a reason before reviews open. You can undo that twice.',
       ],
@@ -108,7 +109,7 @@ export function helpSections(rules: HelpRules = RULES): HelpSection[] {
         'Your week’s score comes from your friends’ marks; if nobody reviews you, your own ticks count.',
         `Your month is the average of its weeks, minus ${points(latePenalty)} for each review you missed. A week belongs to the month its Friday falls in.`,
         'In a weekly deal, a paused or skipped week adds one more.',
-        'Nothing is paid in the app. Settle up in real life, then whoever was owed marks each one Settled.',
+        'Settle up in real life, then whoever was owed marks each one Settled.',
         'Anyone can ask to pause a week before its reviews open. If everyone says OK, it doesn’t count. One pause a month.',
         `Hit ${threshold}% several months in a row for streak rewards; a month under ${threshold}% starts it over.`,
       ],
@@ -120,8 +121,8 @@ export function helpSections(rules: HelpRules = RULES): HelpSection[] {
       paragraphs: [
         'Only you see this part, unless you show it on your profile.',
         'Turn on Generates revenue for a task (tap ⓘ) and enter what it pays. It’s earned when you tick it off.',
-        'Set your balance once, then add or remove money as it comes and goes. Earnings add to it.',
-        'Goals fill from the top with your balance. When one is funded, mark it as bought.',
+        'Set your balance once, then add or remove money. Earnings add to it.',
+        'Goals fill from the top with your balance. Mark funded ones as bought.',
       ],
     },
     {

@@ -6,9 +6,9 @@ import { AnimatePresence, motion } from 'motion/react'
 import { acceptOffer, declineOffer, offerTask, takeBackOffer, useAuth, useWeek } from '../../data/api.ts'
 import { newOfferTask, offeredBy, takingWeeks } from '../../domain/offers.ts'
 import { boundsFor } from '../../domain/schedule.ts'
-import { addWeeks, weekIdFor } from '../../domain/time.ts'
+import { formatWeekRange, weekIdFor } from '../../domain/time.ts'
 import type { Offer, Space, UID, WeekId } from '../../domain/types.ts'
-import { Avatar, Button, EmptyState, GlassButton, Icon, Row, Screen, Section, SegmentedControl, haptic, transitionFor, useAlert, useSheet, useToast } from '../../ui/index.ts'
+import { Avatar, Button, EmptyState, GlassButton, Icon, Row, Screen, Section, SegmentedControl, cx, haptic, transitionFor, useAlert, useSheet, useToast } from '../../ui/index.ts'
 import type { IconName } from '../../ui/index.ts'
 import { usePress } from '../../ui/press.ts'
 import { ErrorText, StepList, TaskBadge } from './Bits.tsx'
@@ -41,10 +41,10 @@ export function OfferRows({ children }: { children: ReactNode }) {
   return <AnimatePresence initial={false}>{children}</AnimatePresence>
 }
 
-function OfferBlock({ children, label }: { children: ReactNode; label: string }) {
+function OfferBlock({ children, label, steps }: { children: ReactNode; label: string; steps: boolean }) {
   return (
     <motion.div
-      className="tk-block tk-offer"
+      className={cx('tk-block tk-offer', steps && 'tk-block--steps')}
       role="group"
       aria-label={label}
       initial={{ height: 0, opacity: 0 }}
@@ -94,8 +94,8 @@ export function WaitingTask({ space, offer, profiles, onAccept }: { space: Space
   }
 
   return (
-    <OfferBlock label={`${offer.title}, from ${from}`}>
-      <div className="ui-row ui-row--subtitle tk-row">
+    <OfferBlock label={`${offer.title}, from ${from}`} steps={offer.steps.length > 0}>
+      <div className="ui-row ui-row--subtitle tk-row tk-offer__from">
         <span className="ui-row__leading">
           <Avatar name={person.name} color={person.color} photo={person.photo} size={30} />
         </span>
@@ -135,7 +135,7 @@ export function OfferedTask({ space, offer, profiles, me }: { space: Space; offe
   }
 
   return (
-    <OfferBlock label={`${offer.title}, ${line}`}>
+    <OfferBlock label={`${offer.title}, ${line}`} steps={offer.steps.length > 0}>
       <div className="ui-row ui-row--subtitle tk-row">
         <span className="ui-row__leading">
           <span className="tk-offer__open" aria-hidden />
@@ -242,6 +242,7 @@ export function OfferSheet({ space, to, name, weekId, close }: { space: Space; t
     }
   }
 
+  const weekName = (id: WeekId) => (id === thisWeek ? 'This Week' : 'Next Week')
   const bounds = boundsFor(space, week, week === doc?.id ? doc : null)
   const locks = deadlineText(bounds.lockAt, space.timezone, nowMs)
   const locked = nowMs >= bounds.lockAt
@@ -276,7 +277,7 @@ export function OfferSheet({ space, to, name, weekId, close }: { space: Space; t
         </div>
       </Section>
       <Section
-        bare
+        bare={taking.length > 1}
         header="Week"
         footer={
           week !== thisWeek
@@ -286,12 +287,11 @@ export function OfferSheet({ space, to, name, weekId, close }: { space: Space; t
               : `The list locks ${locks}.`
         }
       >
-        <SegmentedControl<WeekId>
-          aria-label="Week"
-          options={taking.map((id) => ({ value: id, label: id === thisWeek ? 'This Week' : id === addWeeks(thisWeek, 1) ? 'Next Week' : id }))}
-          value={week}
-          onChange={setPicked}
-        />
+        {taking.length > 1 ? (
+          <SegmentedControl<WeekId> aria-label="Week" options={taking.map((id) => ({ value: id, label: weekName(id) }))} value={week} onChange={setPicked} />
+        ) : (
+          <Row title={weekName(week)} detail={formatWeekRange(week)} />
+        )}
       </Section>
       <StepsSection draft={draft} />
     </Screen>

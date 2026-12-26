@@ -2603,11 +2603,12 @@ In `spaces/{id}`, after the deals block, which nothing above calls: read for mem
 - **Your list**: friends' tasks come first, each with their picture, "From Ben" and two round buttons, Decline and Accept. After the lock Accept asks first, because it's final.
 - **A friend's card**: the row **Add a Task for Lena**, in This Week and Next Week. Tasks waiting for Lena are listed there, in gray; yours open to **Take Back**.
 - **The sheet**: title, steps, This Week or Next Week when both can take it. "Lena sees it right away. It counts once Lena accepts it."
-- The space's card on the Spaces tab says "New task from Ben", and the tab has a badge with how many wait for you.
+- The space's card on the Spaces tab says "New task from Ben", and the tab has a badge with how many wait for you. Once this week takes no more, This Week has a row that leads to next week's list, where they wait.
+- Help says it in one line under Your week (695 words of 700).
 
 ### 14.7 Reminders
 
-A push, `offer`, between 9:00 and 21:00 local: "New task from Ben", "“Run 5 km” is waiting on your list in Film Club. It counts once you accept it." Several at once are one push. One key per offer (`${spaceId}_${by}@${at}_offer_${to}`). The job also deletes offers that no longer stand (14.2) or were declined two weeks ago.
+A push, `offer`, between 9:00 and 21:00 local, for a task made in the last 3 days that still waits: "New task from Ben", "“Run 5 km” is waiting on your list in Film Club. It counts once you accept it." Several at once are one push ("3 new tasks from Ben", "… from friends") that logs each of them, tagged by its newest task so a later push doesn't replace it. One key per offer (`${spaceId}_${by}@${at}_offer_${to}`). One query a space and run in those hours, only with two or more members. The job also deletes offers that no longer stand (14.2) or were declined two weeks ago, only as it read them, so a slot written anew meanwhile is left alone.
 
 ### 14.8 Deploy order and old clients
 

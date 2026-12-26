@@ -22,7 +22,7 @@ import { IANAZone } from 'luxon'
 import webpush from 'web-push'
 import { decodeTasks } from '../src/data/tasks.ts'
 import { dealClock, dealPeriodsToLoad, dealState, monthDealPeriod, weekDealPeriod } from '../src/domain/deals.ts'
-import { decodeCheckin, decodeDeal, decodeMemberStakes, decodeMonthResults, decodeScores, decodeSharedGoal, decodeSpaceExtras, decodeWeekExtras } from '../src/domain/decode.ts'
+import { decodeCheckin, decodeDeal, decodeMemberStakes, decodeMonthResults, decodeOffer, decodeScores, decodeSharedGoal, decodeSpaceExtras, decodeWeekExtras } from '../src/domain/decode.ts'
 import { boundsFor } from '../src/domain/schedule.ts'
 import { computeMonth, judgesOf, membersAt, monthEndsAt, monthEndsAtFor } from '../src/domain/scoring.ts'
 import { isGoalId } from '../src/domain/shared.ts'
@@ -39,6 +39,7 @@ import type {
   MonthlyData,
   MonthlyList,
   MonthResults,
+  Offer,
   Plan,
   Progress,
   Review,
@@ -55,11 +56,13 @@ import type {
 import {
   checkinCandidates,
   checkinGateOpen,
+  deadOffers,
   dealCandidates,
   dealHours,
   dueWindows,
   isMuted,
   isNudge,
+  offerCandidates,
   offsetToStore,
   planShared,
   planSpace,
@@ -88,6 +91,8 @@ const FOUR_WEEKS_S = 28 * 24 * 3600
 const DAY_MS = 24 * 3_600_000
 /** gRPC status of a create() on an existing doc. */
 const ALREADY_EXISTS = 6
+/** gRPC status of a delete() of a doc that changed since it was read. */
+const FAILED_PRECONDITION = 9
 
 export interface PushKeys {
   endpoint: string
@@ -198,6 +203,8 @@ export interface RunSummary {
   deals: number
   /** Deals it ended won, lost or off. */
   dealsEnded: number
+  /** Friends' tasks nobody could see any more, deleted (in a dry run: that would have been). */
+  offersCleared: number
   /** Docs read, as Firestore bills them: each doc fetched, one for a missing doc or an empty query. */
   reads: number
 }
@@ -452,7 +459,7 @@ export async function runReminders({
 }: RunOptions): Promise<RunSummary> {
   const summary: RunSummary = {
     spaces: 0, windows: 0, sent: 0, devices: 0, skipped: 0, expiredSubscriptions: 0, failedDeliveries: 0, skippedSpaces: 0, errors: 0, results: 0, reads: 0,
-    rings: 0, stats: 0, cleaned: 0, goals: 0, deals: 0, dealsEnded: 0,
+    rings: 0, stats: 0, cleaned: 0, goals: 0, deals: 0, dealsEnded: 0, offersCleared: 0,
   }
   /** The cutover recorded for this run (SPEC §12.3): given by main, or recorded below from the first deal; null while
    *  nothing is (no deal yet: the job runs this code before the ship); undefined when not given (the tests). */
@@ -1228,14 +1235,23 @@ export async function runReminders({
     const stakesOpen = stakesWindow(space, nowMs) !== null
     // The deal pushes, only in a space with deals, during its 09:00–21:00.
     const dealsOpen = space.hasDeals === true && dealHours(space, nowMs)
-    if (windows.length === 0 && !stakesOpen && !dealsOpen) return
-    summary.windows += windows.length + (stakesOpen ? 1 : 0) + (dealsOpen ? 1 : 0)
+    // Friends' tasks (SPEC §14.7), in the same hours; a failure here holds up nothing else.
+    const offersOpen = members.length > 1 && dealHours(space, nowMs)
+    if (windows.length === 0 && !stakesOpen && !dealsOpen && !offersOpen) return
+    summary.windows += windows.length + (stakesOpen ? 1 : 0) + (dealsOpen ? 1 : 0) + (offersOpen ? 1 : 0)
 
     // The sent log for every key these windows decide; `stakes` keys depend on the stakes docs, deal keys on the deals.
     const recentStakes = stakesOpen ? await load.stakesRecent() : undefined
     const candidates = recentStakes ? stakesCandidates(space, recentStakes, nowMs, cutoverOf(space)) : []
     const deals = dealsOpen ? { open: await load.dealsOpen(), recent: await load.dealsRecent() } : undefined
     const dealPushes = deals ? dealCandidates(space, deals.open, deals.recent, nowMs) : []
+    const offers = offersOpen
+      ? await loadOffers(space).catch((e: unknown) => {
+          summary.errors++
+          log(`space ${space.id} offers failed: ${message(e)}`)
+        })
+      : undefined
+    const offerPushes = offers ? offerCandidates(space, offers, nowMs) : []
     const read = new Set<string>()
     const sent = new Set<string>()
     const readSent = async (keys: string[]) => {
@@ -1244,7 +1260,7 @@ export async function runReminders({
       for (const snap of await readAll(fresh.map((key) => logRef(db, key)))) if (snap.exists) sent.add(snap.id)
     }
     const keysOf = (window: DueWindow, uid: UID) => windowKeys(space.id, window, uid)
-    await readSent([...windows.flatMap((w) => members.flatMap((uid) => keysOf(w, uid))), ...candidates.map((c) => c.key), ...dealPushes.map((c) => c.key)])
+    await readSent([...windows.flatMap((w) => members.flatMap((uid) => keysOf(w, uid))), ...candidates.map((c) => c.key), ...dealPushes.map((c) => c.key), ...offerPushes.map((c) => c.key)])
 
     // Load a window's data only if someone with a device is still waiting for it; for a nudge, only what those
     // people need.
@@ -1273,9 +1289,10 @@ export async function runReminders({
     const stakesWaiting = (await reachable([...new Set(candidates.filter((c) => !sent.has(c.key)).map((c) => c.friend))])).length > 0
     const dealsDue = dealPushes.filter((c) => !c.final && !sent.has(c.key))
     const dealsWaiting = (await reachable([...new Set(dealsDue.map((c) => c.to))])).length > 0
+    const offersWaiting = (await reachable([...new Set(offerPushes.filter((c) => !sent.has(c.key)).map((c) => c.offer.to))])).length > 0
     // Finals to log (a friend who agreed, a deal that no longer waits), so later runs don't decide them again.
     const dealFinals = dealPushes.some((c) => c.final && !sent.has(c.key))
-    if (need.size === 0 && lists.size === 0 && !named && !stakesWaiting && !dealsWaiting && !dealFinals) return
+    if (need.size === 0 && lists.size === 0 && !named && !stakesWaiting && !dealsWaiting && !dealFinals && !offersWaiting) return
 
     const weeks: Record<WeekId, WeekData> = {}
     const loads: Record<WeekId, WeekLoad> = {}
@@ -1290,6 +1307,7 @@ export async function runReminders({
     for (const monthId of lists) monthly[monthId] = await load.monthly(monthId)
     const input: SpaceInput = { space, weeks, stored, monthly, loads, dealsFrom: cutoverOf(space) }
     if (deals) input.deals = deals
+    if (offers) input.offers = offers
     if (verdict) {
       const frozen = await load.frozen(verdict)
       if (frozen) input.stakes = { [verdict]: frozen }
@@ -1301,12 +1319,12 @@ export async function runReminders({
     }
 
     // Windows that only the loaded docs open (stored times later than computed ones): their keys too.
-    const extra = planWindows(input, nowMs).filter((w) => w.kind !== 'stakes' && w.kind !== 'deal' && w.kind !== 'deal-end')
+    const extra = planWindows(input, nowMs).filter((w) => w.kind !== 'stakes' && w.kind !== 'deal' && w.kind !== 'deal-end' && w.kind !== 'offer')
     await readSent(extra.flatMap((w) => members.flatMap((uid) => keysOf(w, uid))))
 
     // Names for everything but the nudges. Period members too: someone who left after lock is still named as a
     // friend to review.
-    if (named || stakesWaiting || dealsWaiting) {
+    if (named || stakesWaiting || dealsWaiting || offersWaiting) {
       const periods = [...Object.values(weeks).map((w) => w.week), ...Object.values(monthly).map((m) => m.monthly)]
       // The people of the deals due (their person, their friends: a party who left is still named).
       const dealPeople = dealsDue.flatMap((c) => [c.deal.uid, ...c.deal.friends])
@@ -1320,6 +1338,33 @@ export async function runReminders({
       }
     }
     for (const reminder of plan.send) await deliver(reminder)
+  }
+
+  /**
+   * A space's friends' tasks (one query), after deleting those nobody can see any more (SPEC §14.2): someone in them
+   * left or joined again since, they're four weeks old, or were declined two weeks ago. Only as read: a slot its author
+   * has just written anew is left alone.
+   */
+  const loadOffers = async (space: Space): Promise<Offer[]> => {
+    const snap = await readQuery(db.collection(`spaces/${space.id}/offers`))
+    const offers = snap.docs.flatMap((d) => decodeOffer(d.id, d.data(), toMs) ?? [])
+    for (const { id } of deadOffers(space, offers, nowMs)) {
+      const doc = snap.docs.find((d) => d.id === id)
+      if (!doc) continue
+      if (dryRun) log(`[dry run] would delete ${doc.ref.path}`)
+      else {
+        const changed = await doc.ref.delete({ lastUpdateTime: doc.updateTime }).then(
+          () => false,
+          (e: unknown) => {
+            if (errorCode(e) === FAILED_PRECONDITION) return true
+            throw e
+          },
+        )
+        if (changed) continue
+      }
+      summary.offersCleared++
+    }
+    return offers
   }
 
   /** One goal's `checkin` pushes: the sent log of the members whose window is open now, then the week's check-ins

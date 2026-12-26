@@ -87,7 +87,7 @@ The scroll view plus nav bar. iOS 26 style: there is no opaque bar and no hairli
 ```
 
 ### `TabView` + `useTabBar()`
-UITabBarController: one `NavigationStack` per tab under an iOS 26 floating glass tab bar (a capsule above the home indicator, icon over a small label, the selected tab on a soft pill that springs between items).
+UITabBarController: one `NavigationStack` per tab under an iOS 26 floating glass tab bar (a capsule above the home indicator, icon over a small label, the selected tab on a soft pill). The pill is a lens (see Liquid motion): it lifts off to the tab you tap, and can be dragged along the bar.
 - Every tab's stack stays mounted, so screens, state and scroll positions survive switching; inactive tabs aren't drawn or reachable.
 - Tapping the selected tab pops its stack to the root, or at the root scrolls it to the top.
 - The bar slides away while the keyboard is up and while the active tab has a screen pushed on its root (like `hidesBottomBarWhenPushed`). Sheets and alerts cover it.
@@ -104,7 +104,7 @@ UITabBarController: one `NavigationStack` per tab under an iOS 26 floating glass
 const tabs = useTabBar()  // { selected, select } or null outside a TabView
 tabs?.select('goals')
 ```
-`TabBar` is the capsule alone (`items`, `selected`, `onSelect`, `hidden`).
+`TabBar` is the capsule alone (`items`, `selected`, `onSelect`, `hidden`). A tab's title has to be a string: the glass draws it a second time through CSS.
 
 ---
 
@@ -112,7 +112,8 @@ tabs?.select('goals')
 
 ### `Sheet` (declarative) and `useSheet()` (imperative)
 An iOS page sheet:
-- Card from the bottom with a grabber, `medium` / `large` detents, and drag to dismiss with velocity.
+- A card with a grabber, `medium` / `large` detents, and drag to dismiss with velocity.
+- Opened by a tap, it grows out of what was tapped (within 700 ms, no prop needed) and flows back into it when it's closed by a button, the dimmed area or Escape. Opened by anything else, dragged down, or with its source gone by then, it slides from and to the bottom.
 - When content is scrolled to the top, dragging down moves the sheet; at medium, dragging up expands it.
 - The app behind scales to ~0.92 with rounded corners and darkens. Stacked sheets push the one below back.
 - Dark mode uses the elevated palette automatically.
@@ -146,7 +147,7 @@ Children fill the sheet. Use `<Screen titleDisplay="inline">`, or a `<Navigation
 - Sheets size to the app shell, so while the keyboard is up they end at its top.
 
 ### Alerts: `useAlert()`, `Alert`, `ActionSheet`
-These are iOS 26 alerts: a centered glass card, left-aligned text, and capsule buttons. Two actions sit side by side with Cancel on the left; three or more stack. The action sheet is the classic bottom group with a separate Cancel.
+These are iOS 26 alerts: a centered glass card, left-aligned text, and capsule buttons. Two actions sit side by side with Cancel on the left; three or more stack. The action sheet is the classic bottom group with a separate Cancel. Like sheets, both flow out of what was tapped; the action sheet's Cancel parts from it like a second drop.
 
 ```tsx
 const { alert, confirm, actionSheet } = useAlert()
@@ -158,7 +159,7 @@ const choice = await actionSheet({ title: 'Invite', actions: [{ label: 'Share Li
 `DialogAction = { label, style?: 'default' | 'cancel' | 'destructive', preferred?: boolean, onPress?() }`. A `preferred` action gets a filled (label-colored) button. The declarative `<Alert open onClose title message actions />` and `<ActionSheet …/>` exist too.
 
 ### Banner: `useToast()`
-A top notification banner. It slides down and settles without a bounce, like an iOS notification (`springs.banner`), auto-dismisses after 3.2s, and can be swiped up.
+A top notification banner. A drop falls from the top edge and spreads into it, and it leaves the same way. It auto-dismisses after 3.2s, and can be swiped up.
 ```tsx
 const toast = useToast()
 toast('Copied')
@@ -214,7 +215,7 @@ All fields use 17px text so iOS never zooms on focus. `onChange` receives the **
 ```
 
 ### `Toggle`
-`<Toggle checked onChange={(v) => …} aria-label />`. It renders `<input type="checkbox" switch>`. Safari 17.4+ draws a native iOS switch (with haptics on iOS 18+), tinted graphite. Other browsers get a drawn iOS 26 switch.
+`<Toggle checked onChange={(v) => …} aria-label />`. It renders `<input type="checkbox" switch>`. Safari 17.4+ draws a native iOS switch (with haptics on iOS 18+), tinted graphite. Other browsers get a drawn iOS 26 switch, whose thumb turns to clear glass while it's held.
 
 ---
 
@@ -225,7 +226,7 @@ All fields use 17px text so iOS never zooms on focus. `onChange` receives the **
 - `size`: `'small'` (32), `'medium'` (44, the default), or `'large'` (52).
 - Other props: `fullWidth`, `loading` (spinner, width kept), `icon`, and all button attributes.
 
-Buttons press down to 0.965.
+Buttons swell under the finger (see Liquid motion).
 ```tsx
 <Button size="large" fullWidth loading={saving} onClick={create}>Create Space</Button>
 <Button variant="gray" size="small" icon="share">Share</Button>
@@ -233,11 +234,11 @@ Buttons press down to 0.965.
 
 ### `GlassButton` / `GlassSurface`
 Liquid Glass material: backdrop blur and saturation, a rim light, and a static specular highlight. On desktop the highlight follows the mouse within the element (set per element, so it never restyles the page). There is no device tilt: it cost an iOS motion-permission prompt and a full-page restyle per sensor event. `requestMotionPermission()` is deprecated, does nothing and resolves `false`; delete calls to it. Under Reduce Transparency the material is solid.
-- `GlassButton`: a bar or toolbar button. Without children it is a 44px circle (pass `aria-label`). Props: `icon`, `size: 'small' | 'regular' | 'large'`, `prominent` (label-tinted, for Done/Save; gray with a gray glyph when `disabled`). It swells slightly when pressed.
+- `GlassButton`: a bar or toolbar button. Without children it is a 44px circle (pass `aria-label`). Props: `icon`, `size: 'small' | 'regular' | 'large'`, `prominent` (label-tinted, for Done/Save; gray with a gray glyph when `disabled`). It swells when pressed, and forms with a small spring when its bar appears.
 - `GlassSurface`: a floating panel. Props: `radius`, `interactive`, `as`. Keep only a few per screen.
 
 ### `SegmentedControl`
-A capsule track with a spring-sliding thumb.
+A capsule track whose thumb is a lens: tap an option, or drag to it. Labels are strings.
 ```tsx
 <SegmentedControl options={[{ value: 'this', label: 'This Week' }, { value: 'next', label: 'Next Week' }]} value={tab} onChange={setTab} />
 ```
@@ -251,7 +252,7 @@ The Friday review control: **Done (1) / Half (0.5) / Not done (0)**. `value: Mar
 `choices="vote"` turns it into the vote on a crossed-out task (SPEC §10.4): two segments, **Fair, Skip It** (`'fair'`, a white thumb) and **Not Done** (0, red), with the same look, motion and 44pt targets. `value` and `onChange` take a `ReviewMark` (`0 | 0.5 | 1 | 'fair'`).
 
 ### `CheckCircle`
-Reminders-style. Checking it fills the circle, draws the checkmark, sweeps a prism glint, pulses an iridescent ring, gives a spring bounce, and plays a haptic. Props: `checked`, `onChange(next)`, `size` (default 24; the hit target is always 44), `disabled`, `aria-label`. Wrap the row in `Shimmer` for the full-row sweep.
+Reminders-style. Checking it fills the circle like a glass, draws the checkmark, sweeps a prism glint, pulses an iridescent ring, wobbles, and plays a haptic. `LiquidFill full` is the liquid alone, for a round, positioned parent of your own. Props: `checked`, `onChange(next)`, `size` (default 24; the hit target is always 44), `disabled`, `aria-label`. Wrap the row in `Shimmer` for the full-row sweep.
 
 ---
 
@@ -294,8 +295,15 @@ Reminders-style. Checking it fills the circle, draws the checkmark, sweeps a pri
 
 Names: chevronLeft, chevronRight, chevronDown, plus, minus, xmark, checkmark, person, person2, personPlus, gear, bell, bellSlash, lock, lockOpen, share, ellipsis, link, calendar, trophy, flame, clock, arrowUpRight, trash, info, addToHomeScreen, copy, envelope, signOut, listBullet, pencil, sparkles, halfCircle, xmarkCircleFill, checkmarkCircleFill, chevronUp, arrowUp, arrowDown, plusCircle, minusCircle, squareStack, chartBar, target, banknote, listIndent, bag, pause, undo, handshake, questionmark. `iconNames` lists them; `IconName` is the type.
 
+## Liquid motion
+`liquid.ts` and `Lens.tsx` (SPEC §16). Nothing to call for the components above; for your own:
+- **A press.** `UIProvider` listens for presses on `Button`, `GlassButton`, alert buttons and anything with **`data-liquid`**: it swells by the same few points on every side, leans after the finger, wobbles back, and gets `data-lit` with `--press-x` / `--press-y` while held (the light under the finger). `data-liquid="sink"` is for cards: they give way instead. It uses the CSS properties `scale` and `translate`, so an element's own `transform` stays its own; give it no `:active` transform besides. Rows keep their highlight and don't swell.
+- **A lens.** `useLens({ count, index, onPick, reach, … })` with `<LensGlass lens>`, for a row of equally wide places: see `SegmentedControl` for the smallest use. What a place shows sits in an element with `data-face` (it's cut away under the glass), and the glass draws the row again with `<LensText>` for the words, so nothing is read or found twice.
+- **Where things flow from.** `sourceNow()` is what was tapped a moment ago, or null; `flow(from, to, t)` is the box in between.
+- Springs are `spring()`, `move(s, LIQUID.land, dt)` and `settled(s, near)`, run by `animateFrames(tick)`. They only move, scale and clip, so frames need no layout, and nothing runs at rest. With Reduce Motion on, only the light stays.
+
 ## Motion, haptics, accessibility
-- `springs.navigation | sheet | snappy | banner | bouncy` are motion spring options (`banner` settles with no visible bounce; `bouncy` is only for check-offs and badges): `<motion.div transition={springs.snappy} />`. `transitionFor(name)` returns a short fade instead when the user prefers reduced motion.
+- `springs.navigation | sheet | liquid | snappy | banner | bouncy` are motion spring options (`liquid` is for things that open; `banner` settles with no visible bounce; `bouncy` is only for check-offs and badges): `<motion.div transition={springs.snappy} />`. `transitionFor(name)` returns a short fade instead when the user prefers reduced motion.
 - `usePrefersReducedMotion()` and `usePrefersReducedTransparency()` are live hooks; `prefersReducedMotion()` is the one-shot version. All components already respect both preferences: crossfades instead of slides, no sweeps, solid materials.
 - `haptic()` plays a light tap: iOS 18+ through a hidden native switch, Android through vibrate. Call it from a tap handler. `CheckCircle`, `MarkPicker` and `SegmentedControl` already call it.
-- Only transform and opacity animate. Backdrop blurs are limited to bars, glass buttons and modals.
+- Only transforms, clips and opacity animate (and the box of a leaf: a banner's glass). Backdrop blurs are limited to bars, glass buttons and modals.

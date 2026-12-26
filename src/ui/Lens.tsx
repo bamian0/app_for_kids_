@@ -75,6 +75,8 @@ const GLASS_AT = 0.45
 const EDGE_ZOOM = 0.74
 /** A finger moves this far before it's a drag. */
 const DRAG_PX = 6
+/** And this far up or down before it's a scroll, or a sheet on its way out. */
+const LEAVE_PX = 10
 const HOLD_MS = 350
 
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v))
@@ -270,6 +272,13 @@ export function useLens(options: LensOptions): Lens {
     }, 120)
   }
 
+  /** Nothing is picked, and it goes back at once. */
+  const cancel = () => {
+    letGo()
+    const m = model.current
+    if (m.stop) m.pos.to = Math.max(0, latest.current.index)
+  }
+
   const handlers: Lens['handlers'] = {
     onPointerDown(e) {
       if (disabled || press.current || !e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0) || prefersReducedMotion()) return
@@ -281,9 +290,11 @@ export function useLens(options: LensOptions): Lens {
     onPointerMove(e) {
       const p = press.current
       if (!p || p.id !== e.pointerId) return
-      const dx = e.clientX - p.x
       if (!p.dragged) {
-        if (Math.abs(dx) < DRAG_PX || Math.abs(dx) < Math.abs(e.clientY - p.y)) return
+        const dx = Math.abs(e.clientX - p.x)
+        const dy = Math.abs(e.clientY - p.y)
+        if (dy > LEAVE_PX && dy > dx) return cancel()
+        if (dx < DRAG_PX || dx < dy) return
         if (p.timer) {
           window.clearTimeout(p.timer)
           lift()
@@ -317,10 +328,7 @@ export function useLens(options: LensOptions): Lens {
       letGo()
     },
     onPointerCancel(e) {
-      if (press.current?.id !== e.pointerId) return
-      letGo()
-      const m = model.current
-      if (m.stop) m.pos.to = Math.max(0, latest.current.index)
+      if (press.current?.id === e.pointerId) cancel()
     },
   }
 

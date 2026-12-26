@@ -88,8 +88,8 @@ export function animateFrames(tick: Tick): () => void {
 
 /** Glass swells under the finger, leans after it, and wobbles back when you let go. */
 const PRESSABLE = '.ui-button, .ui-glass-button, .ui-alert__button, .ui-actionsheet__cancel, [data-liquid]'
-/** A touch that turns into a scroll shouldn't light things up on its way. */
-const TOUCH_DELAY_MS = 35
+/** In a page that scrolls, a touch may be the start of that, and shouldn't set things off on its way. */
+const SCROLL_DELAY_MS = 80
 /** How far past its edge the finger still holds it. */
 const HOLD_PX = 44
 
@@ -212,8 +212,8 @@ export function attachLiquid(root: Document): () => void {
     pointer = e.pointerId
     start = { x: e.clientX, y: e.clientY }
     light(target, e.clientX, e.clientY)
-    if (e.pointerType === 'mouse') begin()
-    else timer = window.setTimeout(begin, TOUCH_DELAY_MS)
+    if (e.pointerType === 'mouse' || !target.closest('.ui-screen__scroll')) begin()
+    else timer = window.setTimeout(begin, SCROLL_DELAY_MS)
   }
   const moved = (e: PointerEvent) => {
     if (e.pointerId !== pointer || !el) return

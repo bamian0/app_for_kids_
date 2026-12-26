@@ -518,6 +518,7 @@ function PersonScreen({ name, color }: { name: string; color: string }) {
 function SheetDemo({ close }: { close: () => void }) {
   const [checked, setChecked] = useState<Record<string, boolean>>({})
   const [title, setTitle] = useState('')
+  const [every, setEvery] = useState<'once' | 'week' | 'month'>('once')
   const toast = useToast()
   return (
     <Screen
@@ -528,6 +529,18 @@ function SheetDemo({ close }: { close: () => void }) {
     >
       <Section footer="Saves on blur. Type, then drag the sheet down: the save still runs.">
         <TextFieldRow label="Title" value={title} onChange={setTitle} placeholder="Type, then drag down" onBlur={() => title && toast(`Saved: ${title}`)} />
+        <div className="g-pad">
+          <SegmentedControl
+            aria-label="Repeat"
+            options={[
+              { value: 'once', label: 'Once' },
+              { value: 'week', label: 'Every Week' },
+              { value: 'month', label: 'Monthly' },
+            ]}
+            value={every}
+            onChange={setEvery}
+          />
+        </div>
       </Section>
       <Section header="Plan" footer="Drag the grabber up for the large detent, or down to dismiss.">
         {TASKS.map((t) => (

@@ -267,7 +267,7 @@ Known limits:
 "As Apple as possible."
 - **Type**: the system font stack (`-apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui`), large titles 34/41 bold, body 17/22.
 - **Colors**: iOS semantic colors with light/dark variants (systemGroupedBackground, secondarySystemGroupedBackground, label, secondaryLabel, separator, systemGray 1–6), inset-grouped lists, and iOS 26 bars: floating glass buttons over a soft scroll edge (content under the bar blurs and fades into the page color; no opaque bar, no hairline). The accent is graphite gray, not blue.
-- **Motion**: spring physics, iOS push/pop with parallax, sheets with a grabber, press-down scale on tappables. Respect `prefers-reduced-motion` and `prefers-reduced-transparency`.
+- **Motion**: spring physics, iOS push/pop with parallax, sheets with a grabber, and since December 26, 2026 liquid glass (§16): what you press swells, thumbs are lenses, what opens flows out of what you tapped. Respect `prefers-reduced-motion` and `prefers-reduced-transparency`.
 - **Iridescence**: a pastel prism (peach, rose, lilac, periwinkle, sky, a hint of gold; never green or olive), as a Siri-style edge glow and specular sheen, used **sparingly**: completing a task (brief shimmer), the Friday reveal, the month verdict, and the ≥90% score ring. Never as a constant background.
 - **Layout**: safe-area insets, `viewport-fit=cover`, 44pt minimum hit targets, light + dark mode. While the on-screen keyboard is up, the app shell ends at its top (bars stay on screen, the focused field is scrolled into view). No motion-permission prompts: the glass highlight is static on touch devices.
 
@@ -2381,7 +2381,7 @@ Asked for by the owner on December 16, 2026 ("health oriented goal … training 
 **The owner's four answers (December 24, 2026)** to the questions the draft asked:
 1. Private, and "you can share your health data only with friends you approve to see it" (§13.4).
 2. Training, water and low sugar may tick tasks in Spaces, task by task. Calories never (§13.8).
-3. A built-in food list plus your own foods. No barcode scanner yet (§13.6).
+3. A built-in food list plus your own foods. No barcode scanner yet (§13.6; it came two days later, §15).
 4. Only added sugar counts, "lower the limit to around 20g and push for a low processed sugar diet" (§13.7).
 
 Settled without asking: metric only (kg, km, ml, g); no nudges through the day (the job runs too rarely, and it would have to read private data); one workout a day, with room for extra exercises; no Apple Health (§13.16).
@@ -2468,7 +2468,9 @@ function seesHealth(uid, food)     // 2 reads
 
 ### 13.6 Foods (`src/data/foods.json`)
 
-411 everyday foods in household portions, in a chunk of their own that a deploy only re-downloads when the list changed (not loaded on demand: an app left open would lose it with the next deploy). Calories and all sugar come from the USDA's FNDDS 2021-2023, counted sugar from its Food Patterns Equivalents Database (added sugars, 4.2 g per teaspoon equivalent; honey and syrups are in it) plus all the sugar of juice, which it lists as fruit but the WHO counts. Whole fruit, vegetables, plain milk and yogurt come out as none. FoodData Central is in the public domain (CC0 1.0); the health help names it as the source.
+*(§15 grew the list to 1,663 foods and added the ways to find one that isn't in it. This is about its everyday part.)*
+
+649 everyday foods (411 at first) in household portions, in a chunk of their own that a deploy only re-downloads when the list changed (not loaded on demand: an app left open would lose it with the next deploy). Calories and all sugar come from the USDA's FNDDS 2021-2023, counted sugar from its Food Patterns Equivalents Database (added sugars, 4.2 g per teaspoon equivalent; honey and syrups are in it) plus all the sugar of juice, which it lists as fruit but the WHO counts. Whole fruit, vegetables, plain milk and yogurt come out as none. FoodData Central is in the public domain (CC0 1.0); the health help names it as the source.
 
 - `tools/foods/picks.txt` lists every food with its portion, USDA code, search words and swaps; `tools/foods/build.py` writes the JSON. 25 foods are entered by hand, each with its reason in the file (the USDA has no such food, or its number is far from the labels: baklava, brioche, frozen yogurt, ice cream bars).
 - Every food with 8 g or more of counted sugar has one or two **swaps** with at least 40% less (tested). Water comes before diet soda: the WHO advises against sweeteners for weight control.
@@ -2618,3 +2620,74 @@ Rules first, then the app. Old clients don't show offers; an accepted task looks
 
 - Weekly lists only. A month's list closes early and most people have none; the same doc could carry a month later.
 - A push comes with the reminders job, so within an hour or so at best (§12.16), not at once.
+
+## 15. Foods: a bigger list, online search and the scanner
+
+Asked for by the owner on December 26, 2026 ("a bigger list of foods … with a lot of mainstream restaurants meals added, plus supermarket foods from Moldova and stuff like this"). The owner's answer to how: **Search and scan**, through Open Food Facts, on top of a bigger built-in list. They were told that what's typed or scanned goes there, without a name.
+
+### 15.1 The list (`src/data/foods.json`, 1,663 foods)
+
+| part | foods | where the numbers come from |
+|---|---|---|
+| everyday foods | 649 | the USDA (§13.6) |
+| what restaurants serve | 292, 17 chains | each chain's own published tables, or the USDA's measurements in its restaurants |
+| dishes of Moldova and around it | 88 | worked out from common recipes: nobody publishes numbers, Andy's Pizza and La Plăcinte neither. A cook heavier on the oil makes them 10–20% more |
+| supermarket products | 634 | Open Food Facts: everything made in Moldova (barcodes from 484) whose numbers can be right, and picked products from elsewhere |
+
+- `Food` gains `brand` (the chain or the maker; `fullName` puts it in front, "McDonald’s Big Mac"), `local`, and the id `off<barcode>` for a product.
+- Some chains only publish American numbers; a European portion can differ by about 10%.
+- **Counted sugar** where a table or a label gives only the total: what the food has by itself doesn't count (the milk's, the vegetables'), the rest does. For products `src/domain/products.ts` decides by the kind of food: its own sugar per 100 g, and whether all of it counts (juice, honey, oat drinks). The label's "no added sugar" and its ingredients come first.
+- Sources, corrections and how to rebuild it: `tools/foods/` (`build.py`, `products.ts`). The part from Open Food Facts is under the Open Database License, as is `products.txt`; the app names it wherever such a food is shown, and in the health help.
+
+### 15.2 Finding one
+
+- Add Food before you type: your usuals, ideas without added sugar for the hour, **Browse** (Everyday Foods, Moldovan Dishes, Restaurants by chain, Supermarket by kind), and **Scan a Barcode**.
+- Typing searches the list by name, brand and other words, in Romanian, Russian and English, without accents ("молоко" finds Lapte). Under the results, **Search Online for “…”**.
+- **Online** (`searchProducts`): two searches of `search.openfoodfacts.org` at once, products sold in Moldova, Romania and Ukraine first, then the rest of the world. The same product under several barcodes shows once. A product whose numbers are missing opens "Add Your Own Food" with what is known.
+- **The scanner** (`scan.ts`): the camera, a photo, or the number typed in. ZXing compiled to WebAssembly (zxing-wasm, MIT) reads it on the phone, from the app's own files, loaded the first time the scanner opens (419 kB). No picture leaves the phone. The number is looked up in your own foods, then the list, then at Open Food Facts.
+- `readProduct` drops numbers that can't be right (calories that don't match the fats, carbs and protein; more sugar than carbs) and reads kJ typed in as kcal. Such a product counts as one without numbers.
+
+### 15.3 Data and privacy
+
+- A food found online is logged like any other: the entry holds its name and numbers (§13.2). Saving it, or correcting its numbers, makes one of your own foods with the id `b<barcode>`, so there's one copy of a product and the scanner finds yours first. No change to the rules.
+- Requests carry the words or the barcode and nothing else: no account, no cookies, no referrer. Nothing is sent while you only type; Search Online or a scan is what asks.
+- Offline, or when Open Food Facts doesn't answer within 12 seconds, the list and your own foods still work, and the sheet says so.
+
+### 15.4 Known limits
+
+- Many products tagged for Moldova at Open Food Facts have no numbers yet. People can add them there; until then "Add Your Own Food" takes them once from the label.
+- Its search has no accents for the words people type without them; the list's own words and brands are used to put them back (`accentsOf`).
+- On iPhone the camera asks for permission every time a web app is opened anew. That's Safari's rule.
+
+## 16. Liquid motion
+
+Asked for by the owner on December 26, 2026: "I also want new animations, like liquid glass for everything". What iOS 26 does, as far as a web app on an iPhone can. At rest every screen looks as before.
+
+### 16.1 What moves
+
+- **What you press** (buttons, glass buttons, round buttons, chips, the avatar): swells by the same few points on every side whatever its size, a light comes up under the finger, it leans after the finger, and wobbles back when it's let go. Cards give way instead. List rows keep the iOS highlight.
+- **The tab bar, segmented controls, the marks**: the thumb is a lens. Touched, it lifts off as clear glass that magnifies what's under it; it can be dragged from place to place with a tick at each, stretches with its speed, and lands. Dragged past an end, the whole bar gives a little.
+- **Sheets, alerts, action sheets** grow out of what was tapped, wide before tall like a drop on a table, and flow back into it. A sheet that's thrown away falls; one that nothing tapped opened slides up as before.
+- **Banners** fall as a drop from the top edge and spread.
+- **Check circles and the steps ring** fill up like a glass and drain.
+- **Bar buttons** form with a small spring as their screen comes in. The drawn switch (not iOS, which has its own) turns to clear glass while held.
+- **Pages** keep the iOS push and pop.
+
+### 16.2 How (`src/ui/liquid.ts`, `src/ui/Lens.tsx`)
+
+- Springs keep their speed when they get somewhere new to go, so a second tap or a finger in the middle of it never jumps. They're solved, not stepped: 60 and 120 Hz take the same path. One clock runs all of them and stops when everything is at rest.
+- Only transforms, clips and opacity change, so a frame needs no layout. Measured on the gallery, at 3x: 2–4 ms of main-thread work a frame for a press, a drag or a banner, 5–7 ms for a sheet, nothing at rest.
+- Presses are one listener on the document. It sets the CSS properties `scale` and `translate`, which leave an element's own `transform` alone, and removes them when it's done.
+- The lens draws the row a second time, larger, inside the glass, and cuts the row away underneath it. That copy exists only while something moves, is hidden from VoiceOver, and its words are drawn by CSS, so nothing is read or found twice.
+- A plain tap stays the button's own click. A drag, or a hold longer than 350 ms, picks when it's let go, and the click a browser may send after it is swallowed. A finger that goes up or down is scrolling, or dragging the sheet it's in: nothing is picked. In a page that scrolls, touches wait 70–80 ms before anything moves; bars and toolbars answer at once.
+- **Reduce Motion**: none of it, only the light under the finger. **Reduce Transparency**: solid materials as before.
+
+### 16.3 Known limits
+
+- Real refraction isn't possible: Safari can't bend what's behind an element. The lens gets there by drawing its contents twice, which works for a row of labels but not for a page scrolling under a bar.
+- Banners can't come out of the Dynamic Island: the web app begins below the status bar.
+- Tested in Chromium with touches; not on an iPhone.
+
+### 16.4 Decided against
+
+The tab bar shrinking on scroll, "gooey" filters that melt shapes together (they blur text and cost too much), ripples in lists, a new page transition.

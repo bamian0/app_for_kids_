@@ -127,6 +127,35 @@ test.describe('the pickers', () => {
     await expect.poll(() => traces(page)).toEqual([])
   })
 
+  test('leave a sheet alone that is dragged by one of them', async ({ page }) => {
+    const touch = await finger(page)
+    const row = page.getByRole('button', { name: 'Sheet (medium + large)' })
+    await row.evaluate((el) => el.scrollIntoView({ block: 'center' }))
+    await row.tap()
+    const dialog = page.getByRole('dialog')
+    const repeat = dialog.getByRole('radiogroup', { name: 'Repeat' })
+    await expect.poll(() => dialog.evaluate((el) => Math.round(el.getBoundingClientRect().top))).toBe(422)
+    // Slowly, so it was held long enough to pick by itself, and back up again before it's let go.
+    const at = await middle(repeat.getByRole('radio', { name: 'Monthly' }))
+    await touch.down(at.x, at.y)
+    await page.waitForTimeout(120)
+    await touch.drag(at, { x: at.x, y: at.y + 90 }, 500)
+    expect(await dialog.evaluate((el) => el.getBoundingClientRect().top)).toBeGreaterThan(480)
+    await touch.drag({ x: at.x, y: at.y + 90 }, at, 300)
+    await touch.up()
+    await expect.poll(() => dialog.evaluate((el) => Math.round(el.getBoundingClientRect().top))).toBe(422)
+    await expect(repeat.getByRole('radio', { name: 'Once' })).toHaveAttribute('aria-checked', 'true')
+    // And along it, the sheet stays where it is.
+    const once = await middle(repeat.getByRole('radio', { name: 'Once' }))
+    await touch.down(once.x, once.y)
+    await touch.drag(once, at)
+    expect(await dialog.evaluate((el) => Math.round(el.getBoundingClientRect().top))).toBe(422)
+    await touch.up()
+    await expect(repeat.getByRole('radio', { name: 'Monthly' })).toHaveAttribute('aria-checked', 'true')
+    await expect(lens(page)).toHaveCount(0)
+    await expect.poll(() => traces(page)).toEqual([])
+  })
+
   test('a mark that has none yet comes up where it is tapped', async ({ page }) => {
     const none = page.locator('.ui-mark:not([data-mark])').first()
     const label = await none.getAttribute('aria-label')

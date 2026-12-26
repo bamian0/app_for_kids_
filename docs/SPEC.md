@@ -2671,7 +2671,7 @@ Asked for by the owner on December 26, 2026: "I also want new animations, like l
 - **Banners** fall as a drop from the top edge and spread.
 - **Check circles and the steps ring** fill up like a glass and drain.
 - **Bar buttons** form with a small spring as their screen comes in. The drawn switch (not iOS, which has its own) turns to clear glass while held.
-- **Pages** keep the iOS push and pop.
+- **Pages** keep the iOS push and pop. Going back, the page underneath takes taps once the one on top of it is 97% gone (about a third of a second), not when its spring has come to rest; a sheet on its way out ends when nobody can see it any more.
 
 ### 16.2 How (`src/ui/liquid.ts`, `src/ui/Lens.tsx`)
 
@@ -2679,7 +2679,7 @@ Asked for by the owner on December 26, 2026: "I also want new animations, like l
 - Only transforms, clips and opacity change, so a frame needs no layout. Measured on the gallery, at 3x: 2–4 ms of main-thread work a frame for a press, a drag or a banner, 5–7 ms for a sheet, nothing at rest.
 - Presses are one listener on the document. It sets the CSS properties `scale` and `translate`, which leave an element's own `transform` alone, and removes them when it's done.
 - The lens draws the row a second time, larger, inside the glass, and cuts the row away underneath it. That copy exists only while something moves, is hidden from VoiceOver, and its words are drawn by CSS, so nothing is read or found twice. Meanwhile the row itself shows no picked place, and the pill takes the colours of its next one (black for Done, red for Not done) while it's all glass.
-- A plain tap stays the button's own click. A drag, or a hold longer than 350 ms, picks when it's let go, and the click a browser may send after it is swallowed. A finger that goes up or down is scrolling, or dragging the sheet it's in: nothing is picked. In a page that scrolls, touches wait 70–80 ms before anything moves; bars and toolbars answer at once.
+- A plain tap stays the button's own click. A drag, or a hold longer than 350 ms, picks when it's let go, and the click a browser may send after it is swallowed (`swallowClick` in `press.ts`, also after a swipe back): only that one, a new press always counts, however soon it comes. A finger that goes up or down is scrolling, or dragging the sheet it's in: nothing is picked. In a page that scrolls, touches wait 70–80 ms before anything moves; bars and toolbars answer at once.
 - **Reduce Motion**: none of it, only the light under the finger. **Reduce Transparency**: solid materials as before.
 
 ### 16.3 Known limits

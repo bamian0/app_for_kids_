@@ -5,7 +5,7 @@ import type { PointerEvent as ReactPointerEvent, ReactNode } from 'react'
 import { animate } from 'motion/react'
 import { blurFocusedField } from './keyboard.ts'
 import { createVelocityTracker, prefersReducedMotion, springs } from './motion.ts'
-import { cx } from './press.ts'
+import { cx, swallowClick } from './press.ts'
 import './nav.css'
 
 export interface PushOptions {
@@ -69,6 +69,17 @@ type Pending = 'push' | 'settle' | 'popTo' | null
 
 const EDGE_WIDTH = 24
 const PARALLAX = 0.3
+/** A page this far out is as good as gone: its spring still creeps on for a third of a second, but taps are for the one
+ *  under it by then. */
+const GONE = 0.97
+
+/** (React sets the same once the page is really gone.) */
+function shut(page: HTMLElement, off: boolean) {
+  if (page.inert === off) return
+  page.inert = off
+  if (off) page.setAttribute('aria-hidden', 'true')
+  else page.removeAttribute('aria-hidden')
+}
 
 export interface NavigationStackProps {
   root: ReactNode
@@ -82,6 +93,11 @@ export function NavigationStack({ root, rootTitle, className }: NavigationStackP
   const [titles, setTitles] = useState<Record<number, string>>({})
   // A pop is under way (its animation running, or a swipe let go past the point of no return).
   const [popping, setPopping] = useState(false)
+  const leaving = useRef(false)
+  const setLeaving = useCallback((v: boolean) => {
+    leaving.current = v
+    setPopping(v)
+  }, [])
   const entriesRef = useRef(entries)
   entriesRef.current = entries
 
@@ -98,11 +114,13 @@ export function NavigationStack({ root, rootTitle, className }: NavigationStackP
     const list = entriesRef.current
     const width = container.current?.clientWidth ?? window.innerWidth
     const top = list.length - 1
+    const gone = leaving.current && p > GONE
     list.forEach((entry, i) => {
       const el = pageEls.current.get(entry.key)
       const dim = dimEls.current.get(entry.key)
       if (!el) return
       if (i === top) {
+        shut(el, gone)
         el.style.visibility = 'visible'
         if (fade.current) {
           el.style.transform = ''
@@ -112,6 +130,7 @@ export function NavigationStack({ root, rootTitle, className }: NavigationStackP
           el.style.transform = p === 0 ? '' : `translate3d(${p * width}px,0,0)`
         }
       } else if (i === top - 1) {
+        shut(el, !gone)
         el.style.visibility = 'visible'
         el.style.opacity = ''
         el.style.transform = fade.current ? '' : `translate3d(${-(1 - p) * PARALLAX * width}px,0,0)`
@@ -166,9 +185,9 @@ export function NavigationStack({ root, rootTitle, className }: NavigationStackP
 
   const commitPop = useCallback(() => {
     pending.current = 'settle'
-    setPopping(false)
+    setLeaving(false)
     setEntries((list) => (list.length > 1 ? list.slice(0, -1) : list))
-  }, [])
+  }, [setLeaving])
 
   const push = useCallback(
     (element: ReactNode, options?: PushOptions) => {
@@ -185,9 +204,9 @@ export function NavigationStack({ root, rootTitle, className }: NavigationStackP
     settleNow()
     if (entriesRef.current.length < 2) return
     fade.current = prefersReducedMotion()
-    setPopping(true)
+    setLeaving(true)
     animateTo(1, 0, commitPop)
-  }, [animateTo, commitPop, settleNow])
+  }, [animateTo, commitPop, setLeaving, settleNow])
 
   const popTo = useCallback(
     (depth: number) => {
@@ -196,7 +215,7 @@ export function NavigationStack({ root, rootTitle, className }: NavigationStackP
       const kept = Math.max(0, depth) + 1
       if (list.length <= kept) return
       fade.current = prefersReducedMotion()
-      setPopping(true)
+      setLeaving(true)
       if (list.length === kept + 1) {
         animateTo(1, 0, commitPop)
         return
@@ -205,7 +224,7 @@ export function NavigationStack({ root, rootTitle, className }: NavigationStackP
       pending.current = 'popTo'
       setEntries([...list.slice(0, kept), list[list.length - 1]])
     },
-    [animateTo, commitPop, settleNow],
+    [animateTo, commitPop, setLeaving, settleNow],
   )
   const popToRoot = useCallback(() => popTo(0), [popTo])
 
@@ -259,7 +278,7 @@ export function NavigationStack({ root, rootTitle, className }: NavigationStackP
       anim.current?.stop()
       anim.current = null
       // A pop caught mid-way by the finger is no longer a pop until it is let go.
-      setPopping(false)
+      setLeaving(false)
       fade.current = false
       g.p0 = progress.current
       g.x0 = e.clientX
@@ -279,13 +298,13 @@ export function NavigationStack({ root, rootTitle, className }: NavigationStackP
     gesture.current = null
     if (!g.started) return
     delete e.currentTarget.dataset.swiping
-    swallowNextClick()
+    swallowClick()
     const width = e.currentTarget.clientWidth
     const v = tracker.current.velocity() / width
     const p = progress.current
     const commit = !cancelled && (v > 0.9 || (p > 0.5 && v > -0.4))
     if (commit) {
-      setPopping(true)
+      setLeaving(true)
       animateTo(1, Math.max(v, 0), commitPop)
     } else animateTo(0, Math.min(v, 0))
   }
@@ -365,13 +384,4 @@ function NavPage({ entryKey, index, isTop, backTitle, setTitleFor, pop, pageRef,
       </div>
     </PageContext.Provider>
   )
-}
-
-function swallowNextClick() {
-  const handler = (e: Event) => {
-    e.stopPropagation()
-    e.preventDefault()
-  }
-  window.addEventListener('click', handler, { capture: true, once: true })
-  window.setTimeout(() => window.removeEventListener('click', handler, { capture: true }), 80)
 }

@@ -7,10 +7,11 @@
 // reads a tab twice.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { PointerEvent as ReactPointerEvent, ReactNode, RefObject } from 'react'
-import { haptic, isHaptic } from './haptics.ts'
+import { haptic } from './haptics.ts'
 import { LIQUID, animateFrames, lean, move, settled, spring } from './liquid.ts'
 import type { Spring } from './liquid.ts'
 import { prefersReducedMotion } from './motion.ts'
+import { swallowClick } from './press.ts'
 import './lens.css'
 
 export interface LensOptions {
@@ -385,15 +386,4 @@ export function LensGlass({ lens, children }: { lens: Lens; children: ReactNode 
 /** Words in the glass: drawn, not written. */
 export function LensText({ children, className }: { children: string; className?: string }) {
   return <span className={className ? `ui-lens__text ${className}` : 'ui-lens__text'} data-text={children} />
-}
-
-/** The end of a drag isn't a tap on whatever it ended over. */
-function swallowClick() {
-  const stop = (e: Event) => {
-    if (!e.isTrusted || isHaptic(e)) return
-    e.stopPropagation()
-    e.preventDefault()
-  }
-  window.addEventListener('click', stop, { capture: true })
-  window.setTimeout(() => window.removeEventListener('click', stop, { capture: true }), 80)
 }

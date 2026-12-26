@@ -41,6 +41,7 @@ An in-memory stack, like UINavigationController, with no URL routes:
 - Push slides the new screen in from the right while the previous one moves 30% left and dims.
 - Pop reverses it.
 - An interactive swipe-back from the left 24px follows the finger and settles with a spring. It works along the whole edge, including the nav bar strip.
+- A page on its way out hands the taps to the one under it when it's 97% gone, before its spring comes to rest.
 - With Reduce Motion on, transitions become a crossfade.
 
 | prop | type | notes |

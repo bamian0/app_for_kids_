@@ -100,6 +100,43 @@ test.describe('the tab bar', () => {
   })
 })
 
+test('a tap counts however soon it comes after a drag', async ({ page }) => {
+  await page.goto('/gallery.html')
+  const touch = await finger(page)
+  await page.getByRole('radiogroup', { name: 'Week' }).evaluate((el) => el.scrollIntoView({ block: 'center' }))
+  const week = await middle(option(page, 'This Week'))
+  const month = await middle(option(page, 'Month'))
+  const bell = await middle(page.getByRole('button', { name: 'Reminders' }))
+  await touch.down(week.x, week.y)
+  await touch.drag(week, month)
+  await touch.up()
+  await touch.down(bell.x, bell.y)
+  await touch.up()
+  await expect(option(page, 'Month')).toHaveAttribute('aria-checked', 'true')
+  await expect(page.locator('.ui-banner')).toHaveCount(1)
+})
+
+test('going back, the page under it takes a tap before the last of the old one has crept away', async ({ page }) => {
+  await page.goto('/gallery.html')
+  const touch = await finger(page)
+  const bell = await middle(page.getByRole('button', { name: 'Reminders' }))
+  await page.getByRole('button', { name: 'Push a screen' }).tap()
+  const pages = page.locator('.ui-nav__page')
+  await expect(pages).toHaveCount(2)
+  await expect.poll(() => pages.nth(1).evaluate((el) => el.style.transform)).toBe('')
+  await pages.nth(1).locator('.ui-bar__back').tap()
+  const there = await page.waitForFunction(() => {
+    const [under, ...over] = document.querySelectorAll<HTMLElement>('.ui-nav__page')
+    return !under.inert && { left: over.length, shut: over.every((el) => el.inert) }
+  })
+  await touch.down(bell.x, bell.y)
+  await touch.up()
+  expect(await there.jsonValue()).toEqual({ left: 1, shut: true })
+  await expect(page.locator('.ui-banner')).toHaveCount(1)
+  await expect(pages).toHaveCount(1)
+  await expect(pages.first()).not.toHaveAttribute('aria-hidden')
+})
+
 test('a mouse let go somewhere else picks nothing and leaves nothing floating', async ({ page }) => {
   await page.goto('/gallery.html?tabs')
   const goals = await middle(tab(page, 'Goals'))

@@ -2,9 +2,27 @@
 // doesn't flash rows, a quick tap still flashes on release, and moving the finger cancels.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { PointerEvent as ReactPointerEvent } from 'react'
+import { isHaptic } from './haptics.ts'
 
 export function cx(...parts: Array<string | false | null | undefined>): string {
   return parts.filter(Boolean).join(' ')
+}
+
+/** The end of a drag isn't a tap on whatever it ended over. The next press counts again, however soon it comes. */
+export function swallowClick(): void {
+  const stop = (e: Event) => {
+    if (!e.isTrusted || isHaptic(e)) return
+    e.stopPropagation()
+    e.preventDefault()
+  }
+  const over = () => {
+    window.clearTimeout(timer)
+    window.removeEventListener('click', stop, true)
+    window.removeEventListener('pointerdown', over, true)
+  }
+  const timer = window.setTimeout(over, 300)
+  window.addEventListener('click', stop, true)
+  window.addEventListener('pointerdown', over, true)
 }
 
 export interface PressHandlers {

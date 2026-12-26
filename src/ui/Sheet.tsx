@@ -198,7 +198,8 @@ function SheetPresenter({
   const runTo = useCallback(
     (target: number, velocity = 0, onDone?: () => void) => {
       anim.current?.stop()
-      const spring = target === geo.current.positions.hidden ? springs.sheet : springs.liquid
+      // (Nobody sees the last of its way out, and the app behind waits for it.)
+      const spring = target === geo.current.positions.hidden ? { ...springs.sheet, restDelta: 2.5, restSpeed: 80 } : springs.liquid
       const transition = prefersReducedMotion() ? { duration: 0.2, ease: 'easeOut' as const } : { ...spring, velocity }
       anim.current = animate(y, target, { ...transition, onComplete: onDone })
     },

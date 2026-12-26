@@ -1,5 +1,6 @@
-// The foods Add Food knows (SPEC §13.6): finding one, and what to have instead (§13.7). Pure; the list itself is
+// The foods Add Food knows (SPEC §13.6, §15): finding one, and what to have instead (§13.7). Pure; the list itself is
 // src/data/foods.json, built by tools/foods/build.py.
+import { SWEET_G } from './health.ts'
 import type { Eaten } from './health.ts'
 
 export type FoodGroup =
@@ -8,6 +9,8 @@ export type FoodGroup =
 export interface Food {
   id: string
   name: string
+  /** The chain that serves it or the maker of a supermarket product: a Big Mac is McDonald’s. */
+  brand?: string
   portion: string
   /** For one portion. `sugar` counts toward the limit (added, or in juice); `total` is all of it. */
   kcal: number
@@ -19,16 +22,28 @@ export interface Food {
   /** Ids of foods with much less counted sugar, the best first. */
   swaps?: string[]
   own?: boolean
+  /** A dish of Moldova and around it. */
+  local?: boolean
 }
 
 /** Your own foods' ids can't meet the list's: those are letters and digits only. */
 export const OWN_PREFIX = 'own-'
+/** A supermarket product of the list: its barcode follows. */
+export const PRODUCT_PREFIX = 'off'
+
+export const isProduct = (food: Food): boolean => /^off\d+$/.test(food.id)
+
+/** What a food is called on its own, away from its brand's list: "McDonald’s Big Mac". */
+export function fullName(food: Pick<Food, 'name' | 'brand'>): string {
+  return food.brand && !plain(food.name).startsWith(plain(food.brand)) ? `${food.brand} ${food.name}` : food.name
+}
 
 export function foodsById(...lists: Food[][]): Map<string, Food> {
   return new Map(lists.flat().map((f) => [f.id, f]))
 }
 
-function plain(text: string): string {
+/** Lower case without accents or punctuation: how names are compared. */
+export function plain(text: string): string {
   return text
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
@@ -39,32 +54,66 @@ function plain(text: string): string {
 }
 
 const NONE = 9
+/** Somewhere inside the name. */
+const INSIDE = 5
 
-/** 0 the exact name, 1 words of the name, 2 other words, 3 somewhere inside the name; NONE for no match. */
+/**
+ * 0 the exact name, 1 whole words of the name (or brand), 2 whole words people use for it, 3 and 4 the same with words
+ * only begun, so "mar" is an apple (măr) before a Bloody Mary; INSIDE; NONE for no match.
+ */
 function rank(food: Food, query: string, tokens: string[]): number {
   const name = plain(food.name)
   if (name === query) return 0
   const own = name.split(' ')
-  if (tokens.every((t) => own.some((w) => w.startsWith(t)))) return 1
+  if (food.brand) {
+    const brand = plain(food.brand)
+    if (`${brand} ${name}` === query) return 0
+    own.push(...brand.split(' '))
+  }
+  if (tokens.every((t) => own.includes(t))) return 1
   const all = food.words ? [...own, ...plain(food.words).split(' ')] : own
-  if (tokens.every((t) => all.some((w) => w.startsWith(t)))) return 2
-  return query.length >= 4 && name.includes(query) ? 3 : NONE
+  if (tokens.every((t) => all.includes(t))) return 2
+  if (tokens.every((t) => own.some((w) => w.startsWith(t)))) return 3
+  if (tokens.every((t) => all.some((w) => w.startsWith(t)))) return 4
+  return query.length >= 4 && name.includes(query) ? INSIDE : NONE
 }
 
+/** As many foods as one search shows. */
+export const FOUND_MAX = 40
+
 /**
- * The foods `text` may mean. Better matches first; among equals your usuals, then the one with less counted sugar, so
- * plain yogurt is above fruit yogurt.
+ * The foods `text` may mean. The exact name first. Then everyday foods and your usuals, what restaurants serve, and
+ * supermarket products, so "burger" isn't a page of Burger King. In each, better matches first; among equals your usuals,
+ * then the one with less counted sugar, so plain yogurt is above fruit yogurt.
  */
-export function searchFoods(foods: Food[], text: string, usual: ReadonlySet<string> = new Set(), max = 20): Food[] {
+export function searchFoods(foods: Food[], text: string, usual: ReadonlySet<string> = new Set(), max = FOUND_MAX): Food[] {
   const query = plain(text)
   if (!query) return []
   const tokens = query.split(' ')
-  return foods
-    .map((food) => ({ food, rank: rank(food, query, tokens), usual: usual.has(food.id) ? 0 : 1 }))
-    .filter((x) => x.rank < NONE)
-    .sort((a, b) => a.rank - b.rank || a.usual - b.usual || a.food.sugar - b.food.sugar || a.food.name.localeCompare(b.food.name))
+  const found: { food: Food; rank: number; tier: number; usual: number }[] = []
+  for (const food of foods) {
+    const r = rank(food, query, tokens)
+    if (r === NONE) continue
+    const mine = usual.has(food.id)
+    const kind = mine ? 1 : isProduct(food) ? 3 : food.brand ? 2 : 1
+    found.push({ food, rank: r, tier: r === 0 ? 0 : r === INSIDE ? 4 : kind, usual: mine ? 0 : 1 })
+  }
+  return found
+    .sort((a, b) => a.tier - b.tier || a.rank - b.rank || a.usual - b.usual || a.food.sugar - b.food.sugar || a.food.name.localeCompare(b.food.name))
     .slice(0, max)
     .map((x) => x.food)
+}
+
+/** Foods by their brand, brands in the order they come. */
+export function byBrand(foods: Food[]): { brand: string; foods: Food[] }[] {
+  const brands = new Map<string, Food[]>()
+  for (const food of foods) {
+    if (!food.brand) continue
+    const list = brands.get(food.brand)
+    if (list) list.push(food)
+    else brands.set(food.brand, [food])
+  }
+  return [...brands].map(([brand, list]) => ({ brand, foods: list }))
 }
 
 export interface Swap {
@@ -73,12 +122,38 @@ export interface Swap {
   saves: number
 }
 
+/** For a sweet food that names no swaps of its own, like a scanned product: what to have instead of its kind. */
+const SWAPS: Record<FoodGroup, readonly string[]> = {
+  drink: ['sparkling', 'herbaltea'],
+  fruit: ['berries', 'apple'],
+  vegetable: ['greensalad', 'roastvegetables'],
+  dairy: ['yogurtberries', 'greekyogurt'],
+  bread: ['ryebread', 'wheatbread'],
+  breakfast: ['oatmealmilk', 'shreddedwheat'],
+  grain: ['buckwheat', 'quinoa'],
+  meat: ['chicken', 'turkey'],
+  fish: ['salmon', 'shrimp'],
+  bean: ['chickpeas', 'lentils'],
+  nut: ['almonds', 'walnuts'],
+  meal: ['stirfry', 'greeksalad'],
+  soup: ['vegetablesoup', 'lentilsoup'],
+  snack: ['almonds', 'popcorn'],
+  sweet: ['berries', 'darkestchocolate'],
+  sauce: ['mustard', 'hotsauce'],
+}
+/** A swap has at least 40% less counted sugar. */
+const SWAP_SHARE = 0.6
+
 /** What to have instead, for as many portions. */
 export function swapsFor(food: Food, byId: ReadonlyMap<string, Food>, qty = 1): Swap[] {
-  return (food.swaps ?? []).flatMap((id) => {
+  // One you wrote down has no kind, but what comes in ml is a drink.
+  const kind = food.group ?? (/\d ?ml$/.test(food.portion) ? 'drink' : 'sweet')
+  const ids = food.swaps ?? (food.sugar >= SWEET_G ? SWAPS[kind] : [])
+  return ids.flatMap((id) => {
     const other = byId.get(id)
-    const saves = other ? Math.round(food.sugar * qty) - Math.round(other.sugar * qty) : 0
-    return other && saves > 0 ? [{ food: other, saves }] : []
+    if (!other || other.sugar > food.sugar * SWAP_SHARE) return []
+    const saves = Math.round(food.sugar * qty) - Math.round(other.sugar * qty)
+    return saves > 0 ? [{ food: other, saves }] : []
   })
 }
 
@@ -99,7 +174,7 @@ export function ideasAt(hour: number): readonly string[] {
 export function eatenOf(food: Food, qty: number): Omit<Eaten, 'key' | 'at'> {
   return {
     food: food.id,
-    name: food.name,
+    name: fullName(food),
     portion: food.portion,
     kcal: Math.round(food.kcal * qty),
     sugar: Math.round(food.sugar * qty),

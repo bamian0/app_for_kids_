@@ -1,0 +1,383 @@
+# More words people here type for everyday foods, mostly Russian:  id words
+coffee кофе черный американо
+espresso эспрессо кофе
+cappuccino капучино кофе cafea
+latte латте кофе
+icedlatte латте айс кофе cafea rece
+mocha мокко кофе cafea
+frappe фраппе кофе cafea
+tea чай черный
+greentea чай зеленый
+herbaltea чай травяной мята ромашка
+icedtea чай холодный
+cola кола кока пепси
+colazero кола зеро кока пепси
+lemonsoda спрайт лимонад limonada
+orangesoda фанта апельсиновый suc
+energy энергетик энергетический
+energyzero энергетик без сахара
+lemonade лимонад
+fruitdrink сок напиток suc bautura
+orangejuice сок апельсиновый
+applejuice сок яблочный
+grapejuice сок виноградный
+pineapplejuice сок ананасовый
+pomegranatejuice сок гранатовый
+tomatojuice сок томатный
+carrotjuice сок морковный
+smoothie смузи
+homesmoothie смузи
+milk молоко
+milk2 молоко
+skimmilk молоко обезжиренное
+chocomilk какао молоко шоколадное
+hotchocolate какао горячий шоколад
+oatmilk молоко овсяное
+soymilk молоко соевое
+almondmilk молоко миндальное
+lactosefreemilk молоко безлактозное
+coconutmilkdrink молоко кокосовое lapte de cocos
+ayran айран
+milkshake милкшейк молочный коктейль
+proteinshake протеин протеиновый коктейль
+beer пиво
+lightbeer пиво bere
+alcoholfreebeer пиво безалкогольное
+cider сидр
+redwine вино красное
+whitewine вино белое
+prosecco шампанское игристое просекко
+gintonic джин тоник
+whiskey виски
+rum ром
+gin джин
+tequila текила
+liqueur ликер
+mojito мохито
+kombucha комбуча чайный гриб
+sparkling вода минеральная газированная
+apple яблоко яблоки
+banana банан бананы
+orange апельсин
+clementine мандарин мандарины
+pear груша груши
+peach персик персики
+nectarine нектарин
+plum слива сливы
+apricot абрикос абрикосы
+grapes виноград
+strawberries клубника
+blueberries черника голубика
+raspberries малина
+blackberries ежевика
+berries ягоды
+cherries черешня
+watermelon арбуз
+melon дыня
+pineapple ананас
+mango манго
+kiwi киви
+pomegranate гранат
+fig инжир
+grapefruit грейпфрут grepfrut
+fruitsalad фруктовый салат
+dates финики
+raisins изюм
+driedapricots курага
+prunes чернослив
+coconut кокос
+avocado авокадо
+lime лайм lamaie verde
+cranberries клюква
+tomato помидор помидоры томат
+cherrytomatoes черри помидоры
+cucumber огурец огурцы
+greensalad салат зеленый
+greeksalad греческий салат
+caesarsalad цезарь салат
+spinach шпинат
+broccoli брокколи
+cauliflower цветная капуста
+carrots морковь морковка
+bellpepper перец болгарский
+mushrooms грибы шампиньоны
+zucchini кабачок цукини
+eggplant баклажан
+asparagus спаржа
+greenbeans стручковая фасоль
+peas горошек зеленый
+corn кукуруза
+cabbage капуста
+beets свекла
+pumpkin тыква
+celery сельдерей
+roastvegetables овощи гриль запеченные
+sauerkraut квашеная капуста
+kimchi кимчи
+pickles соленые огурцы маринованные
+olives оливки маслины
+boiledpotatoes картошка картофель вареный
+bakedpotato картошка печеная картофель
+mashedpotatoes пюре картофельное картошка
+roastpotatoes картошка запеченная картофель
+sweetpotato батат
+fries картошка фри картофель
+hashbrowns картошка cartofi
+potatosalad картофельный салат
+greenonion лук зеленый
+lettuce салат листья
+arugula руккола
+rawspinach шпинат
+leeks лук порей
+eggs яйцо яйца вареные
+friedegg яичница яйца жареные глазунья
+scrambled омлет яйца скрэмбл
+omelet омлет с сыром яйца
+eggwhite белок яичный
+eggyolk желток
+yogurt йогурт натуральный
+greekyogurt греческий йогурт
+greekyogurt0 греческий йогурт обезжиренный скир iaurt grecesc
+yogurtberries йогурт с ягодами iaurt fructe de padure
+fruityogurt йогурт фруктовый
+yogurtdrink питьевой йогурт
+ricotta рикотта
+cheddar чеддер сыр
+gouda гауда сыр российский
+swiss сыр эмменталь маасдам
+mozzarella моцарелла сыр
+parmesan пармезан сыр parmezan
+feta фета брынза сыр
+goatcheese козий сыр
+brie бри камамбер сыр
+creamcheese сливочный сыр филадельфия
+bluecheese сыр с плесенью дорблю
+processedcheese плавленый сыр
+butter масло сливочное
+cream сливки
+whippedcream взбитые сливки
+whitebread хлеб белый батон
+wheatbread хлеб цельнозерновой
+multigrain хлеб зерновой
+ryebread хлеб черный ржаной бородинский
+sourdough хлеб на закваске paine cu maia
+baguette багет
+roll булочка
+pita пита лепешка
+naan лепешка наан
+tortilla тортилья лаваш
+crispbread хлебцы
+ricecakes рисовые хлебцы rondele de orez
+crackers крекер галеты
+croissant круассан
+garlicbread чесночный хлеб
+croutons сухарики гренки
+burgerbun булочка для бургера
+oatmeal овсянка каша на воде
+oatmealmilk овсянка каша на молоке
+granola гранола мюсли
+cornflakes кукурузные хлопья
+chocolatecereal шоколадные хлопья шарики cereale
+pancakes оладьи панкейки
+waffle вафля вафли
+frenchtoast гренки
+crepe блин блины блинчики
+chocolatecrepe блины с шоколадом
+whiterice рис белый вареный
+brownrice рис бурый
+friedrice рис жареный
+pilaf плов рис
+quinoa киноа
+bulgur булгур
+couscous кускус
+polenta мамалыга полента
+pasta макароны паста спагетти
+wholepasta макароны цельнозерновые
+noodles лапша
+ricenoodles рисовая лапша taitei de orez
+gnocchi ньокки
+chicken курица куриная грудка филе
+chickenthigh курица куриное бедро
+drumsticks курица куриные ножки голень
+wings куриные крылышки крылья
+schnitzel шницель отбивная
+turkey индейка грудка
+turkeyslices индейка ветчина
+steak стейк говядина
+groundbeef фарш говяжий говядина
+porkchop отбивная свинина
+porktenderloin свинина вырезка
+lamb баранина ягнятина
+duck утка
+kebab шашлык
+meatballs тефтели фрикадельки
+sausage колбаска колбаса жареная
+bacon бекон
+ham ветчина
+salami салями колбаса копченая
+friedchicken курица жареная
+ribs ребрышки ребра
+roastbeef ростбиф говядина
+porkroast буженина свинина
+porkbelly грудинка свинина
+rabbit кролик
+goose гусь
+salmon лосось семга
+smokedsalmon лосось семга копченая
+tuna тунец консервы
+cod треска
+trout форель
+shrimp креветки
+calamari кальмары
+mussels мидии
+friedfish рыба жареная
+herring сельдь селедка
+tilapia тилапия рыба
+seabass сибас дорадо
+crab краб crab
+fishsticks рыбные палочки
+lentils чечевица
+chickpeas нут
+blackbeans фасоль
+bakedbeans фасоль в томате fasole in sos de rosii
+hummus хумус
+falafel фалафель
+tofu тофу
+almonds миндаль
+walnuts орехи грецкие
+cashews кешью
+peanuts арахис
+pistachios фисташки
+hazelnuts фундук
+mixednuts орехи смесь
+pumpkinseeds семечки тыквенные
+chia семена чиа seminte
+flax семена льна
+sesame кунжут
+peanutbutter арахисовая паста
+whey протеин сывороточный
+proteinbar протеиновый батончик
+pastatomato паста макароны с томатным соусом paste cu sos de rosii
+bolognese болоньезе паста спагетти paste carne
+pastacream карбонара паста paste cu smantana
+lasagna лазанья lasagna carne
+ravioli равиоли
+pizza пицца маргарита
+pizzapepperoni пицца пепперони
+pizzavegetable пицца овощная cu legume
+cheesepizza пицца четыре сыра
+hawaiianpizza пицца гавайская
+meatpizza пицца мясная
+hamburger гамбургер бургер
+cheeseburger чизбургер бургер
+chickenburger чикенбургер бургер с курицей cu pui
+doublecheeseburger двойной чизбургер
+hotdog хот дог crenvurst
+nuggets наггетсы crochete de pui
+onionrings луковые кольца inele de ceapa
+gyro гирос донер шаурма saorma
+burrito буррито
+tacos тако
+quesadilla кесадилья
+nachos начос
+sushi суши роллы
+sushisalmon суши роллы филадельфия лосось
+sushicalifornia суши роллы калифорния
+ramen рамен
+friednoodles лапша жареная вок taitei prajiti
+dumplings пельмени манты хинкали
+springrolls спринг роллы
+stirfry вок курица с овощами pui cu legume
+chickencurry карри курица
+curryrice карри с рисом orez pui
+stuffedpeppers перец фаршированный
+cabbagerolls голубцы
+dolma долма
+beefstew гуляш рагу говядина
+paella паэлья
+hamsandwich бутерброд сэндвич с ветчиной и сыром
+cheesesandwich бутерброд с сыром
+turkeysandwich сэндвич с индейкой sandvis curcan
+tunasandwich сэндвич с тунцом sandvis ton
+clubsandwich клаб сэндвич sandvis
+chickenwrap ролл с курицей lipie cu pui
+avocadotoast тост с авокадо paine
+stroganoff бефстроганов
+tunasalad салат с тунцом salata ton
+chickensalad салат с курицей
+pastasalad салат с макаронами
+tomatosoup суп томатный
+lentilsoup суп чечевичный
+vegetablesoup суп овощной
+chickensoup суп куриный лапша
+peasoup суп гороховый
+potatosoup суп картофельный
+beansoup суп фасолевый
+broth бульон
+barleysoup суп перловый
+pumpkinsoup суп тыквенный
+mushroomsoup суп грибной
+chips чипсы
+tortillachips начос чипсы кукурузные
+popcorn попкорн
+butterpopcorn попкорн
+caramelpopcorn попкорн сладкий карамель
+pretzels крендельки соломка
+granolabar батончик злаковый мюсли
+nutbar батончик ореховый baton nuci
+milkchocolate шоколад молочный
+darkchocolate шоколад черный темный
+darkestchocolate шоколад черный горький
+whitechocolate шоколад белый
+chocolatebar сникерс марс твикс батончик baton
+wafer киткат вафли твикс киндер
+mms эмэндэмс драже конфеты
+gummies мармелад мишки желейные
+hardcandy леденцы конфеты карамель
+lollipop чупа чупс леденец
+caramels карамель ириски коровка
+marshmallows маршмеллоу зефир
+chocochipcookie печенье с шоколадом biscuiti ciocolata
+sandwichcookie печенье орео
+oatmealcookie печенье овсяное biscuiti ovaz
+buttercookies печенье песочное
+teabiscuits печенье
+brownie брауни prajitura
+muffin маффин кекс
+doughnut пончик
+cinnamonroll булочка с корицей синнабон melc scortisoara
+chocolatecake торт шоколадный
+carrotcake торт морковный tort morcovi
+spongecake бисквит
+cheesecake чизкейк
+applepie пирог яблочный шарлотка штрудель
+tiramisu тирамису
+baklava пахлава baclava
+icecream мороженое ванильное пломбир
+chocolateicecream мороженое шоколадное
+icecreambar мороженое эскимо inghetata
+icecreamcone мороженое рожок
+icecreamsandwich мороженое
+sorbet сорбет sorbet
+popsicle фруктовый лед inghetata
+chocolatepudding пудинг шоколадный budinca
+ricepudding рисовая каша пудинг
+gingerbread пряник имбирный
+panettone кулич панеттоне
+sugar сахар
+honey мед
+maplesyrup сироп кленовый sirop artar
+jam варенье джем gem dulceata
+chocolatespread нутелла шоколадная паста
+ketchup кетчуп
+bbqsauce соус барбекю sos gratar
+soysauce соевый соус
+mayonnaise майонез
+mustard горчица
+hotsauce острый соус sos iute
+tomatosauce томатный соус
+oliveoil оливковое масло
+guacamole гуакамоле
+pesto песто
+gravy подлива
+creamer сливки для кофе

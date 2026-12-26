@@ -1,0 +1,667 @@
+# Corrections to what Open Food Facts says about products, by barcode: the name as on the pack, the brand, and one of the
+# categories src/domain/products.ts knows. An empty cell stays as it was; "-" leaves the product out: a double, no name,
+# or numbers that can't be right.
+#
+# Made in Moldova (484)
+4841031003235 | Pâine cu Semințe | | breads
+4841031002429 | Pâine Familia | Milina | breads
+4841031000340 | Baton de Sud | Milina | breads
+4841031003259 | Pâine Monastârschi | Milina | breads
+4841031000302 | Pâine Toast Albă | Milina |
+4841031003372 | Croissant cu Ciocolată | Milina |
+4841031003549 | Colac | Milina | breads
+4841031005147 | Toast cu Făină de Secară | Pravia |
+4841031005734 | Rollini cu Brânză de Vaci | Milina | pastries
+4841031006144 | Plăcintă cu Mere | Milina |
+4841031006410 | Rollini cu Carne de Pui | Milina | pastries
+4841031003242 | -
+4840008041393 | Pâine Fresh de Grâu | Franzeluța | breads
+4840008040709 | Pâine cu Tărâțe | Franzeluța | breads
+4840008029568 | Pâine cu Secară | |
+4840008024099 | Franzelă Orășenească Plus | |
+4840008005777 | Cornete cu Halva | |
+4840008015271 | Vălurel Foitaj | |
+4840008023825 | Mini Croissant cu Căpșuni | |
+4840008031141 | Napolitane | Franzeluța |
+4840008035743 | Biscuiți Mirella cu Ovăz | |
+4841617000382 | Pâine fără Drojdie | |
+4841617000726 | Chiflă cu Magiun de Mere | | pastries
+4841383000586 | -
+4841818000105 | -
+4842144000357 | Pâine Franceză | |
+4842144005741 | Pâine de Casă | |
+4842144005635 | -
+4840501004956 | -
+4840053000192 | Lapte 2.5% | JLC |
+4840053000345 | Smântână 10% | |
+4840053003186 | Brânză 18% | | cottage-cheeses
+4840053004404 | Brânză Degresată | |
+4840167000453 | Lapte Covăsit | |
+4840167004260 | -
+4840167005755 | Bifidoc cu Piersici | |
+4840167006165 | Ayran | |
+4840167003072 | Brânzică Glazurată | | glazed-curds
+4840167003065 | Brânzică Glazurată cu Cacao | | glazed-curds
+4840167004956 | Înghețată Clasic | |
+4840167008800 | Înghețată cu Fistic | |
+4840167008558 | Brânză 5.5% | | cottage-cheeses
+4840167009074 | Bifidoc cu Fructe | Florica |
+4840167009081 | Iaurt de Băut cu Cereale | | yogurt-drinks
+4840167009197 | Chefir 2.5% Bifido | |
+4840167001573 | -
+4840167009272 | -
+4840148003343 | Lapte 2.5% | |
+4840148004739 | Brânză Proaspătă 5.5% | |
+4840148005101 | -
+4840251000109 | Brânză Proaspătă 2% | |
+4840251000178 | Smântână 15% | |
+4840251000338 | -
+4840251000406 | Smântână 20% | Milk Mark |
+4840251000512 | -
+4840251001137 | Lapte 2.5% | |
+4840251001151 | Lapte 3.5% | |
+4840251001236 | Chefir 2.5% | |
+4840251001472 | Iaurt Fluid cu Cereale | | yogurt-drinks
+4840331000609 | Brânzică cu Lapte Condensat | Big Lapic | glazed-curds
+4840331002115 | Brânzică Dulce cu Vanilie | Big Lapic | puddings
+4840331003471 | Brânzică Kartoșka | Big Lapic | glazed-curds
+4840331002016 | -
+4840331002023 | Lapte 2.5% | |
+4840331002047 | Chefir 2.5% Bifido | |
+4840331002238 | Brânză Proaspătă 9% | | cottage-cheeses
+4840331002603 | Lapte 1.5% | |
+4840331004102 | -
+4840331004065 | Frișcă 35% | | creams
+4840331004140 | Smântână Dulce 20% | |
+4840564000193 | Brânză Proaspătă 0% | |
+4840564000339 | Lapte 2.5% | |
+4840564000407 | Ayran 1% | |
+4840820003692 | Lapte 2.5% | |
+4840820004095 | Iaurt 2.5% | |
+4840820004101 | -
+4841259000740 | -
+4841259001204 | Chefir 2.5% | |
+4841259001839 | -
+4841259003819 | -
+4841259004533 | Smântână 15% | | sour-creams
+4841259004564 | Brânză Proaspătă 9% | | cottage-cheeses
+4841259005219 | Somon în Suc Propriu | | fishes
+4841259005301 | Somon în Sos Asiatic | |
+4841259005318 | Somon în Sos Mexican | |
+4841259005325 | Somon în Sos Italian | |
+4841747001594 | Lapte 2.5% | Ferma cu Origini |
+4841747001747 | Brânză Proaspătă 2% | Ferma cu Origini |
+4841747001785 | Iaurt Natural 0% | Ferma cu Origini |
+4841838000369 | -
+4841901000265 | Chefir 2.5% | O! Preț Mic |
+4841901001286 | Porumb Dulce | |
+4841901001378 | Brânză Proaspătă | | cottage-cheeses
+4841901004591 | Brânză Proaspătă 5.5% | O! Preț Mic |
+4841901005130 | Ton în Saramură | |
+4841901005642 | -
+4840095001638 | Bomboane Moldova | Bucuria |
+4840095003090 | Felii de Lămâie și Portocală | |
+4840095013037 | Bomboane Favorit | |
+4840095013075 | -
+4840095014904 | Bomboane Brândușa | | chocolate-candies
+4840095014966 | Bomboane Scufița Roșie | |
+4840095015000 | Vișină în Ciocolată | | chocolate-candies
+4840095027867 | Ciocolată Neagră 88% | | dark-chocolates
+4840095027911 | Choco Chipsuri | Bucuria |
+4840095027959 | -
+4840095033738 | Ciocolată Neagră, Lămâie și Piper | | dark-chocolates
+4840095033745 | Ciocolată Neagră, Mure și Ghimbir | | dark-chocolates
+4840095034711 | Ciocolată cu Caramel Sărat | Bucuria |
+4840095036937 | -
+4840095038368 | Marshmallow cu Piersici | |
+4840095038719 | Zefir cu Vișină | |
+4840095038948 | -
+4840266011718 | Biscuiți fără Zahăr | |
+4840259009692 | Biscuiți cu Ciocolată | |
+4841572000793 | -
+4841572000915 | Biscuiți cu Ovăz | |
+4841572000922 | -
+4841636001575 | Biscuiți Choco Ring | |
+4841658000327 | Biscuiți Cappuccino | |
+4841658000396 | Biscuiți Infinity cu Lămâie | |
+4842023007712 | Fursecuri Cupidon | |
+4841356002074 | Tort de Miere de Casă | |
+4842232002409 | Profiterol | |
+4840698008249 | Mini Profiterole | | cakes
+4840843037568 | Prăjitură | |
+4842069001750 | Globuri de Ciocolată | | chocolates
+4841929000131 | Cozinac | | candies
+4840811001423 | -
+4841715000208 | -
+4843305000377 | -
+4841100440015 | Pufuleți Dulci | | crisps
+4840317000982 | Înghețată Sendwish Maxi | | ice-creams
+4840317005017 | Înghețată Ciocolată Triplă | |
+4840317005093 | Înghețată Zmeură și Mango | | ice-creams
+4840317005598 | Înghețată Dubai Chocolate | | ice-creams
+4841802000104 | Înghețată de Vanilie | |
+4841802000562 | -
+4841802002665 | Pizza cu Pui | Andy’s | meals
+4841802004720 | Julien de Pui în Pâine | | meals
+4841802005543 | Tiramisu | Ciao Cacao | cakes
+4841802006793 | Ravioli cu Pui | |
+4840019000419 | Porumb Dulce | |
+4840019000464 | Mazăre Verde | | canned-vegetables
+4840019000594 | -
+4840019000938 | Fasole în Sos de Tomate | | canned-legumes
+4840019001188 | Gem de Căpșuni | |
+4840019001881 | Pastă de Tomate | |
+4840019003090 | -
+4840019003199 | -
+4840019003410 | Mure Congelate | | fruits
+4840019004554 | Suc Mere și Caise | |
+4840019004561 | Suc Mere și Morcov | |
+4840019004592 | Băutură cu Mango | | sodas
+4840019005230 | Suc de Grepfrut | |
+4840022001113 | Suc Morcov, Caise, Mere | |
+4840022004626 | Suc de Tomate | | tomato-juices
+4840022006651 | Suc Mere și Struguri | Naturalis |
+4840022006668 | -
+4840022006705 | -
+4840022007825 | Porumb Dulce | |
+4840022009553 | Suc Tropic | Naturalis |
+4840022009997 | Cool Life | Naturalis | fruit-juices
+4840022010528 | -
+4840022010788 | Suc Mere și Struguri Roșii | |
+4840237001205 | -
+4840032003237 | Bere fără Alcool | Chișinău | alcohol-free-beers
+4840032005538 | Bere fără Alcool | Efes | alcohol-free-beers
+4840032006092 | -
+4840032006184 | Bere cu Grepfrut | Radler |
+4841257001275 | -
+4840027001842 | Granola cu Ciocolată și Migdale | |
+4840027001866 | -
+4842226000435 | Granola cu Fructe | |
+4842226000480 | Pastă de Alune | | nut-butters
+4840370002954 | Carne de Vită Conservată | | meats
+4840370003579 | Găină în Suc Propriu | | meats
+4841198000221 | Șuncă la Bere | | hams
+4841518002041 | Jerky de Porc | |
+4841856001980 | Carne Tocată de Pui | | meats
+4840681012581 | Burgeri din Pește | | fishes
+4840747000149 | Orez cu Bob Lung | | rices
+4840747003287 | Cușcuș | |
+4840552002536 | -
+4841537003692 | Arpacaș de Orz | | groats
+4841901001576 | Mălai Extra | | groats
+4841923001714 | Fulgi de Hrișcă | Carom | rolled-oats
+4841923001769 | -
+4843217000205 | -
+4840748000476 | Castraveți Marinați | |
+4840760000843 | Sușki Prăjite | Galfim | sushki
+4840760002748 | Sușki de Secară | Galfim | sushki
+4840811000426 | Semințe de Dovleac | |
+4840811000648 | Semințe de Floarea Soarelui | Banzai |
+4840811000747 | Miez de Floarea Soarelui | |
+4840811000815 | Mix Arahide, Stafide, Migdale | |
+4840811002109 | Arahide în Crustă | | nuts
+4841492001078 | Arahide Prăjite cu Sare | |
+4841492001498 | -
+4841680001941 | Semințe de Dovleac | |
+4842238000324 | Miez de Nucă | |
+4843182000446 | Pastă de Arahide | | peanut-butters
+4841900000310 | Pernuțe Cronx | Yaw | breakfast-cereals
+4841900000730 | Pufuleți cu Cașcaval | | crisps
+4841900001034 | Crutoane | Yaw | croutons
+4841900001188 | Sticks cu Gust de Crab | | crackers
+4841900001270 | Sticks cu Gust de Salam | | crackers
+4841900001805 | -
+4841900002642 | Chipsuri | Yaw | crisps
+4841936000155 | Chipsuri de Mere | Maestro Foods | dried-fruits
+4841936000162 | -
+4841680000944 | -
+4841799000293 | -
+4843314000870 | Salată Șuba | | prepared-salads
+4840912001476 | Morcov Picant | Din Cămară |
+4840974000981 | Muștar Rusesc | |
+4842028000343 | Vinete Coapte | |
+4840059000196 | -
+4842023007231 | -
+4840391179918 | -
+4842052000128 | -
+4841946000312 | Prune în Ciocolată | |
+4841715000178 | Mochi | |
+#
+# Made elsewhere and sold here. Only what stands in this list goes in; the fifth cell is a portion people really take.
+#
+# Chocolate, bars, sweets
+80177173 | Nutella | Nutella | chocolate-spreads
+8000500426494 | Plant-Based | Nutella | chocolate-spreads
+8000500310427 | Biscuits | Nutella | | 3 biscuits, 41 g
+8000500217078 | B-ready | Nutella | | 1 piece, 22 g
+80052760 | Bueno | Kinder | | 1 pack, 43 g
+80761761 | Bueno White | Kinder | | 1 pack, 39 g
+40084701 | Chocolate | Kinder | | 2 bars, 25 g
+40084107 | Surprise | Kinder | | 1 egg, 20 g
+80310891 | Joy | Kinder | | 1 egg, 20 g
+4008400290126 | Pingui | Kinder | | 1 bar, 30 g
+4008400551920 | Maxi King | Kinder | | 1 bar, 35 g
+40084176 | Country | Kinder | | 1 bar, 24 g
+8000500267035 | Délice | Kinder | | 1 cake, 39 g
+8000500269169 | Cards | Kinder | | 1 pack, 26 g
+8000500385807 | Duo | Kinder | biscuits | 2 biscuits, 25 g
+5413548280189 | Schoko-Bons | Kinder | chocolates | 4 pieces, 23 g
+8000500003787 | Rocher | Ferrero | chocolates | 3 pieces, 38 g
+8000500023976 | Raffaello | Raffaello | chocolates | 3 pieces, 30 g
+80051732 | Pocket Coffee | Ferrero | chocolates | 2 pieces, 25 g
+4014400400007 | Toffifee | Toffifee | chocolates | 5 pieces, 41 g
+4014400901191 | Assorted Chocolates | Merci | chocolates | 2 pieces, 25 g
+40144399 | Knoppers | Knoppers | chocolates | 1 wafer, 25 g
+40144450 | NutBar | Knoppers | chocolates | 1 bar, 40 g
+5900951310973 | Snickers | Snickers | chocolates | 1 bar, 50 g
+5900951312250 | Twix | Twix | chocolates | 1 pack, 50 g
+5900951311215 | Mars | Mars | chocolates | 1 bar, 51 g
+5000159558020 | Bounty | Bounty | chocolates | 1 pack, 57 g
+40052403 | KitKat | KitKat | chocolates | 1 bar, 42 g
+8445290039675 | Dark 70% | KitKat | dark-chocolates | 1 bar, 42 g
+3800020493946 | White | KitKat | chocolates | 1 bar, 40 g
+7613287756565 | Lion | Lion | chocolates | 1 bar, 42 g
+5900951247972 | M&M’s Chocolate | M&M’s | chocolates | 1 bag, 45 g
+5000159542869 | M&M’s Peanut | M&M’s | chocolates | 1 bag, 45 g
+5000159376655 | Fruits | Skittles | candies | 1 pack, 38 g
+7622202271601 | Alpine Milk | Milka | milk-chocolates | 1 row, 17 g
+4025700001023 | Hazelnuts | Milka | milk-chocolates | 1 row, 17 g
+7622210240200 | Oreo | Milka | milk-chocolates | 1 row, 17 g
+7622210413147 | Choc & Choc | Milka | cakes | 1 slice, 30 g
+7622210652775 | Choco Brownie | Milka | cakes | 1 cake, 25 g
+7622202254178 | Choco Croissant | Milka | croissants | 1 piece, 50 g
+7622210403919 | Choco Grain | Milka | biscuits
+7622300590970 | Choco Biscuits | Milka | biscuits
+7622201521110 | Hazelnut Spread | Milka | chocolate-spreads
+7622300434472 | Choco Jaffa | Milka | biscuits
+7614500010013 | Milk Chocolate | Toblerone | chocolates | 3 triangles, 25 g
+3046920028721 | Excellence 99% Cocoa | Lindt | dark-chocolates | 2 squares, 10 g
+3046920022378 | Excellence 85% Cocoa | Lindt | dark-chocolates | 2 squares, 20 g
+3046920022323 | Excellence 70% Cocoa | Lindt | dark-chocolates | 2 squares, 20 g
+3046920028370 | Excellence Dark Orange | Lindt | dark-chocolates | 2 squares, 20 g
+7610400082549 | Lindor Milk | Lindt | milk-chocolates | 2 pieces, 25 g
+7610400111799 | Milk Chocolate | Lindt | milk-chocolates
+5941021017101 | Dark Supreme 95% | Heidi | dark-chocolates | 25 g
+5941021001674 | Dark Extreme 85% | Heidi | dark-chocolates
+5941021001261 | Dark Intense | Heidi | dark-chocolates
+5941021001254 | Dark Orange | Heidi | dark-chocolates
+4000417702005 | Dark Whole Hazelnuts | Ritter Sport | dark-chocolates
+4000417025005 | Marzipan | Ritter Sport | dark-chocolates
+4000417012005 | Rum, Raisins, Hazelnuts | Ritter Sport | milk-chocolates
+4000607850004 | Alpine Milk | Schogetten | milk-chocolates | 4 pieces, 22 g
+4000607851001 | Alpine Milk with Hazelnuts | Schogetten | milk-chocolates | 4 pieces, 22 g
+4000607852008 | Dark Chocolate | Schogetten | dark-chocolates | 4 pieces, 22 g
+4823077626227 | Aerated Milk Chocolate | Roshen | milk-chocolates
+4823077626203 | Aerated Extra Dark | Roshen | dark-chocolates
+4823077626364 | White Bubble | Roshen | white-chocolates
+4823077629136 | Lacmi Milk Chocolate | Roshen | milk-chocolates
+4823077632563 | Dark Chocolate 56% | Roshen | dark-chocolates
+4820075507800 | Elegance | Millennium | chocolates
+4820005198597 | Favorite Brut Dark 74% | Millennium | dark-chocolates
+4820005192946 | Golden Nut Milk Chocolate | Millennium | milk-chocolates
+5941047823892 | Rom | Rom | chocolates | 1 bar, 30 g
+9002975301558 | Goldbears | Haribo | gummies | 10 bears, 23 g
+9002975323369 | Happy Cola | Haribo | gummies
+49814521 | Strawberry Lollipop | Chupa Chups | lollipops | 1 lollipop, 12 g
+80052043 | Fresh Mint | Tic Tac | candies | 10 pieces, 5 g
+80816652 | Fruity Mix | Tic Tac | candies | 10 pieces, 5 g
+#
+# Biscuits, wafers, cakes, croissants
+7622210765338 | Original | Oreo | | 3 cookies, 33 g
+7622300753320 | Double Cream | Oreo | | 2 cookies, 28 g
+5410126716016 | Biscoff | Lotus | biscuits | 4 biscuits, 31 g
+7622210899255 | Honey & Chocolate | belVita | biscuits | 1 pack, 45 g
+7622300538217 | Honey, Nuts & Choc Chips | belVita | biscuits | 1 pack, 50 g
+4017100108198 | Butter Biscuits | Leibniz | biscuits | 6 biscuits, 30 g
+4017100209833 | Choco | Leibniz | biscuits | 2 biscuits, 28 g
+5000396037548 | Digestive Dark Chocolate | McVitie’s | biscuits | 2 biscuits, 33 g
+5000396037531 | Digestive Milk Chocolate | McVitie’s | biscuits | 2 biscuits, 33 g
+8410376009392 | Fibre, Sugar Free | Gullón | biscuits
+8410376009415 | Choc Chip, Sugar Free | Gullón | biscuits
+8410376023831 | Digestive, Sugar Free | Gullón | biscuits
+8410376033267 | Digestive Oats, Sugar Free | Gullón | biscuits
+8410376059373 | Cocoa Wafer, Sugar Free | Gullón | biscuits | 1 pack, 60 g
+8000380153442 | Napolitaner | Loacker | biscuits
+80001478 | Dark Chocolate Wafer | Loacker | biscuits | 1 pack, 25 g
+4823077614675 | Sugar Biscuits for Coffee | Roshen | biscuits
+4823077641312 | Cocoa Wafers | Roshen | biscuits
+4823077625626 | Hazelnut Wafers | Roshen | biscuits
+4823077609077 | Multicake Cocoa | Roshen | biscuits
+4823077633324 | Lovita Cocoa Cookies | Roshen | biscuits
+4823088608540 | Super Kontik Nut | Konti | biscuits | 1 pack, 23 g
+4820154480154 | Maria Classic | Yarych | biscuits
+4820154481878 | Petit Beurre | Yarych | biscuits
+8445290306623 | Artek Classic Wafers | Svitoch | biscuits
+5941006101566 | Eugenia | Dobrogea | biscuits | 1 pack, 36 g
+5941017013353 | Napolitană XXL | Joe | biscuits | 1 bar, 46 g
+5941047814005 | Prăjitură cu Cacao | Măgura | cakes | 1 cake, 35 g
+5941047813978 | Prăjitură cu Lapte | Măgura | cakes | 1 cake, 35 g
+5949040203963 | Prăjitura Casei Moccacino | Alka | cakes | 1 cake, 55 g
+5941035004555 | Prăjitură cu Cacao | Alka | cakes | 1 cake, 60 g
+8690526065700 | Dare | ETI | biscuits | 1 pack, 50 g
+5201360521210 | Croissant cu Cacao | 7Days | croissants | 1 piece, 65 g
+7622201388324 | Croissant Super Max | 7Days | croissants | 1 piece, 110 g
+7622202267468 | Croissant Oreo | 7Days | croissants | 1 piece, 70 g
+5201360501656 | Croissant cu Vin Spumant | 7Days | croissants | 1 piece, 65 g
+5941300013060 | Croissant cu Cacao | Boromir | croissants | 1 piece, 60 g
+5941300011844 | Cozonac cu Nucă și Stafide | Boromir | cakes | 1 slice, 60 g
+5941384006255 | Croissant Gigant Cacao | Elmas | croissants | 1 piece, 100 g
+5941446008722 | Turtă Dulce de Sibiu | Boromir | biscuits
+#
+# Breakfast, bars, protein
+5900020020895 | Fitness | Nestlé | breakfast-cereals
+5900020020932 | Fitness Chocolate | Nestlé | breakfast-cereals
+7613035619425 | Fitness Granola Chocolate | Nestlé | granolas
+7613035619456 | Fitness Granola Honey | Nestlé | granolas
+5900020004697 | Corn Flakes | Nestlé | breakfast-cereals
+5900020031747 | Cini Minis | Nestlé | breakfast-cereals
+5900020000590 | Chocapic | Nestlé | breakfast-cereals
+5900020013491 | Nesquik Cereal | Nestlé | breakfast-cereals
+5900020032416 | Lion Cereal | Nestlé | breakfast-cereals
+8593893007437 | Nesquik Bar | Nestlé | cereal-bars | 1 bar, 25 g
+8593893007499 | Cini Minis Bar | Nestlé | cereal-bars | 1 bar, 25 g
+5900020033956 | Fitness Bar Choco Banana | Nestlé | cereal-bars | 1 bar, 24 g
+5900020005038 | Fitness Bar Strawberry | Nestlé | cereal-bars | 1 bar, 24 g
+5998710960545 | Nesquik Cocoa | Nestlé | chocolate-powders | 2 tablespoons, 14 g
+5900617037152 | Gold Granola | Sante | granolas
+5900617042255 | Granola Brownie & Cherry | Sante | granolas
+4337185506857 | Fulgi de Ovăz | K-Classic | rolled-oats
+4056489195917 | Fulgi de Ovăz | Crownfield | rolled-oats
+20353889 | Müsli with Raisins and Nuts | Crownfield | mueslis
+20310622 | Crunchy Hazelnut Müsli | Crownfield | mueslis
+4056489654216 | Choco Shells | Crownfield | breakfast-cereals
+4056489654339 | Honey Hoops | Crownfield | breakfast-cereals
+5941311002275 | Cocoa Balls | Viva | breakfast-cereals
+5941311001674 | Pernițe cu Cacao | Viva | breakfast-cereals
+5941311001704 | Pernițe cu Căpșuni | Viva | breakfast-cereals
+5941311001698 | Pernițe cu Vanilie | Viva | breakfast-cereals
+4011800544515 | Choco Banana | Corny | cereal-bars | 1 bar, 50 g
+4011800545512 | Big Cranberry | Corny | cereal-bars | 1 bar, 40 g
+5060961650008 | Protein Bar | Born Winner | protein-bars | 1 bar, 64 g
+5060961650268 | High Protein Coconut | Born Winner | protein-bars | 1 bar, 60 g
+5060961650879 | Whey Protein | Born Winner | protein-powders | 1 scoop, 30 g
+#
+# Crisps, crackers, nuts
+5941000032187 | Sare | Lay’s | crisps
+5941000031982 | Smântână și Mărar | Lay’s | crisps
+5941000031920 | Cașcaval | Lay’s | crisps
+5941000031968 | Barbecue | Lay’s | crisps
+5941000025561 | MaXx Paprika | Lay’s | crisps
+5941000032194 | Oven Baked Sare | Lay’s | crisps
+5941000032231 | Oven Baked Iaurt și Ierburi | Lay’s | crisps
+5941000032217 | Oven Baked Paprika | Lay’s | crisps
+5941000030664 | Nacho Cheese | Doritos | crisps
+5941000030671 | Hot Pepper | Doritos | crisps
+5941000030688 | Barbecue | Doritos | crisps
+5053990101573 | Original | Pringles | crisps
+5053990161669 | Paprika | Pringles | crisps
+5053990101597 | Sour Cream & Onion | Pringles | crisps
+5053990161966 | Texas BBQ Sauce | Pringles | crisps
+5053990101542 | Hot & Spicy | Pringles | crisps
+5053990106981 | Cheese | Pringles | crisps
+5941445674652 | Pom-Bär Original | Chio | crisps
+5941445677646 | Sare | Chio | crisps
+5941445677608 | Paprika | Chio | crisps
+5941445668231 | Cașcaval | Chio | crisps
+5941445677653 | Sour Cream & Onion | Chio | crisps
+3577060130017 | Popcorn cu Sare | Chio | popcorn
+4000522061752 | Stickletti | Chio | pretzels
+5941000018389 | Pufuleți cu Sare | Star | crisps
+5941000030732 | Pufuleți cu Cașcaval | Star | crisps
+5941000030756 | Pufuleți Pizza | Star | crisps
+5941000030749 | Pufuleți cu Arahide | Star | crisps
+5941000025233 | Mix Cașcaval | Star | crisps
+6420211000332 | Pufuleți | Gusto | crisps | 1 bag, 45 g
+3800024311116 | Pufuleți Clasic | Lotto | crisps
+3800024311130 | Pufuleți cu Arahide | Lotto | crisps
+3800024311123 | Pufuleți Pizza | Lotto | crisps
+5941000031821 | Cașcaval și Șuncă | Cheetos | crisps
+4820182748790 | Bread Chips | Flint | crisps
+4820182746949 | Rye Croutons | Flint | croutons
+4823127302057 | Crackers Sour Cream & Herbs | Flint | crackers
+7622202015007 | Bake Rolls Salt | 7Days | crackers
+7622202016196 | Bake Rolls Pizza | 7Days | crackers
+5201360639205 | Bake Rolls Garlic | 7Days | crackers
+7622202021602 | Bake Rolls Sour Cream & Onion | 7Days | crackers
+5410041435702 | Original | TUC | crackers
+5998711388928 | Cheese | TUC | crackers
+5998711388935 | Smântână și Ceapă | TUC | crackers
+5410041435900 | Paprika | TUC | crackers
+5941194002423 | Brezel | Croco | pretzels
+5941194002959 | Crackers cu Susan | Croco | crackers
+5941194001365 | Sticks cu Susan | Croco | pretzels
+5941194001563 | Sticks cu Sare | Croco | pretzels
+5949040202409 | Toortitzi | Alka | pretzels
+5949040201198 | Covrigei Clasici | Alka | pretzels
+5941487000235 | Covrigi de Buzău | Boromir | pretzels
+5941448003206 | Semințe Pestrițe | Nutline | seeds
+5941445666268 | Semințe Albe | Nutline | seeds
+5941445670159 | Arahide Prăjite și Sărate | Nutline | peanuts
+5941445676298 | Unt de Arahide Crocant | Nutline | peanut-butters
+4063367321276 | Unt de Arahide Creamy | K-Classic | peanut-butters
+4063367321269 | Unt de Arahide Crunchy | K-Classic | peanut-butters
+20724696 | Migdale | Alesto | nuts
+20005733 | Miez de Nucă | Alesto | nuts
+4056489104230 | Caju Prăjit și Sărat | Alesto | nuts
+20047238 | Mix de Nuci | Alesto | nuts
+#
+# Dairy
+59467199 | Activia Natural | Danone | yogurts | 1 cup, 125 g
+5941209010139 | Activia Căpșuni și Cereale | Danone | yogurts | 1 cup, 125 g
+5941209021869 | Activia Banană, Măr, Cireșe | Danone | yogurts | 1 cup, 125 g
+5941209011907 | Activia de Băut Căpșuni | Danone | yogurt-drinks | 1 bottle, 320 ml
+59465522 | Activia de Băut Natural | Danone | yogurt-drinks | 1 bottle, 320 ml
+5941209019446 | Actimel Căpșuni | Danone | yogurt-drinks | 1 bottle, 100 ml
+5941209019460 | Actimel Fructe de Pădure | Danone | yogurt-drinks | 1 bottle, 100 ml
+5941209010849 | Danonino Căpșuni | Danone | petit-suisse | 1 cup, 50 g
+5941209006941 | Iaurt cu Biscuiți | Danone | yogurts | 1 cup, 125 g
+5941209025089 | Iaurt Grecesc 10% | Danone | yogurts | 1 cup, 140 g
+5941209017268 | Protein Drink | YoPRO | yogurt-drinks | 1 bottle, 300 ml
+8410500028206 | Protein Yogurt Strawberry | YoPRO | yogurts | 1 cup, 160 g
+8595002110212 | Protein Pudding Caramel | YoPRO | puddings | 1 cup, 180 g
+5941355000688 | Lapte 3.5% | Zuzu | milks
+5941355000671 | Lapte 1.5% | Zuzu | milks
+5941355006550 | Iaurt 3% | Zuzu | yogurts | 1 cup, 140 g
+5941355014272 | Divin Iaurt 2% | Zuzu | yogurts | 1 cup, 150 g
+5941355014296 | Divin Iaurt Grecesc 10% | Zuzu | yogurts | 1 cup, 150 g
+5941065002873 | Lapte 3.5% | Napolact | milks
+5941065003337 | Lapte 1.5% | Napolact | milks
+5941065012421 | Chefir | Napolact | kefirs | 1 bottle, 330 ml
+5941065004426 | Sana 3.5% | Napolact | kefirs | 1 bottle, 330 ml
+5941065012056 | Unt 82% | Napolact | butters
+5941065000459 | Unt 65% | Napolact | butters
+5941355017006 | Unt 82% | Covalact | butters
+5941173402893 | Bulgărași cu Smântână | Covalact | cottage-cheeses | 1 cup, 180 g
+5941173000983 | Iaurt Cremos | Covalact | yogurts | 1 cup, 140 g
+5941173000143 | Unt 65% | Covalact | butters
+5941355011967 | Unt 82% | Albalact | butters
+5941355000374 | Smântână 12% | Albalact | sour-creams
+5941875900413 | Iaurt Grecesc 2% | Olympus | yogurts | 1 cup, 150 g
+5941875903384 | Iaurt Grecesc 10% | Olympus | yogurts | 1 cup, 150 g
+5941875904176 | Cottage Cheese | Olympus | cottage-cheeses
+5941875904169 | Cottage Cheese Light | Olympus | cottage-cheeses
+5941875900376 | Lapte 3.7% | Olympus | milks
+5941875906552 | Protein Yogurt 0% | Olympus | yogurts
+5941875906637 | Protein Yogurt Peach | Olympus | yogurts
+5941875906644 | Protein Yogurt Blueberry | Olympus | yogurts
+5202178300042 | Suc de Portocale | Olympus | fruit-juices
+5941192108226 | Smântână 32% | LaDorna | sour-creams
+5941192112063 | Cottage Cheese | Président | cottage-cheeses
+3228020481167 | Butter 82% | Président | butters
+5941192110359 | Cream Cheese | Président | cream-cheeses
+5902899145181 | Hoch Creme Clasic | Hochland | cream-cheeses
+5902899145228 | Hoch Creme cu Verdeață | Hochland | cream-cheeses
+5941238005052 | Telemea | Hochland | cheeses
+5941238001009 | Cașcaval Clasic | Hochland | cheeses
+5941238014207 | Mozzarella | Hochland | cheeses
+5941238100047 | Brânză Topită | Hochland | processed-cheeses
+5941238014863 | Mărgele de Brânză | Hochland | cottage-cheeses
+4002671155948 | Cremă de Brânză Natur | Almette | cream-cheeses
+4002671118646 | Cremă de Brânză cu Verdeață | Almette | cream-cheeses
+4002671118622 | Cremă de Brânză cu Smântână | Almette | cream-cheeses | 30 g
+7622300340285 | Original | Philadelphia | cream-cheeses
+5998711723187 | cu Verdeață | Philadelphia | cream-cheeses
+5740900400016 | Unt Nesărat | Lurpak | butters
+5941360006514 | Cașcaval DeSenviș | Delaco | cheeses
+5941360001328 | Cașcaval Sofia | Delaco | cheeses
+4025500186821 | Kalinka Kefir | Müller | kefirs | 1 bottle, 500 ml
+4025500259464 | Ayran | Müller | ayran | 1 bottle, 500 ml
+42235729 | Riso Classic | Müller | rice-puddings | 1 cup, 200 g
+40858227 | Riso Strawberry | Müller | rice-puddings | 1 cup, 200 g
+4025500272999 | Protein Mousse Chocolate | Müller | puddings | 1 cup, 200 g
+4014500512150 | Liégeois | Zott | puddings | 1 cup, 175 g
+4014500509747 | Cheese Snack | Zott | cheeses
+4820222762267 | Smântână 15% | Galychyna | sour-creams
+4820222762892 | Carpathian Yogurt | Galychyna | yogurts
+4823005207719 | Cottage Cheese 5% | Yagotynske | cottage-cheeses
+4337185761638 | Skyr Natural | K-Classic | skyrs
+4337185525445 | Lapte 1.5% | K-Classic | milks
+4337185486227 | Mozzarella Rasă | K-Classic | cheeses
+4063367421778 | Protein Mousse Chocolate | Kaufland | puddings | 1 cup, 200 g
+4056489021445 | Skyr Natural | Milbona | skyrs
+4335619016217 | High Protein Pudding | Milbona | puddings | 1 cup, 200 g
+4056489724070 | High Protein Mousse | Milbona | puddings | 1 cup, 200 g
+4056489406662 | High Protein Drink Vanilla | Milbona | yogurt-drinks | 1 bottle, 330 ml
+4056489723233 | High Protein Drink Strawberry | Milbona | yogurt-drinks | 1 bottle, 330 ml
+20790981 | Iaurt Grecesc 10% | Pilos | yogurts | 1 cup, 140 g
+20448288 | Cașcaval | Pilos | cheeses
+#
+# Drinks
+5449000000996 | Coca-Cola | Coca-Cola | sodas | 1 can, 330 ml
+5942321000091 | Zero Sugar | Coca-Cola | sodas | 1 can, 330 ml
+5942321000152 | Orange | Fanta | sodas | 1 can, 330 ml
+5449000112965 | Struguri | Fanta | sodas
+5942321000237 | Grepfrut Roz Zero | Fanta | sodas
+59495147 | Sprite | Sprite | sodas | 1 bottle, 500 ml
+5942204005588 | Pepsi | Pepsi | sodas | 1 bottle, 500 ml
+5942204005717 | Zero Sugar | Pepsi | sodas | 1 bottle, 500 ml
+5942204005779 | Twist | Pepsi | sodas
+5949000505250 | Portocale | Mirinda | sodas | 1 bottle, 500 ml
+87126068 | Mandarin | Schweppes | sodas | 1 bottle, 500 ml
+59492740 | Tonic Water | Schweppes | sodas | 1 bottle, 250 ml
+5942321000336 | Bitter Lemon | Schweppes | sodas
+5449000236623 | Peach & Hibiscus | Fuzetea | iced-teas | 1 bottle, 500 ml
+5449000216335 | Mango & Pineapple | Fuzetea | iced-teas | 1 bottle, 500 ml
+59492726 | Fructe de Pădure | Fuzetea | iced-teas | 1 bottle, 500 ml
+5449000222374 | Pepene și Mentă, Zero | Fuzetea | iced-teas | 1 bottle, 500 ml
+5942289012433 | Peach | Nestea | iced-teas | 1 bottle, 500 ml
+5942289012464 | Lemon | Nestea | iced-teas | 1 bottle, 500 ml
+5942289012686 | Mango & Pineapple | Nestea | iced-teas | 1 bottle, 500 ml
+5942204001856 | Ice Tea Peach | Lipton | iced-teas | 1 bottle, 500 ml
+5942204005878 | Ice Tea Green | Lipton | iced-teas | 1 bottle, 500 ml
+5449000147417 | Pulpy Orange | Cappy | fruit-juices | 1 bottle, 330 ml
+5449000194824 | Pulpy Peach | Cappy | fruit-juices | 1 bottle, 330 ml
+5449000275684 | Lemonade Minty Lemon | Cappy | sodas
+5942325002268 | Măr Verde | Tymbark | sodas
+5942289006173 | Ananas | Tymbark | sodas
+5942289010651 | Vișine | Tymbark | sodas
+4823063112840 | Orange Juice | Sandora | fruit-juices
+4823063112956 | Peach Nectar | Sandora | fruit-nectars
+4820003689721 | Orange Juice | Jaffa | fruit-juices
+4000177407509 | Multivitamin | Capri-Sun | sodas | 1 pouch, 200 ml
+5942326402395 | Flavours Raspberry | Aqua Carpatica | flavoured-waters
+5942326402371 | Flavours Peach & Mango | Aqua Carpatica | flavoured-waters | 1 bottle, 330 ml
+4860019003043 | Limonati Mandarin | Borjomi | sodas
+4820000195423 | Zhyvchyk Apple | Zhyvchyk | sodas | 1 bottle, 500 ml
+4820000457521 | Dark Kvass | Taras | kvass | 1 bottle, 500 ml
+4820000455909 | White Kvass | Taras | kvass
+5940631000008 | Red Bull | Red Bull | energy-drinks | 1 can, 250 ml
+9002490200220 | Sugarfree | Red Bull | energy-drinks | 1 can, 250 ml
+5999884034469 | Classic | Hell | energy-drinks | 1 can, 250 ml
+5999571050673 | Watermelon | Hell | energy-drinks | 1 can, 250 ml
+5999860497073 | Ice Coffee Latte | Hell | dairy-drinks | 1 can, 250 ml
+5060166693091 | Energy | Monster | energy-drinks | 1 can, 500 ml
+5060751213901 | Ultra Paradise | Monster | energy-drinks | 1 can, 500 ml
+5060896625157 | Ultra Fiesta Mango | Monster | energy-drinks | 1 can, 500 ml
+5942105004079 | 0.0 Alcohol-Free | Heineken | alcohol-free-beers | 1 bottle, 500 ml
+5942016307191 | Timișoreana | Timișoreana | beers | 1 bottle, 500 ml
+75041670 | Extra | Corona | beers | 1 bottle, 330 ml
+5942105009173 | Desperados | Desperados | beers | 1 bottle, 400 ml
+5942016304329 | Cooler Cherry | Ursus | beers | 1 can, 500 ml
+5942016301861 | Cooler Lemon | Ursus | beers | 1 can, 500 ml
+5942016304350 | Cooler Grapefruit | Ursus | beers | 1 can, 330 ml
+5411188112709 | Almond, No Sugars | Alpro | plant-based-milk-alternatives
+5411188124689 | Oat, No Sugars | Alpro | plant-based-milk-alternatives
+5411188115366 | Oat | Alpro | plant-based-milk-alternatives
+5411188116592 | Coconut | Alpro | plant-based-milk-alternatives
+5411188543381 | Soya | Alpro | plant-based-milk-alternatives
+5411188115472 | Soya Protein | Alpro | plant-based-milk-alternatives
+8711000529324 | 3in1 Coffee | Jacobs | chocolate-powders | 1 sachet, 15 g
+8445291182646 | Frappé 3in1 | Nescafé | chocolate-powders | 1 sachet, 15 g
+#
+# Sauces, pasta, noodles, tins
+87157635 | Tomato Ketchup | Heinz | ketchup
+8410066144259 | Barbecue Sauce | Heinz | sauces
+8715700110080 | Garlic Sauce | Heinz | sauces
+5900783009496 | Mayonnaise | Heinz | mayonnaises
+8720182083272 | Original Mayonnaise | Hellmann’s | mayonnaises
+8720182110961 | Light Mayonnaise | Hellmann’s | mayonnaises
+5941486000434 | Ketchup Dulce | Tomi | ketchup
+5941486000441 | Ketchup Picant | Tomi | ketchup
+7310240604375 | Ketchup Neîndulcit | Tomi | ketchup
+4820001316384 | Ketchup Lagidnyi | Torchin | ketchup
+4820001316322 | Ketchup do Shashlyku | Torchin | ketchup
+4820001314489 | American Mustard | Torchin | mustards
+4823096005591 | Ketchup Lagidnyi | Chumak | ketchup
+4823105404469 | Horseradish with Beetroot | Veres | horseradishes
+4823105408580 | Squash Spread | Veres | vegetable-spreads
+5997010304561 | Maioneză | Univer | mayonnaises
+5941168001278 | Sos de Usturoi | Univer | sauces
+5941466002571 | Muștar de Tecuci | Olympia | mustards
+5941466004162 | Roșii Pasate | Olympia | tomato-purees
+5941028004968 | Gem de Prune | Râureni | jams
+8076809513746 | Pesto alla Genovese | Barilla | pestos | 2 tablespoons, 30 g
+8076809545396 | Pesto Rucola | Barilla | pestos | 2 tablespoons, 30 g
+8076809513388 | Arrabbiata Sauce | Barilla | pasta-sauces | 100 g
+8076809513692 | Napoletana Sauce | Barilla | pasta-sauces | 100 g
+8076800195057 | Spaghetti No. 5 | Barilla | pastas | 70 g dry
+8076802085738 | Penne Rigate | Barilla | pastas | 70 g dry
+8076802085981 | Fusilli | Barilla | pastas | 70 g dry
+8076809529433 | Whole Wheat Penne | Barilla | pastas | 70 g dry
+8076800376999 | Lasagne Sheets | Barilla | pastas | 70 g dry
+5941142001539 | Mălai Extra | Băneasa | cornmeals | 70 g dry
+8801073110502 | Buldak Ramen | Samyang | instant-noodles | 1 pack, 140 g
+8801073116467 | Buldak Carbonara | Samyang | instant-noodles | 1 pack, 130 g
+4820179256925 | Instant Noodles | Reeva | instant-noodles | 1 pack, 60 g
+4820179256918 | Instant Noodles Chicken | Reeva | instant-noodles | 1 pack, 60 g
+8445290694126 | Instant Noodles Roast Meat | Mivina | instant-noodles | 1 pack, 60 g
+8445291260078 | Teriyaki Noodles | Maggi | instant-noodles | 1 cup, 75 g
+3083680015394 | Sweet Corn | Bonduelle | canned-vegetables
+3083680047364 | Mazăre Dulce | Bonduelle | canned-peas | 100 g
+3083680009508 | Fasole Roșie | Bonduelle | canned-legumes
+3083680001663 | Fasole Albă | Bonduelle | canned-legumes
+3083680495882 | Fasole Mexicană | Bonduelle | canned-legumes
+3083681003949 | Năut | Bonduelle | canned-legumes
+3083681003963 | Linte | Bonduelle | canned-legumes
+8004030044005 | Tuna in Olive Oil | Rio Mare | tunas | 1 can, 80 g
+8004030595033 | Tuna in Its Own Juice | Rio Mare | tunas | 1 can, 80 g
+8004030860001 | Insalatissime Couscous | Rio Mare | meals | 1 can, 160 g
+#
+# Meat, pates, bread, ice cream
+5941341001323 | Pate de Pui | Scandia | pates
+5941341002276 | Pate de Porc | Scandia | pates
+5941341022526 | Pate de Porc | Bucegi | pates
+5941341032525 | Pate de Pui | Bucegi | pates
+5941341045365 | Pate Vegetal cu Ardei | Bucegi | vegetable-spreads
+5941334002191 | Pate Vegetal | Mandy | vegetable-spreads
+5941294000831 | Pate de Porc | Ardealul | pates
+5941294000855 | Pate de Pui | Ardealul | pates
+5941265000419 | Salam Săsesc | Cris-Tim | salami
+5941265026778 | Salam Sinaia | Cris-Tim | salami
+5941265020011 | Mușchi Azuga | Cris-Tim | hams
+5941265031444 | Șuncă Praga | Matache Măcelaru | hams
+5941265031475 | Șuncă din Piept de Pui | Matache Măcelaru | hams
+5941265031468 | Jambon de Curcan | Matache Măcelaru | hams
+5941348027791 | Crenvurști cu Piept de Pui | Caroli | sausages
+20588892 | Crenvurști din Piept de Pui | Pikok | sausages
+5941143015740 | Pâine din Grâu Întreg | Vel Pitar | breads
+5941143022632 | Pâine Albă | Vel Pitar | breads
+5941143022670 | Pâine Intermediară | Vel Pitar | breads
+5941143013661 | Pâine cu Secară | Vel Pitar | breads
+5941143004249 | French Toast | Vel Pitar | breads
+5941487003618 | Franzelă Integrală | Boromir | breads
+4337185855580 | Tortilla Wraps | K-Classic | tortillas | 1 wrap, 60 g
+6437005070617 | Sourdough Rye Thins | Finn Crisp | crispbreads | 3 slices, 19 g
+7300400118101 | Original | Wasa | crispbreads | 2 slices, 22 g
+5000159484695 | Ice Cream Bar | Twix | ice-creams | 1 bar, 43 g
+4820193558173 | Stakan Velykan Cocoa | Lasunka | ice-creams | 1 ice cream, 100 g

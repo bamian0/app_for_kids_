@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { FOODS, FOOD_BY_ID } from '../data/foods.ts'
-import { IDEAS, OWN_PREFIX, eatenOf, foodOf, foodsById, ideasAt, searchFoods, swapsFor } from './foods.ts'
+import { FOUND_MAX, IDEAS, OWN_PREFIX, byBrand, eatenOf, foodOf, foodsById, fullName, ideasAt, isProduct, searchFoods, swapsFor } from './foods.ts'
 import type { Food } from './foods.ts'
 import { CUBE_G, SWEET_G } from './health.ts'
 import { SUGAR_FACTS, factFor } from './sugarFacts.ts'
@@ -12,25 +12,40 @@ const by = (id: string): Food => {
 }
 /** The portion's weight, from its own text. */
 const grams = (food: Food) => Number(/(\d+) (?:g|ml)\b/.exec(food.portion)![1])
-const names = (text: string, n = 3) => searchFoods(FOODS, text).slice(0, n).map((f) => f.name)
+const names = (text: string, n = 3) => searchFoods(FOODS, text).slice(0, n).map(fullName)
 
 describe('the food list', () => {
   it('has every id and name once, in the shape rules and rows expect', () => {
-    expect(FOODS.length).toBeGreaterThan(400)
+    expect(FOODS.length).toBeGreaterThan(1600)
     expect(FOOD_BY_ID.size).toBe(FOODS.length)
-    expect(new Set(FOODS.map((f) => f.name)).size).toBe(FOODS.length)
+    const seen = new Map<string, string>()
     for (const f of FOODS) {
+      expect(seen.get(fullName(f)), `${f.id} is called ${fullName(f)} too`).toBeUndefined()
+      seen.set(fullName(f), f.id)
       expect(f.id, f.name).toMatch(/^[a-z0-9]{2,24}$/)
       expect(f.id.startsWith(OWN_PREFIX)).toBe(false)
-      expect(f.name.length, f.name).toBeLessThanOrEqual(32)
-      expect(f.portion.length, `${f.name}: ${f.portion}`).toBeLessThanOrEqual(19)
-      expect(f.name, 'Title Case').toMatch(/^[A-Z0-9]/)
+      expect(f.name.length, f.name).toBeLessThanOrEqual(isProduct(f) ? 40 : 32)
+      expect(fullName(f).length, fullName(f)).toBeLessThanOrEqual(56)
+      expect(f.portion.length, `${f.name}: ${f.portion}`).toBeLessThanOrEqual(20)
+      expect(f.name, 'Title Case').toMatch(/^[\p{Lu}0-9]/u)
+      expect(f.group, f.name).toBeTruthy()
     }
+  })
+
+  it('has restaurants, Moldovan dishes and supermarket products', () => {
+    const served = byBrand(FOODS.filter((f) => !isProduct(f)))
+    expect(served.length).toBeGreaterThanOrEqual(17)
+    expect(served.map((b) => b.brand)).toEqual(expect.arrayContaining(['McDonald’s', 'KFC', 'Starbucks', 'Five Guys', 'Subway']))
+    expect(FOODS.filter((f) => f.local).length).toBeGreaterThan(80)
+    for (const id of ['placintabranza', 'zeama', 'sarmale', 'mamaliga']) expect(by(id).local, id).toBe(true)
+    expect(FOODS.filter(isProduct).length).toBeGreaterThan(600)
+    // Barcodes from 484 are given out in Moldova.
+    expect(FOODS.filter((f) => f.id.startsWith('off484')).length).toBeGreaterThan(200)
   })
 
   it('holds believable numbers', () => {
     for (const f of FOODS) {
-      expect(Number.isInteger(f.kcal) && f.kcal >= 0 && f.kcal <= 900, `${f.name}: ${f.kcal} kcal`).toBe(true)
+      expect(Number.isInteger(f.kcal) && f.kcal >= 0 && f.kcal <= 1500, `${f.name}: ${f.kcal} kcal`).toBe(true)
       expect(f.sugar, f.name).toBeGreaterThanOrEqual(0)
       expect(f.total, f.name).toBeGreaterThanOrEqual(f.sugar)
       // Sugar alone is 4 kcal a gram, so all of it can't be more than the food has (a few kcal of rounding aside).
@@ -40,9 +55,10 @@ describe('the food list', () => {
 
   it('counts added sugar and juice, never fruit, vegetables or plain milk', () => {
     for (const id of ['apple', 'banana', 'dates', 'raisins', 'carrots', 'beets', 'milk', 'kefir', 'yogurt', 'greekyogurt', 'tomatojuice', 'eggs', 'chicken', 'whiterice', 'oatmeal']) expect(by(id).sugar, id).toBe(0)
-    const dressed = ['caesarsalad', 'potatosalad', 'coleslaw']
-    for (const f of FOODS.filter((x) => x.group === 'vegetable' && !dressed.includes(x.id))) expect(f.sugar, f.name).toBe(0)
-    for (const f of FOODS.filter((x) => x.group === 'fruit' && !['driedcranberries', 'cannedpeaches', 'bananachips'].includes(x.id))) expect(f.sugar, f.name).toBe(0)
+    const dressed = ['caesarsalad', 'potatosalad', 'coleslaw', 'friedeggplant']
+    const everyday = FOODS.filter((f) => !f.brand && !isProduct(f))
+    for (const f of everyday.filter((x) => x.group === 'vegetable' && !dressed.includes(x.id))) expect(f.sugar, f.name).toBe(0)
+    for (const f of everyday.filter((x) => x.group === 'fruit' && !['driedcranberries', 'cannedpeaches', 'bananachips'].includes(x.id))) expect(f.sugar, f.name).toBe(0)
     for (const id of ['orangejuice', 'applejuice', 'grapejuice', 'honey', 'maplesyrup', 'sugar']) expect(by(id).sugar, id).toBe(by(id).total)
   })
 
@@ -67,7 +83,7 @@ describe('the food list', () => {
 describe('swaps', () => {
   it('exist for every sweet food, and each has at least 40% less', () => {
     for (const f of FOODS) {
-      if (f.sugar >= SWEET_G) expect(f.swaps?.length ?? 0, `${f.name} has ${f.sugar} g and no swap`).toBeGreaterThan(0)
+      if (f.sugar >= SWEET_G) expect(swapsFor(f, FOOD_BY_ID).length, `${f.name} has ${f.sugar} g and no swap`).toBeGreaterThan(0)
       for (const id of f.swaps ?? []) {
         expect(id).not.toBe(f.id)
         expect(by(id).sugar, `${f.name} → ${by(id).name}`).toBeLessThanOrEqual(f.sugar * 0.6)
@@ -78,6 +94,16 @@ describe('swaps', () => {
 
   it('offer water before a diet soda', () => {
     expect(by('cola').swaps).toEqual(['sparkling', 'colazero'])
+  })
+
+  it('go by the kind of food when it names none', () => {
+    const { swaps: _, ...cola } = by('cola')
+    expect(swapsFor(cola, FOOD_BY_ID).map((s) => s.food.id)).toEqual(['sparkling', 'herbaltea'])
+    // One you wrote down: what comes in ml is a drink.
+    const own: Food = { id: 'own-1', name: 'Lemonade', portion: '1 bottle, 330 ml', kcal: 120, sugar: 28, total: 28, own: true }
+    expect(swapsFor(own, FOOD_BY_ID)[0].food.id).toBe('sparkling')
+    expect(swapsFor({ ...own, name: 'Fudge', portion: '30 g' }, FOOD_BY_ID)[0].food.id).toBe('berries')
+    expect(swapsFor({ ...own, sugar: 1 }, FOOD_BY_ID)).toEqual([])
   })
 
   it('say how much less, for as many portions', () => {
@@ -94,7 +120,7 @@ describe('search', () => {
     expect(names('coke')[0]).toBe('Cola Zero')
     expect(names('oj')[0]).toBe('Orange Juice')
     expect(names('courgette')[0]).toBe('Zucchini')
-    expect(names('nutella')[0]).toBe('Chocolate Hazelnut Spread')
+    expect(names('nutella')[0]).toBe('Nutella')
     expect(names('crepe')).toContain('Crepe')
     expect(names('Crêpe')).toContain('Crepe')
     expect(names('shepherds')[0]).toBe('Shepherd’s Pie')
@@ -116,8 +142,33 @@ describe('search', () => {
     expect(searchFoods(FOODS, 'yogurt', new Set(['fruityogurt']))[0].name).toBe('Fruit Yogurt')
   })
 
+  it('finds a chain by its name or nickname, and what it serves', () => {
+    expect(names('big mac')[0]).toBe('McDonald’s Big Mac')
+    expect(names('mcdonalds big mac')[0]).toBe('McDonald’s Big Mac')
+    expect(names('five guys', 20).every((n) => n.startsWith('Five Guys'))).toBe(true)
+    expect(names('kfc', FOUND_MAX).length).toBe(FOUND_MAX)
+  })
+
+  it('knows the words people use here', () => {
+    expect(names('placinta', 10).some((n) => n.startsWith('Plăcint') || n.includes('Placinta'))).toBe(true)
+    expect(names('молоко', 10)).toContain('Whole Milk')
+    expect(names('mar')[0]).toBe('Apple')
+    expect(names('ton')[0]).toBe('Canned Tuna')
+    expect(names('курица')[0]).toBe('Chicken Breast')
+    expect(names('bucuria', 20).every((n) => n.startsWith('Bucuria'))).toBe(true)
+    expect(names('jlc chefir')[0]).toBe('JLC Chefir 2.5%')
+  })
+
+  it('puts everyday foods first, then restaurants, then the supermarket', () => {
+    const kinds = searchFoods(FOODS, 'burger').map((f) => (isProduct(f) ? 3 : f.brand ? 2 : 1))
+    expect(new Set(kinds).size).toBeGreaterThan(1)
+    expect(kinds).toEqual([...kinds].sort())
+    const milk = searchFoods(FOODS, 'milk')
+    expect(isProduct(milk[0])).toBe(false)
+  })
+
   it('stops at the most a list should show', () => {
-    expect(searchFoods(FOODS, 'c').length).toBe(20)
+    expect(searchFoods(FOODS, 'c').length).toBe(FOUND_MAX)
     expect(searchFoods(FOODS, 'c', new Set(), 5).length).toBe(5)
   })
 
@@ -147,6 +198,12 @@ describe('logging an amount', () => {
     expect(eatenOf(bread, 1)).toMatchObject({ kcal: 80, sugar: 1, total: 2, qty: 1 })
     expect(eatenOf(bread, 2)).toMatchObject({ kcal: 160, sugar: 3, total: 3 })
     expect(eatenOf(by('cola'), 0.5)).toMatchObject({ food: 'cola', name: 'Cola', sugar: 17 })
+  })
+
+  it('keeps the brand in the name of what you had', () => {
+    expect(fullName(by('mcdbigmac'))).toBe('McDonald’s Big Mac')
+    expect(eatenOf(by('mcdbigmac'), 1).name).toBe('McDonald’s Big Mac')
+    expect(fullName({ name: 'Coca-Cola Zero', brand: 'Coca-Cola' })).toBe('Coca-Cola Zero')
   })
 
   it('gives one portion back from a logged food', () => {

@@ -1,0 +1,894 @@
+# Supermarket products, written by products.ts from Open Food Facts (openfoodfacts.org), made by its volunteers and free
+# under the Open Database License, as this file is: opendatacommons.org/licenses/odbl. Corrections go to products-fixes.txt.
+@ drink
+off5449000000996 | Coca-Cola | 1 can, 330 ml | 330 | = 145 36 36 | original soda soft drink suc газировка
+off5942105009173 | Desperados | 1 bottle, 400 ml | 400 | = 228 9.2 3.2 | beer bere пиво
+off5942204005588 | Pepsi | 1 bottle, 500 ml | 500 | = 140 35 35 | soda soft drink suc газировка
+off5940631000008 | Red Bull | 1 can, 250 ml | 250 | = 115 27.5 27.5 | energy drink energizant энергетик
+off59495147 | Sprite | 1 bottle, 500 ml | 500 | = 100 23 23 | soda soft drink suc газировка
+off5942016307191 | Timișoreana | 1 bottle, 500 ml | 500 | = 195 0 0 | beer bere пиво
+@ grain
+off4841537003692 | Arpacaș de Orz | 70 g | 70 | = 221 2.5 0 | arpacaz maruntit
+@ sauce
+off80177173 | Nutella | 1 tablespoon, 20 g | 20 | = 108 11.3 9.9 | chocolate hazelnut spread crema ciocolata
+@ snack
+off4841100440015 | Pufuleți Dulci | 1 bag, 50 g | 50 | = 212 11.2 9.7 | chips crisps chipsuri чипсы
+@ sweet
+off5000159558020 | Bounty | 1 pack, 57 g | 57 | = 278 27.4 23.4 | chocolate ciocolata шоколад
+off40052403 | KitKat | 1 bar, 42 g | 42 | = 215 18.3 15.3 | kit kat chocolatina chocolate ciocolata шоколад
+off40144399 | Knoppers | 1 wafer, 25 g | 25 | = 136 8.6 6.9 | chocolate ciocolata шоколад
+off7613287756565 | Lion | 1 bar, 42 g | 42 | = 205 21.9 18.9 | chocolate bar duo ciocolata шоколад
+off5900951311215 | Mars | 1 bar, 51 g | 51 | = 226 31.6 28.1 | chocolate ciocolata шоколад
+off8000500023976 | Raffaello | 3 pieces, 30 g | 30 | = 188 10.1 8 | candies chocolate ciocolata шоколад
+off5941047823892 | Rom | 1 bar, 30 g | 30 | = 144 18 15.9 | ciocolata lapte chocolate шоколад
+off4841139000464 | Ruladă cu Brânză de Vaci Glazurată | 60 g | 60 | = 187 7.2 6.3 |
+off5900951310973 | Snickers | 1 bar, 50 g | 50 | = 245 25.5 22 | chocolate ciocolata шоколад
+off4014400400007 | Toffifee | 5 pieces, 41 g | 41 | = 214 20 17.1 | toffife chocolate ciocolata шоколад
+off5900951312250 | Twix | 1 pack, 50 g | 50 | = 247 24 20.5 | xtra chocolate ciocolata шоколад
+@ bread | 7 Spice
+off4841617000382 | Pâine fără Drojdie | 2 slices, 60 g | 60 | = 134 0.6 0 | piine
+off4841617001761 | Pâine Fitness | 2 slices, 60 g | 60 | = 135 0.7 0 | bread
+@ sweet | 7 Spice
+off4841617000726 | Chiflă cu Magiun de Mere | 60 g | 60 | = 224 1.3 0.4 | cake pastry prajitura выпечка
+off4841617001228 | Foitaj cu Brânză de Vaci | 60 g | 60 | = 158 1.5 0.6 |
+off4841617000528 | Urechiușe | 60 g | 60 | = 304 29.2 28.3 |
+off4841617000535 | Urechiușe cu Mac | 60 g | 60 | = 307 28.6 27.7 |
+@ snack | 7Days
+off5201360639205 | Bake Rolls Garlic | 1 handful, 30 g | 30 | = 135 2.1 1.4 | days crackers pretzels covrigei сухарики
+off7622202016196 | Bake Rolls Pizza | 1 handful, 30 g | 30 | = 131 1.3 0.5 | flavour crackers pretzels covrigei сухарики
+off7622202015007 | Bake Rolls Salt | 1 handful, 30 g | 30 | = 131 1 0.2 | crackers pretzels covrigei сухарики
+off7622202021602 | Bake Rolls Sour Cream & Onion | 1 handful, 30 g | 30 | = 131 1.2 0.5 | flavour crackers pretzels covrigei сухарики
+@ sweet | 7Days
+off5201360521210 | Croissant cu Cacao | 1 piece, 65 g | 65 | = 294 11.1 10.1 | with cocoa filling cake pastry prajitura выпечка
+off5201360501656 | Croissant cu Vin Spumant | 1 piece, 65 g | 65 | = 294 9.1 8.1 | crema cake pastry prajitura выпечка
+off7622202267468 | Croissant Oreo | 1 piece, 70 g | 70 | = 331 16.1 15.1 | days cake pastry prajitura выпечка
+off7622201388324 | Croissant Super Max | 1 piece, 110 g | 110 | = 494 19.8 18.2 | with cocoa filling cake pastry prajitura выпечка
+@ dairy | Alba
+off4840148004739 | Brânză Proaspătă 5.5% | 100 g | 100 | = 125 1.8 0 |
+off4840148003343 | Lapte 2.5% | 1 glass, 250 ml | 250 | = 132 11.8 0 | milk
+@ dairy | Albalact
+off5941355000374 | Smântână 12% | 2 tablespoons, 30 g | 30 | = 39 0.9 0 | sour cream сметана
+@ sauce | Albalact
+off5941355011967 | Unt 82% | 10 g | 10 | = 74 0 0 | grasime butter масло
+@ nut | Alesto
+off4056489104230 | Caju Prăjit și Sărat | 1 handful, 30 g | 30 | = 186 1.7 0 | noix cajou grillees salees nuts nuci seminte орехи
+off20005733 | Miez de Nucă | 1 handful, 30 g | 30 | = 214 0.9 0 | cerneaux noix nuts nuci seminte орехи
+off20724696 | Migdale | 1 handful, 30 g | 30 | = 186 1.4 0 | amandes decortiquees nuts nuci seminte орехи
+off20047238 | Mix de Nuci | 1 handful, 30 g | 30 | = 194 1.3 0 | nuts royal nussmix seminte орехи
+@ sauce | Alfa-Nistru
+off4840019001881 | Pastă de Tomate | 60 g | 60 | = 41 6.8 0 | tomato paste томатная паста
+@ snack | Alka
+off5949040201198 | Covrigei Clasici | 1 handful, 30 g | 30 | = 106 0.4 0 | clasic italian crackers pretzels сухарики
+off5949040202409 | Toortitzi | 1 handful, 30 g | 30 | = 125 2.5 1.7 | crackers pretzels covrigei сухарики
+@ sweet | Alka
+off5949040203963 | Prăjitura Casei Moccacino | 1 cake, 55 g | 55 | = 220 17.6 16.8 | crema cake pastry выпечка
+off5941035004555 | Prăjitură cu Cacao | 1 cake, 60 g | 60 | = 251 10.4 9.5 | fulgi ciocolata cake pastry выпечка
+@ dairy | Almette
+off4002671118622 | Cremă de Brânză cu Smântână | 30 g | 30 | = 78 0.9 0 | smantan cheese cascaval сыр
+off4002671118646 | Cremă de Brânză cu Verdeață | 30 g | 30 | = 75 0.9 0 | cheese cascaval сыр
+off4002671155948 | Cremă de Brânză Natur | 30 g | 30 | = 77 0.9 0 | proaspata smantana cheese cascaval сыр
+@ drink | Alpro
+off5411188112709 | Almond, No Sugars | 1 glass, 250 ml | 250 | = 38 0 0 | gerostete mandel ohne zucker plant milk lapte vegetal молоко
+off5411188116592 | Coconut | 1 glass, 250 ml | 250 | = 50 4.8 4.8 | tempting and tropical coco plant milk lapte vegetal молоко
+off5411188115366 | Oat | 1 glass, 250 ml | 250 | = 105 7.8 7.8 | smooth subtle creamy plant milk lapte vegetal молоко
+off5411188124689 | Oat, No Sugars | 1 glass, 250 ml | 250 | = 110 0 0 | unsweetened drink plant milk lapte vegetal молоко
+off5411188543381 | Soya | 1 glass, 250 ml | 250 | = 98 6.3 6.3 | plant milk lapte vegetal молоко
+off5411188115472 | Soya Protein | 1 glass, 250 ml | 250 | = 98 5 5 | soyamilch soy milk plant lapte vegetal молоко
+@ meal | Andy’s
+off4841802002665 | Pizza cu Pui | 250 g | 250 | = 655 4.3 0 | chiken ready meal
+@ drink | Aqua Carpatica
+off5942326402371 | Flavours Peach & Mango | 1 bottle, 330 ml | 330 | = 69 16.2 16.2 | piersica soda soft drink suc газировка
+off5942326402395 | Flavours Raspberry | 1 glass, 250 ml | 250 | = 53 12.3 12.3 | zmeura soda soft drink suc газировка
+@ meat | Ardealul
+off5941294000831 | Pate de Porc | 2 tablespoons, 30 g | 30 | = 67 0.6 0 | spread pateu паштет
+off5941294000855 | Pate de Pui | 2 tablespoons, 30 g | 30 | = 63 0.6 0 | chicken spread pateu паштет
+@ grain | Băneasa
+off5941142001539 | Mălai Extra | 70 g dry | 70 | = 243 1.3 0 |
+@ nut | Banzai
+off4840811002109 | Arahide în Crustă | 1 handful, 30 g | 30 | = 143 2.9 0 | nacho branza nuts nuci seminte орехи
+off4840811000747 | Miez de Floarea Soarelui | 1 handful, 30 g | 30 | = 186 0.8 0 | prajit sare
+off4840811000815 | Mix Arahide, Stafide, Migdale | 1 handful, 30 g | 30 | = 152 6.9 5.4 | peanut raisins almond
+off4840811000426 | Semințe de Dovleac | 1 handful, 30 g | 30 | = 126 0.4 0 | prajite sare roasted pumpkin seeds with salt
+off4840811000648 | Semințe de Floarea Soarelui | 1 handful, 30 g | 30 | = 175 0.8 0 | floare fara sare
+@ grain | Barilla
+off8076802085981 | Fusilli | 70 g dry | 70 | = 251 2.5 0 | nudeln pasta noodles paste макароны
+off8076800376999 | Lasagne Sheets | 70 g dry | 70 | = 258 2.1 0 | alluovo pasta noodles paste макароны
+off8076802085738 | Penne Rigate | 70 g dry | 70 | = 251 2.5 0 | rigatoni pasta noodles paste макароны
+off8076800195057 | Spaghetti No. 5 | 70 g dry | 70 | = 251 2.5 0 | pasta noodles paste макароны
+off8076809529433 | Whole Wheat Penne | 70 g dry | 70 | = 243 2.5 0 | rigate pasta noodles paste макароны
+@ sauce | Barilla
+off8076809513388 | Arrabbiata Sauce | 100 g | 100 | = 60 5 0 | соус томатныи перцем чили арраббьята
+off8076809513692 | Napoletana Sauce | 100 g | 100 | = 72 5.2 0.2 | tomatensoße napoletanasaus
+off8076809513746 | Pesto Alla Genovese | 2 tablespoons, 30 g | 30 | = 148 1.5 0 |
+off8076809545396 | Pesto Rucola | 2 tablespoons, 30 g | 30 | = 133 1.5 0 | con барилла песто руколои банете
+@ nut | Barin
+off4841492001078 | Arahide Prăjite cu Sare | 1 handful, 30 g | 30 | = 166 1.4 0 | roasted peanuts with salt
+@ sweet | Be Sweet
+off4841636001575 | Biscuiți Choco Ring | 30 g | 30 | = 135 7.8 7.5 | coco
+@ snack | Beer House
+off4843409000181 | Pretzels cu Sare | 1 handful, 30 g | 30 | = 104 0.7 0 |
+@ sweet | BelVita
+off7622210899255 | Honey & Chocolate | 1 pack, 45 g | 45 | = 201 9.9 9.5 | cookies breakfast cereal with hazelnuts and pieces biscuits biscuiti
+off7622300538217 | Honey, Nuts & Choc Chips | 1 pack, 50 g | 50 | = 223 13 12.5 | original honey&nut with biscuits cookies biscuiti печенье
+@ snack | Belzer
+off4840259004727 | Covrigei cu Mac | 1 handful, 30 g | 30 | = 110 3.9 3.2 |
+@ sweet | Belzer
+off4840259009692 | Biscuiți cu Ciocolată | 30 g | 30 | = 133 7.3 7 | bucati
+@ sweet | Big Lapic
+off4840331000609 | Brânzică cu Lapte Condensat | 1 bar, 45 g | 45 | = 187 9.9 8.6 | concentrat glazed curd сырок
+off4840331002115 | Brânzică Dulce cu Vanilie | 125 g | 125 | = 206 28.4 22.8 | pudding budinca пудинг
+off4840331003471 | Brânzică Kartoșka | 1 bar, 45 g | 45 | = 180 13.1 11.7 | kartoshka glazed curd сырок
+@ sweet | Biscottini
+off4841572000915 | Biscuiți cu Ovăz | 30 g | 30 | = 147 5.7 5.4 | oat biscuits
+@ sweet | Biscute
+off4842023007712 | Fursecuri Cupidon | 30 g | 30 | = 152 5.4 5.1 | fursec
+@ bean | Bonduelle
+off3083680001663 | Fasole Albă | 1 bowl, 130 g | 130 | = 108 1 0 | weiße bohnen фасоль белая beans
+off3083680495882 | Fasole Mexicană | 1 bowl, 130 g | 130 | = 105 7.4 4.8 | cervena fazula kukuri beans фасоль
+off3083680009508 | Fasole Roșie | 1 bowl, 130 g | 130 | = 143 3.3 0.7 | crveni pasulj фасоль красная классическая beans
+off3083681003963 | Linte | 1 bowl, 130 g | 130 | = 138 0.7 0 | sosovica beans fasole фасоль
+off3083680047364 | Mazăre Dulce | 100 g | 100 | = 72 3 1 | medie зеленыи горошек
+off3083681003949 | Năut | 1 bowl, 130 g | 130 | = 156 0.7 0 | ceci sottovuoto beans fasole фасоль
+@ vegetable | Bonduelle
+off3083680015394 | Sweet Corn | 100 g | 100 | = 72 5.1 0 | mais кукуруза сладкая
+@ drink | Borjomi
+off4860019003043 | Limonati Mandarin | 1 glass, 250 ml | 250 | = 110 25.5 25.5 | грузинскии лимонад мандарин soda soft drink suc газировка
+@ snack | Born Winner
+off5060961650268 | High Protein Coconut | 1 bar, 60 g | 60 | = 204 1.3 0.1 | bar baton батончик
+off5060961650008 | Protein Bar | 1 bar, 64 g | 64 | = 239 2.1 0.8 | baton батончик
+off5060961650879 | Whey Protein | 1 scoop, 30 g | 30 | = 111 1.1 0 | concentrate
+@ bread | Boromir
+off5941487003618 | Franzelă Integrală | 2 slices, 60 g | 60 | = 179 0.1 0 | bread paine хлеб
+@ snack | Boromir
+off5941487000235 | Covrigi de Buzău | 1 handful, 30 g | 30 | = 119 1.5 0.8 | pretzels crackers covrigei сухарики
+@ sweet | Boromir
+off5941300011844 | Cozonac cu Nucă și Stafide | 1 slice, 60 g | 60 | = 229 12 11.1 | crema cake pastry prajitura выпечка
+off5941300013060 | Croissant cu Cacao | 1 piece, 60 g | 60 | = 259 13.2 12.3 | cake pastry prajitura выпечка
+off5941446008722 | Turtă Dulce de Sibiu | 30 g | 30 | = 118 13.5 13.2 | gingerbread biscuits cookies biscuiti печенье
+@ breakfast | Brain Cafe
+off4842226000435 | Granola cu Fructe | 1 small bowl, 50 g | 50 | = 224 9.5 7 | with fruits
+@ nut | Brain Cafe
+off4842226000480 | Pastă de Alune | 1 tablespoon, 16 g | 16 | = 108 0.8 0 | unde padure
+@ meat | Bucegi
+off5941341022526 | Pate de Porc | 2 tablespoons, 30 g | 30 | = 56 0.4 0.1 | spread pateu паштет
+off5941341032525 | Pate de Pui | 2 tablespoons, 30 g | 30 | = 45 0.4 0.1 | chicken liver spread pateu паштет
+@ sauce | Bucegi
+off5941341045365 | Pate Vegetal cu Ardei | 2 tablespoons, 30 g | 30 | = 82 0.4 0 | spread pateu паштет
+@ sweet | Bucuria
+off4840095028635 | Biscuiți Merenda | 30 g | 30 | = 130 6.5 6.2 | merinda
+off4840095014904 | Bomboane Brândușa | 25 g | 25 | = 130 9.5 7.8 | bamboane chocolate ciocolata шоколад
+off4840095001805 | Bomboane Chișinăul de Seară | 25 g | 25 | = 93 14.4 12.6 |
+off4840095013037 | Bomboane Favorit | 25 g | 25 | = 146 12 10.3 |
+off4840095009238 | Bomboane Folclor | 25 g | 25 | = 107 12.8 11 |
+off4840095001638 | Bomboane Moldova | 25 g | 25 | = 125 10.1 8.3 |
+off4840095014966 | Bomboane Scufița Roșie | 25 g | 25 | = 130 12.3 10.5 |
+off4840095027911 | Choco Chipsuri | 25 g | 25 | = 133 10.8 9 | bucurie
+off4840095034711 | Ciocolată cu Caramel Sărat | 25 g | 25 | = 132 14.8 13 | milk chocolate sea salt
+off4840095027867 | Ciocolată Neagră 88% | 25 g | 25 | = 153 3 3 | premium chocolate шоколад
+off4840095033738 | Ciocolată Neagră, Lămâie și Piper | 25 g | 25 | = 131 10.5 10.5 | lemon pepper dark chocolate шоколад
+off4840095033745 | Ciocolată Neagră, Mure și Ghimbir | 25 g | 25 | = 131 10.5 10.5 | blackberry ginger dark chocolate flavor шоколад
+off4840095003090 | Felii de Lămâie și Portocală | 30 g | 30 | = 99 20.8 20.8 | lamiie
+off4840095038368 | Marshmallow cu Piersici | 30 g | 30 | = 96 20.4 20.4 | peach
+off4840095034766 | Marshmallows | 30 g | 30 | = 96 20.4 20.4 |
+off4840095015000 | Vișină în Ciocolată | 25 g | 25 | = 108 16 14.3 | sour cherry glazed chocolate шоколад
+off4840095038719 | Zefir cu Vișină | 30 g | 30 | = 117 20.4 20.4 | clasic
+@ dairy | Bun Străbun
+off4841901001378 | Brânză Proaspătă | 100 g | 100 | = 100 1.5 0 | cottage cheese творог
+@ grain | Bun Străbun
+off4841901001569 | Crupe de Hrișcă | 70 g | 70 | = 258 0 0 |
+off4841901001576 | Mălai Extra | 70 g | 70 | = 242 0 0 |
+@ breakfast | Bunetto
+off4840747003560 | Fulgi de Ovăz | 1 small bowl, 40 g | 40 | = 144 0.4 0 |
+@ grain | Bunetto
+off4840747003287 | Cușcuș | 70 g | 70 | = 244 1.8 0 | couscous
+off4840747000149 | Orez cu Bob Lung | 70 g | 70 | = 233 0 0 |
+@ drink | Cappy
+off5449000275684 | Lemonade Minty Lemon | 1 glass, 250 ml | 250 | = 78 18 18 | soda soft drink suc газировка
+off5449000147417 | Pulpy Orange | 1 bottle, 330 ml | 330 | = 69 14.5 14.5 | juice suc сок
+off5449000194824 | Pulpy Peach | 1 bottle, 330 ml | 330 | = 125 29.7 29.7 | juice suc сок
+@ drink | Capri-Sun
+off4000177407509 | Multivitamin | 1 pouch, 200 ml | 200 | = 84 20 20 | multi vitamin soda soft drink suc газировка
+@ meat | Carmez
+off4840370002954 | Carne de Vită Conservată | 125 g | 125 | = 181 0.1 0 | canned beef
+off4840370003579 | Găină în Suc Propriu | 125 g | 125 | = 231 0.1 0 | carne
+off4840370003739 | Șuncă Afumat-fiartă | 40 g | 40 | = 50 0 0 |
+@ meat | Carnprodlux
+off4841856001980 | Carne Tocată de Pui | 125 g | 125 | = 226 0 0 | din pulpa
+@ meat | Caroli
+off5941348027791 | Crenvurști cu Piept de Pui | 100 g | 100 | = 287 0.2 0 | carloi cremvursti sausage ham salam sunca колбаса
+@ breakfast | Carom
+off4841923001714 | Fulgi de Hrișcă | 1 small bowl, 40 g | 40 | = 136 2.4 1.8 | buckwheat flakes cereal cereale хлопья
+@ dairy | Căsuța Mea
+off4840331002238 | Brânză Proaspătă 9% | 100 g | 100 | = 159 2 0 | cottage cheese творог
+off4840331002047 | Chefir 2.5% Bifido | 1 glass, 250 ml | 250 | = 133 10 0 | bifidobacterii
+off4840331004065 | Frișcă 35% | 2 tablespoons, 30 g | 30 | = 96 0 0 | сливки sour cream smantana сметана
+off4840331002603 | Lapte 1.5% | 1 glass, 250 ml | 250 | = 109 11.8 0 | milk
+off4840331004041 | Lapte 3.5% | 1 glass, 250 ml | 250 | = 154 11.8 0 |
+off4840331004140 | Smântână Dulce 20% | 2 tablespoons, 30 g | 30 | = 62 1.1 0 |
+@ snack | Cheetos
+off5941000031821 | Cașcaval și Șuncă | 1 handful, 30 g | 30 | = 148 1.4 0.5 | chips crisps chipsuri чипсы
+@ snack | Chio
+off5941445668231 | Cașcaval | 1 handful, 30 g | 30 | = 155 1 0.1 | chips crisps chipsuri чипсы
+off5941445677608 | Paprika | 1 handful, 30 g | 30 | = 157 0.8 0 | paprica cio chips flavour crisps chipsuri чипсы
+off5941445674652 | Pom-Bär Original | 1 handful, 30 g | 30 | = 151 0.7 0 | chips crisps chipsuri чипсы
+off3577060130017 | Popcorn cu Sare | 1 handful, 30 g | 30 | = 133 0.2 0 | micro
+off5941445677646 | Sare | 1 handful, 30 g | 30 | = 161 0.2 0 | чипс сол chips crisps chipsuri чипсы
+off5941445677653 | Sour Cream & Onion | 1 handful, 30 g | 30 | = 157 0.3 0 | chips crisps chipsuri чипсы
+off4000522061752 | Stickletti | 1 handful, 30 g | 30 | = 120 0.6 0 | crackers pretzels covrigei сухарики
+@ drink | Chișinău
+off4840032003237 | Bere fără Alcool | 1 bottle, 330 ml | 330 | = 81 0.3 0.3 | кишинэу beer пиво
+@ sauce | Chumak
+off4823096005591 | Ketchup Lagidnyi | 1 tablespoon, 17 g | 17 | = 17 3.3 2.8 | кетчуп пастеризовании лагіднии delicate
+@ sweet | Chupa Chups
+off49814521 | Strawberry Lollipop | 1 lollipop, 12 g | 12 | = 46 9.7 9.7 | candy sweets bomboane конфеты
+@ sweet | Ciao Cacao
+off4841802000104 | Înghețată de Vanilie | 1 scoop, 75 g | 75 | = 155 14.2 10.8 | vanilla ice cream
+off4841802005543 | Tiramisu | 60 g | 60 | = 200 15 14.1 | classic cake pastry prajitura выпечка
+@ drink | Coca-Cola
+off5942321000091 | Zero Sugar | 1 can, 330 ml | 330 | = 1 0 0 | soda soft drink suc газировка
+@ sweet | Colibri
+off4840698008249 | Mini Profiterole | 60 g | 60 | = 188 9.1 8.2 | cake pastry prajitura выпечка
+@ snack | Corny
+off4011800545512 | Big Cranberry | 1 bar, 40 g | 40 | = 155 11.8 11 | bar baton батончик
+off4011800544515 | Choco Banana | 1 bar, 50 g | 50 | = 212 17.5 16.5 | chocolate bar baton батончик
+@ drink | Corona
+off75041670 | Extra | 1 bottle, 330 ml | 330 | = 139 4 0 | beer bere пиво
+@ dairy | Covalact
+off5941173402893 | Bulgărași cu Smântână | 1 cup, 180 g | 180 | = 173 1.8 0 | branza cottage cheese творог
+off5941173000983 | Iaurt Cremos | 1 cup, 140 g | 140 | = 105 3.1 0 | yogurt иогурт
+@ sauce | Covalact
+off5941173000143 | Unt 65% | 10 g | 10 | = 59 0 0 | butter масло
+off5941355017006 | Unt 82% | 10 g | 10 | = 74 0 0 | butter масло
+@ meat | Cris-Tim
+off5941265020011 | Mușchi Azuga | 40 g | 40 | = 38 0.4 0 | fel cristim sausage ham salam sunca колбаса
+off5941265000419 | Salam Săsesc | 40 g | 40 | = 124 0.4 0 | mini sausage ham sunca колбаса
+off5941265026778 | Salam Sinaia | 40 g | 40 | = 164 0.2 0 | salami sausage ham sunca колбаса
+@ breakfast | Crispy Granola
+off4840027001842 | Granola cu Ciocolată și Migdale | 1 small bowl, 50 g | 50 | = 211 9.9 7.4 | musli
+@ snack | Croco
+off5941194002423 | Brezel | 1 handful, 30 g | 30 | = 143 1.2 0.4 | crackers mix pretzels covrigei сухарики
+off5941194002959 | Crackers cu Susan | 1 handful, 30 g | 30 | = 148 1.7 1 | sesame pretzels covrigei сухарики
+off5941194001563 | Sticks cu Sare | 1 handful, 30 g | 30 | = 121 0.4 0 | crackers pretzels covrigei сухарики
+off5941194001365 | Sticks cu Susan | 1 bag, 40 g | 40 | = 175 0.4 0 | crackers pretzels covrigei сухарики
+@ breakfast | Crownfield
+off4056489654216 | Choco Shells | 1 bowl, 30 g | 30 | = 112 7.1 6.8 | cereal cereale хлопья
+off20310622 | Crunchy Hazelnut Müsli | 1 small bowl, 50 g | 50 | = 236 9 6.5 | мюсли лешници cereal cereale хлопья
+off4056489195917 | Fulgi de Ovăz | 1 small bowl, 40 g | 40 | = 149 0.3 0 | oat flakes fine cereal cereale хлопья
+off4056489654339 | Honey Hoops | 1 bowl, 30 g | 30 | = 113 6.5 6.2 | cheerios cereal cereale хлопья
+off20353889 | Müsli with Raisins and Nuts | 1 small bowl, 50 g | 50 | = 188 5.6 3.1 | raisin cereal cereale хлопья
+@ dairy | Danone
+off5941209019446 | Actimel Căpșuni | 1 bottle, 100 ml | 100 | = 76 11.9 6.9 | kefir chefir кефир drink
+off5941209019460 | Actimel Fructe de Pădure | 1 bottle, 100 ml | 100 | = 77 11.9 6.9 | frc kefir chefir кефир drink
+off5941209021869 | Activia Banană, Măr, Cireșe | 1 cup, 125 g | 125 | = 58 8.9 2.6 | banane mere yogurt with apple chery without sugar iaurt
+off5941209010139 | Activia Căpșuni și Cereale | 1 cup, 125 g | 125 | = 135 11.6 5.4 | danoneactivia mic dejun yogurt iaurt иогурт
+off5941209011907 | Activia de Băut Căpșuni | 1 bottle, 320 ml | 320 | = 198 31.7 15.7 | bifidus regularis fraise иогурт питьевои данон активиа напитка ягода
+off59465522 | Activia de Băut Natural | 1 bottle, 320 ml | 320 | = 112 11.5 0 | iaurt kefir chefir кефир drink
+off59467199 | Activia Natural | 1 cup, 125 g | 125 | = 75 4.9 0 | natur yogurt iaurt иогурт
+off5941209010849 | Danonino Căpșuni | 1 cup, 50 g | 50 | = 34 4.9 2.4 | yogurt iaurt иогурт
+off5941209006941 | Iaurt cu Biscuiți | 1 cup, 125 g | 125 | = 105 15.5 9.3 | yogurt иогурт
+off5941209025089 | Iaurt Grecesc 10% | 1 cup, 140 g | 140 | = 161 4.3 0 | grasime yogurt иогурт
+@ dairy | Delaco
+off5941360006514 | Cașcaval DeSenviș | 1 slice, 30 g | 30 | = 98 0.2 0 | sandwich cheese branza сыр
+off5941360001328 | Cașcaval Sofia | 1 slice, 30 g | 30 | = 97 0.2 0 | cheese branza сыр
+@ dairy | Delacta
+off4841901005291 | Brânză Proaspătă 5.5% | 100 g | 100 | = 117 1.8 0 |
+@ vegetable | Delicios
+off4840748000476 | Castraveți Marinați | 100 g | 100 | = 19 1.6 0 | slab
+@ vegetable | Din Cămară
+off4840912001476 | Morcov Picant | 100 g | 100 | = 145 17.7 13.7 |
+@ sweet | Dobrogea
+off5941006101566 | Eugenia | 1 pack, 36 g | 36 | = 171 12.4 12.1 | original biscuits cookies biscuiti печенье
+@ snack | Doritos
+off5941000030688 | Barbecue | 1 handful, 30 g | 30 | = 144 1.1 0.2 | chips barbeque crisps chipsuri чипсы
+off5941000030671 | Hot Pepper | 1 handful, 30 g | 30 | = 144 1.3 0.4 | chips crisps chipsuri чипсы
+off5941000030664 | Nacho Cheese | 1 handful, 30 g | 30 | = 144 1.1 0.2 | chips crisps chipsuri чипсы
+@ drink | Efes
+off4840032005538 | Bere fără Alcool | 1 bottle, 330 ml | 330 | = 71 0.3 0.3 | ефис безалко beer пиво
+@ sweet | Elmas
+off5941384006255 | Croissant Gigant Cacao | 1 piece, 100 g | 100 | = 431 18 16.5 | cake pastry prajitura выпечка
+@ sweet | ETI
+off8690526065700 | Dare | 1 pack, 50 g | 50 | = 261 19 18.5 | biscuits cookies biscuiti печенье
+@ drink | Fanta
+off5942321000237 | Grepfrut Roz Zero | 1 glass, 250 ml | 250 | = 8 0.8 0.8 | zahar soda soft drink suc газировка
+off5942321000152 | Orange | 1 can, 330 ml | 330 | = 142 34.7 34.7 | doza soda soft drink suc газировка
+off5449000112965 | Struguri | 1 glass, 250 ml | 250 | = 85 21 21 | bautura racoritoare aroma strugur soda soft drink suc газировка
+@ dairy | Ferma cu Origini
+off4841747001747 | Brânză Proaspătă 2% | 100 g | 100 | = 81 1.7 0 | grasime
+off4841747001785 | Iaurt Natural 0% | 150 g | 150 | = 47 6.3 0 | degresat
+off4841747001594 | Lapte 2.5% | 1 glass, 250 ml | 250 | = 135 11.8 0 |
+off4841747000108 | Mozzarella | 1 slice, 30 g | 30 | = 81 0.8 0 |
+@ sweet | Ferrero
+off80051732 | Pocket Coffee | 2 pieces, 25 g | 25 | = 109 14.2 12.4 | espresso chocolate ciocolata шоколад
+off8000500003787 | Rocher | 3 pieces, 38 g | 38 | = 229 15.2 12.5 | chocolate ciocolata шоколад
+@ bread | Finn Crisp
+off6437005070617 | Sourdough Rye Thins | 3 slices, 19 g | 19 | = 66 0.2 0 | crispbread bread paine хлебцы
+@ sweet | Flamingo
+off4841658000327 | Biscuiți Cappuccino | 30 g | 30 | = 134 5.6 5.3 | aroma
+off4841658000396 | Biscuiți Infinity cu Lămâie | 30 g | 30 | = 135 5.6 5.3 | aroma
+@ snack | Flint
+off4820182748790 | Bread Chips | 1 handful, 30 g | 30 | = 158 1.1 0.2 | crisps chipsuri чипсы
+off4823127302057 | Crackers Sour Cream & Herbs | 1 handful, 30 g | 30 | = 121 2.1 1.3 | сухарики сметана зеленню wheat rye with pretzels covrigei
+off4820182746949 | Rye Croutons | 1 handful, 30 g | 30 | = 116 3.8 3.1 | грінки житні томат спаисі grenki toasts tomato spices crackers
+@ dairy | Florica
+off4840167009074 | Bifidoc cu Fructe | 150 g | 150 | = 123 20.9 13.4 |
+off4840167008558 | Brânză 5.5% | 100 g | 100 | = 125 1.8 0 | cottage cheese творог
+off4840167009197 | Chefir 2.5% Bifido | 1 glass, 250 ml | 250 | = 128 10.8 0 | bacterii
+off4840167009081 | Iaurt de Băut cu Cereale | 1 glass, 250 ml | 250 | = 200 33.3 20.8 | multifruct kefir chefir кефир drink
+@ bread | Franzeluța
+off4840008024099 | Franzelă Orășenească Plus | 2 slices, 60 g | 60 | = 155 0.8 0 | paine
+off4840008029568 | Pâine cu Secară | 2 slices, 60 g | 60 | = 160 1 0.1 |
+off4840008040709 | Pâine cu Tărâțe | 2 slices, 60 g | 60 | = 153 0.9 0 | bran bread хлеб
+off4840008041393 | Pâine Fresh de Grâu | 2 slices, 60 g | 60 | = 155 0.8 0 | bread хлеб
+off4840008040723 | Pâine Panmix Maia & Fibre | 2 slices, 60 g | 60 | = 155 0.8 0 |
+@ snack | Franzeluța
+off4840008030083 | Covrigei | 1 handful, 30 g | 30 | = 124 4.1 3.4 |
+@ sweet | Franzeluța
+off4840008035743 | Biscuiți Mirella cu Ovăz | 30 g | 30 | = 134 8.4 8.1 | seminte
+off4840008005777 | Cornete cu Halva | 30 g | 30 | = 155 10.5 10.2 | din vafe
+off4840008032087 | Gogoși | 60 g | 60 | = 226 6.6 5.7 |
+off4840008023825 | Mini Croissant cu Căpșuni | 60 g | 60 | = 252 13.6 12.7 | umplutura
+off4840008031141 | Napolitane | 30 g | 30 | = 161 10.8 10.5 | waffles
+off4840008004213 | Turte Dulci cu Prune | 30 g | 30 | = 112 11.3 11 | житниее печенье сливои
+off4840008015271 | Vălurel Foitaj | 60 g | 60 | = 263 12.2 11.3 |
+@ sweet | Frigo
+off4840167004956 | Înghețată Clasic | 1 scoop, 75 g | 75 | = 176 15.8 12.4 |
+off4840167008800 | Înghețată cu Fistic | 1 scoop, 75 g | 75 | = 281 24.7 21.3 | pistachio icecream
+@ drink | Fuzetea
+off59492726 | Fructe de Pădure | 1 bottle, 500 ml | 500 | = 100 22.5 22.5 | ice tea ceai rece холодныи чаи
+off5449000216335 | Mango & Pineapple | 1 bottle, 500 ml | 500 | = 100 23 23 | fuse tea litre ananas ice ceai rece холодныи чаи
+off5449000236623 | Peach & Hibiscus | 1 bottle, 500 ml | 500 | = 95 21.5 21.5 | fuze tea ice ceai rece холодныи чаи
+off5449000222374 | Pepene și Mentă, Zero | 1 bottle, 500 ml | 500 | = 10 0 0 | watermelon mint ice tea ceai rece холодныи чаи
+@ snack | Galfim
+off4840760002748 | Sușki de Secară | 1 handful, 30 g | 30 | = 89 0.1 0 | сушки пропущеннои ржи crackers pretzels covrigei сухарики
+off4840760000843 | Sușki Prăjite | 1 handful, 30 g | 30 | = 130 3.1 2.3 | сушки пряжені crackers pretzels covrigei сухарики
+@ dairy | Galychyna
+off4820222762892 | Carpathian Yogurt | 150 g | 150 | = 71 5.7 0 | karpathian iaurt иогурт
+off4820222762267 | Smântână 15% | 2 tablespoons, 30 g | 30 | = 48 0.9 0 | сметана жиру галичина sour cream
+@ sweet | Gullón
+off8410376009415 | Choc Chip, Sugar Free | 30 g | 30 | = 136 0.2 0 | zero choco biscuits cookies biscuiti печенье
+off8410376059373 | Cocoa Wafer, Sugar Free | 1 pack, 60 g | 60 | = 260 0.3 0 | ostya kakao biscuits cookies biscuiti печенье
+off8410376033267 | Digestive Oats, Sugar Free | 30 g | 30 | = 131 0.2 0 | avena zero sin azucares anadidos biscuits cookies biscuiti печенье
+off8410376023831 | Digestive, Sugar Free | 30 g | 30 | = 129 0.2 0 | zero sin azucares biscuits cookies biscuiti печенье
+off8410376009392 | Fibre, Sugar Free | 30 g | 30 | = 129 1.5 1.2 | zero biscuits cookies biscuiti печенье
+@ bread | Gustland
+off4841802004720 | Julien de Pui în Pâine | 2 slices, 60 g | 60 | = 147 0.8 0 | chiken bread ready meal
+@ meal | Gustland
+off4841802006793 | Ravioli cu Pui | 1 plate, 200 g | 200 | = 474 0.8 0 | with chiken
+@ snack | Gusto
+off6420211000332 | Pufuleți | 1 bag, 45 g | 45 | = 171 1.1 0 | chips crisps chipsuri чипсы
+@ sweet | Halvița
+off4842795000324 | Halva | 30 g | 30 | = 172 6.8 6.8 |
+@ sweet | Haribo
+off9002975301558 | Goldbears | 10 bears, 23 g | 23 | = 79 10.6 10.6 | goldbaren candy sweets bomboane конфеты
+off9002975323369 | Happy Cola | 30 g | 30 | = 103 13.8 13.8 | candy sweets bomboane конфеты
+@ sweet | Heidi
+off5941021001674 | Dark Extreme 85% | 25 g | 25 | = 151 3 3 | chocolate cocoa неиди дарк ciocolata шоколад
+off5941021001261 | Dark Intense | 25 g | 25 | = 148 5.5 5.5 | хеиди дарк schokolade chocolate ciocolata шоколад
+off5941021001254 | Dark Orange | 25 g | 25 | = 127 13 13 | хеиди дарк оранж chocolat noir lorange chocolate ciocolata шоколад
+off5941021017101 | Dark Supreme 95% | 25 g | 25 | = 184 0.8 0.8 | chocolate ciocolata шоколад
+@ drink | Heineken
+off5942105004079 | 0.0 Alcohol-Free | 1 bottle, 500 ml | 500 | = 95 2.5 2.5 | beer bere пиво
+@ sauce | Heinz
+off8410066144259 | Barbecue Sauce | 1 tablespoon, 20 g | 20 | = 28 5.8 5.6 | barbeque classic
+off8715700110080 | Garlic Sauce | 1 tablespoon, 20 g | 20 | = 74 1.7 1.5 | чеснов сос
+off5900783009496 | Mayonnaise | 1 tablespoon, 14 g | 14 | = 90 0.2 0.1 | seriously good sauce maioneza маионез
+off87157635 | Tomato Ketchup | 1 tablespoon, 17 g | 17 | = 17 3.9 3.4 | кетчуп
+@ dairy | Hell
+off5999860497073 | Ice Coffee Latte | 1 can, 250 ml | 250 | = 140 23.3 10.8 | kefir chefir кефир drink
+@ drink | Hell
+off5999884034469 | Classic | 1 can, 250 ml | 250 | = 115 27.5 27.5 | energy drink energizant энергетик
+off5999571050673 | Watermelon | 1 can, 250 ml | 250 | = 115 27.3 27.3 | енергиина напитка вкус диня energy drink energizant энергетик
+@ sauce | Hellmann’s
+off8720182110961 | Light Mayonnaise | 1 tablespoon, 14 g | 14 | = 40 0.8 0.6 | sos maioneza маионез
+off8720182083272 | Original Mayonnaise | 1 tablespoon, 14 g | 14 | = 94 0.4 0.3 | maioneza маионез
+@ dairy | Hochland
+off5941238100047 | Brânză Topită | 30 g | 30 | = 66 1.4 0 | cheese cascaval сыр
+off5941238001009 | Cașcaval Clasic | 1 slice, 30 g | 30 | = 98 0.2 0 | cheese branza сыр
+off5902899145181 | Hoch Creme Clasic | 30 g | 30 | = 65 1 0 | крема сирене класик cheese branza cascaval сыр
+off5902899145228 | Hoch Creme cu Verdeață | 30 g | 30 | = 67 0.9 0 | cheese branza cascaval сыр
+off5941238014863 | Mărgele de Brânză | 100 g | 100 | = 92 1.9 0 | сирене тип котидж cottage cheese творог
+off5941238014207 | Mozzarella | 1 slice, 30 g | 30 | = 75 0.3 0 | cheese branza cascaval сыр
+off5941238005052 | Telemea | 1 slice, 30 g | 30 | = 84 0.2 0 | cheese branza cascaval сыр
+@ dairy | Incomlac
+off4840167005755 | Bifidoc cu Piersici | 150 g | 150 | = 127 16.4 8.9 |
+@ sweet | Incomlac
+off4840167003072 | Brânzică Glazurată | 1 bar, 45 g | 45 | = 195 14.1 12.7 | glazed curd сырок
+off4840167003065 | Brânzică Glazurată cu Cacao | 1 bar, 45 g | 45 | = 195 14.1 12.8 | glazura glazed curd сырок
+@ drink | Jacobs
+off8711000529324 | 3in1 Coffee | 1 sachet, 15 g | 15 | = 60 11 11 | amestec cafea solubila
+@ drink | Jaffa
+off4820003689721 | Orange Juice | 1 glass, 250 ml | 250 | = 108 22.8 22.8 | suc сок
+@ dairy | JLC
+off4840167006165 | Ayran | 1 glass, 250 ml | 250 | = 76 8.3 0 | аиран
+off4840053003186 | Brânză 18% | 100 g | 100 | = 229 2.8 0 | cottage cheese творог
+off4840053004404 | Brânză Degresată | 100 g | 100 | = 80 1.8 0 | proaspata
+off4840053000505 | Brânză Granulată 4% | 100 g | 100 | = 110 1.5 0 | cottage cheese
+off4840167005731 | Chefir 2.5% | 1 glass, 250 ml | 250 | = 128 10.8 0 |
+off4840053000192 | Lapte 2.5% | 1 glass, 250 ml | 250 | = 130 11.5 0 | milk
+off4840167000453 | Lapte Covăsit | 1 glass, 250 ml | 250 | = 160 10.5 0 |
+off4840053000345 | Smântână 10% | 2 tablespoons, 30 g | 30 | = 34 0.9 0 | sour cream
+@ sweet | Joe
+off5941017013353 | Napolitană XXL | 1 bar, 46 g | 46 | = 234 20.5 20 | biscuits cookies biscuiti печенье
+@ bread | K-Classic
+off4337185855580 | Tortilla Wraps | 1 wrap, 60 g | 60 | = 170 2 1.1 | placki pszenne wheat whole grain bread paine хлеб
+@ breakfast | K-Classic
+off4337185506857 | Fulgi de Ovăz | 1 small bowl, 40 g | 40 | = 150 0.5 0 | integrali zarte hafer flocken cereal cereale хлопья
+@ dairy | K-Classic
+off4337185525445 | Lapte 1.5% | 1 glass, 250 ml | 250 | = 118 12.3 0 | хомогенизирано прясно краве мляко uht пряс milk молоко
+off4337185486227 | Mozzarella Rasă | 1 slice, 30 g | 30 | = 102 0.2 0 | grated cheese branza cascaval сыр
+off4337185761638 | Skyr Natural | 150 g | 150 | = 96 6 0 | natur yogurt iaurt иогурт
+@ nut | K-Classic
+off4063367321276 | Unt de Arahide Creamy | 1 tablespoon, 16 g | 16 | = 97 1.6 0.6 | american style erdnusscreme peanut butter арахисовая паста
+off4063367321269 | Unt de Arahide Crunchy | 1 tablespoon, 16 g | 16 | = 96 1.5 0.6 | american style erdnusscreme peanut butter арахисовая паста
+@ sweet | Kaufland
+off4063367421778 | Protein Mousse Chocolate | 1 cup, 200 g | 200 | = 150 8.4 0 | high schoko pudding budinca пудинг
+@ sweet | Kinder
+off80052760 | Bueno | 1 pack, 43 g | 43 | = 247 17.6 14.6 |
+off80761761 | Bueno White | 1 pack, 39 g | 39 | = 223 17.1 14.4 |
+off8000500269169 | Cards | 1 pack, 26 g | 26 | = 133 11.2 9.3 | biscuits fourres lait cacao
+off40084701 | Chocolate | 2 bars, 25 g | 25 | = 142 13.3 11.6 | schokolade
+off40084176 | Country | 1 bar, 24 g | 24 | = 135 11.8 10.1 |
+off8000500267035 | Délice | 1 cake, 39 g | 39 | = 176 16.8 16.4 | cacao
+off8000500385807 | Duo | 2 biscuits, 25 g | 25 | = 131 8.8 8.6 | biscuits cookies biscuiti печенье
+off80310891 | Joy | 1 egg, 20 g | 20 | = 110 10.2 8.8 |
+off4008400551920 | Maxi King | 1 bar, 35 g | 35 | = 182 12.5 10 | pack maki
+off4008400290126 | Pingui | 1 bar, 30 g | 30 | = 135 9.9 7.8 | киндер пингви
+off5413548280189 | Schoko-Bons | 4 pieces, 23 g | 23 | = 132 12 10.4 | chocolate ciocolata шоколад
+off40084107 | Surprise | 1 egg, 20 g | 20 | = 110 10.4 9 | uberraschung suprise
+@ sweet | KitKat
+off8445290039675 | Dark 70% | 1 bar, 42 g | 42 | = 219 11.8 11.8 | kit kat chocolate ciocolata шоколад
+off3800020493946 | White | 1 bar, 40 g | 40 | = 209 19.4 16.6 | хрупкава вафла покрита бяла глазура chocolate bar ciocolata шоколад
+@ sweet | Knoppers
+off40144450 | NutBar | 1 bar, 40 g | 40 | = 212 15.3 12.5 | orzechowy chocolate ciocolata шоколад
+@ sweet | Konti
+off4823088608540 | Super Kontik Nut | 1 pack, 23 g | 23 | = 110 8.3 8.1 | flavour sandwich cookie cooki biscuits cookies biscuiti печенье
+@ vegetable | Koodi
+off4842028000343 | Vinete Coapte | 100 g | 100 | = 31 4.7 0 | cooked eggplant
+@ dairy | Lactana
+off4840820004095 | Iaurt 2.5% | 150 g | 150 | = 84 7.4 0 | yogurt
+off4840820003692 | Lapte 2.5% | 1 glass, 250 ml | 250 | = 127 11.8 0 | milk
+@ dairy | LaDorna
+off5941192108226 | Smântână 32% | 2 tablespoons, 30 g | 30 | = 92 0.6 0 | sour cream сметана
+@ dairy | Lapmol
+off4840331002023 | Lapte 2.5% | 1 glass, 250 ml | 250 | = 131 11.8 0 | молоко пастеризованное
+@ sweet | Lasunka
+off4820193558173 | Stakan Velykan Cocoa | 1 ice cream, 100 g | 100 | = 273 16 11.5 | морозиво стакан великан какао вареною згущенкою ice cream inghetata
+@ dairy | Latti
+off4841259001952 | Brânză Proaspătă | 100 g | 100 | = 114 1.1 0 |
+off4841259004564 | Brânză Proaspătă 9% | 100 g | 100 | = 145 2 0 | cheese cottage творог
+off4841259001204 | Chefir 2.5% | 1 glass, 250 ml | 250 | = 123 9.5 0 |
+off4841259003802 | Cremă de Brânză Clasic | 30 g | 30 | = 80 0.9 0 |
+off4841259001280 | Iaurt cu Căpșuni | 150 g | 150 | = 116 18 10.5 |
+off4841259004533 | Smântână 15% | 2 tablespoons, 30 g | 30 | = 48 0.9 0 | sour cream сметана
+@ sauce | Latti
+off4841259004649 | Unt Țărănesc | 10 g | 10 | = 66 0.1 0 |
+@ sweet | Latti
+off4841259005608 | Înghețată Kiwi și Ananas | 1 scoop, 75 g | 75 | = 113 15.8 12.4 |
+@ snack | Lay’s
+off5941000031968 | Barbecue | 1 handful, 30 g | 30 | = 156 0.8 0 | barbeque chips crisps chipsuri чипсы
+off5941000031920 | Cașcaval | 1 handful, 30 g | 30 | = 155 1.1 0.2 | chips crisps chipsuri чипсы
+off5941000025561 | MaXx Paprika | 1 handful, 30 g | 30 | = 158 1.2 0.3 | paprica chips crisps chipsuri чипсы
+off5941000032231 | Oven Baked Iaurt și Ierburi | 1 handful, 30 g | 30 | = 132 2.4 1.5 | plante aromatice yoghurt herbs chips crisps chipsuri чипсы
+off5941000032217 | Oven Baked Paprika | 1 handful, 30 g | 30 | = 133 2.2 1.3 | chips crisps chipsuri чипсы
+off5941000032194 | Oven Baked Sare | 1 handful, 30 g | 30 | = 133 1.7 0.8 | rumeniti cuptor chips salt crisps chipsuri чипсы
+off5941000032187 | Sare | 1 handful, 30 g | 30 | = 159 0.2 0 | chips crisps chipsuri чипсы
+off5941000031982 | Smântână și Mărar | 1 handful, 30 g | 30 | = 156 0.7 0 | verdeata chips crisps chipsuri чипсы
+@ sweet | Leibniz
+off4017100108198 | Butter Biscuits | 6 biscuits, 30 g | 30 | = 132 6.3 6 | original keks bahlsen biscuitsleibniz cookies biscuiti печенье
+off4017100209833 | Choco | 2 biscuits, 28 g | 28 | = 141 11.5 11.2 | biscuits cookies biscuiti печенье
+@ sweet | Lindt
+off3046920022323 | Excellence 70% Cocoa | 2 squares, 20 g | 20 | = 113 6 6 | chocolate ciocolata шоколад
+off3046920022378 | Excellence 85% Cocoa | 2 squares, 20 g | 20 | = 117 3 3 | robust dark chocolate ciocolata шоколад
+off3046920028721 | Excellence 99% Cocoa | 2 squares, 10 g | 10 | = 57 0.1 0.1 | dark absolute cacao экселенс какао chocolate ciocolata шоколад
+off3046920028370 | Excellence Dark Orange | 2 squares, 20 g | 20 | = 107 9.2 9.2 | intense excellent chocolate ciocolata шоколад
+off7610400082549 | Lindor Milk | 2 pieces, 25 g | 25 | = 156 10.8 9 | chocolate ciocolata шоколад
+off7610400111799 | Milk Chocolate | 25 g | 25 | = 135 14 12.3 | ciocolata lapte шоколад
+@ nut | Linella
+off4841901003464 | Arahide Prăjite și Sărate | 1 handful, 30 g | 30 | = 184 0.9 0 |
+@ drink | Lipton
+off5942204005878 | Ice Tea Green | 1 bottle, 500 ml | 500 | = 50 11.5 11.5 | ceai rece холодныи чаи
+off5942204001856 | Ice Tea Peach | 1 bottle, 500 ml | 500 | = 100 22.5 22.5 | piersici ceai rece холодныи чаи
+@ sweet | Loacker
+off80001478 | Dark Chocolate Wafer | 1 pack, 25 g | 25 | = 122 6.5 6.3 | sandwich sandwhich biscuits cookies biscuiti печенье
+off8000380153442 | Napolitaner | 30 g | 30 | = 155 7.5 7.2 | biscuits cookies biscuiti печенье
+@ snack | Lotto
+off3800024311116 | Pufuleți Clasic | 1 handful, 30 g | 30 | = 168 1.1 0.2 | classic snack chips crisps chipsuri чипсы
+off3800024311130 | Pufuleți cu Arahide | 1 handful, 30 g | 30 | = 154 0.9 0 | chips crisps chipsuri чипсы
+off3800024311123 | Pufuleți Pizza | 1 handful, 30 g | 30 | = 162 0.3 0 | chips crisps chipsuri чипсы
+@ sweet | Lotus
+off5410126716016 | Biscoff | 4 biscuits, 31 g | 31 | = 150 12 11.7 | biscuits cookies biscuiti печенье
+@ sweet | Luciana
+off4841356002074 | Tort de Miere de Casă | 60 g | 60 | = 178 22.9 22 | din blat
+@ sauce | Lurpak
+off5740900400016 | Unt Nesărat | 10 g | 10 | = 75 0.1 0 | краве масло butter
+@ sweet | M&M’s
+off5900951247972 | Chocolate | 1 bag, 45 g | 45 | = 216 30.2 27 | ciocolata шоколад
+off5000159542869 | Peanut | 1 bag, 45 g | 45 | = 236 23.9 20.7 | chocolate ciocolata шоколад
+@ fruit | Maestro Foods
+off4841936000155 | Chipsuri de Mere | 1 handful, 30 g | 30 | = 101 16.7 0 | apple chips
+@ meal | Maggi
+off8445291260078 | Teriyaki Noodles | 1 cup, 75 g | 75 | = 347 7.7 6.2 | pasta paste макароны
+@ sweet | Măgura
+off5941047814005 | Prăjitură cu Cacao | 1 cake, 35 g | 35 | = 154 13.7 13.1 | cake pastry выпечка
+off5941047813978 | Prăjitură cu Lapte | 1 cake, 35 g | 35 | = 153 12.7 12.2 | cake pastry выпечка
+@ sauce | Mandy
+off5941334002191 | Pate Vegetal | 2 tablespoons, 30 g | 30 | = 65 0.1 0 | spread pateu паштет
+@ bean | Masa Mare
+off4840022008976 | Fasole Albă în Sos de Tomate | 1 bowl, 130 g | 130 | = 130 3 0 |
+@ meat | Matache Măcelaru
+off5941265031468 | Jambon de Curcan | 40 g | 40 | = 43 0.2 0 | macelarul sausage ham salam sunca колбаса
+off5941265031475 | Șuncă din Piept de Pui | 40 g | 40 | = 42 0.3 0 | sausage ham salam колбаса
+off5941265031444 | Șuncă Praga | 40 g | 40 | = 41 0.3 0 | sausage ham salam колбаса
+@ sweet | McVitie’s
+off5000396037548 | Digestive Dark Chocolate | 2 biscuits, 33 g | 33 | = 164 8.8 8.4 | digestives biscuits cookies biscuiti печенье
+off5000396037531 | Digestive Milk Chocolate | 2 biscuits, 33 g | 33 | = 163 9.7 9.4 | biscuits cookies biscuiti печенье
+@ sweet | Meco
+off4841946000312 | Prune în Ciocolată | 25 g | 25 | = 63 5.1 3.4 | plums chocolate
+@ sweet | Merci
+off4014400901191 | Assorted Chocolates | 2 pieces, 25 g | 25 | = 141 12 10.3 | finest selection ассорти шоколадных конфет chocolate ciocolata шоколад
+@ dairy | Milbona
+off4056489723233 | High Protein Drink Strawberry | 1 bottle, 330 ml | 330 | = 215 17.5 0 | flavour kefir chefir кефир
+off4056489406662 | High Protein Drink Vanilla | 1 bottle, 330 ml | 330 | = 215 17.2 0 | gusto vaniglia kefir chefir кефир
+off4056489021445 | Skyr Natural | 150 g | 150 | = 94 6 0 | icelandic style yogurt iaurt иогурт
+@ sweet | Milbona
+off4056489724070 | High Protein Mousse | 1 cup, 200 g | 200 | = 172 9.4 0.4 | proteica gusto cioccolato pudding budinca пудинг
+off4335619016217 | High Protein Pudding | 1 cup, 200 g | 200 | = 168 9 0 | budinca пудинг
+@ bread | Milina
+off4841031000340 | Baton de Sud | 2 slices, 60 g | 60 | = 158 0.8 0 | батон южныи bread paine хлеб
+off4841031003549 | Colac | 2 slices, 60 g | 60 | = 152 1.2 0.3 | bread paine хлеб
+off4841031003235 | Pâine cu Semințe | 2 slices, 60 g | 60 | = 147 0.9 0 | faina integrala grau maia vie dovleac bread хлеб
+off4841031002429 | Pâine Familia | 2 slices, 60 g | 60 | = 152 0.8 0 | bread хлеб
+off4841031003259 | Pâine Monastârschi | 2 slices, 60 g | 60 | = 148 0.9 0 | bread хлеб
+off4841031000302 | Pâine Toast Albă | 2 slices, 60 g | 60 | = 188 1.6 0.7 | bread white
+@ sweet | Milina
+off4841031000203 | Chiflă Foitaj cu Cașcaval | 60 g | 60 | = 241 1.4 0.5 |
+off4841031003372 | Croissant cu Ciocolată | 1 piece, 65 g | 65 | = 305 11.4 10.5 | chocolate
+off4841031006144 | Plăcintă cu Mere | 60 g | 60 | = 154 8 7.1 | placinte
+off4841031006151 | Plăcintă cu Varză | 60 g | 60 | = 173 0.5 0 |
+off4841031005734 | Rollini cu Brânză de Vaci | 60 g | 60 | = 173 0.7 0 | umplutura verdeata cake pastry prajitura выпечка
+off4841031006410 | Rollini cu Carne de Pui | 60 g | 60 | = 175 0.5 0 | umplutura cake pastry prajitura выпечка
+@ dairy | Milk Mark
+off4840251000109 | Brânză Proaspătă 2% | 100 g | 100 | = 93 1.8 0 | vaca
+off4840251000529 | Brânză Proaspătă de Vacă | 100 g | 100 | = 112 1.8 0 | cottage cheese
+off4840251001236 | Chefir 2.5% | 1 glass, 250 ml | 250 | = 124 9.5 0 | kefir
+off4840251001472 | Iaurt Fluid cu Cereale | 1 glass, 250 ml | 250 | = 167 24.8 12.3 | bifobacterii har umplutura fibre kefir chefir кефир drink
+off4840251001137 | Lapte 2.5% | 1 glass, 250 ml | 250 | = 131 10.8 0 |
+off4840251001151 | Lapte 3.5% | 1 glass, 250 ml | 250 | = 154 11.8 0 |
+off4840251000178 | Smântână 15% | 2 tablespoons, 30 g | 30 | = 48 0.9 0 | pur natural
+off4840251000406 | Smântână 20% | 2 tablespoons, 30 g | 30 | = 61 1 0 | smintina
+@ sauce | Milka
+off7622201521110 | Hazelnut Spread | 1 tablespoon, 20 g | 20 | = 111 11.4 10 | creme jar chocolate crema ciocolata
+@ sweet | Milka
+off7622202271601 | Alpine Milk | 1 row, 17 g | 17 | = 92 9.4 8.2 | lapte alpin chocolate ciocolata шоколад
+off7622210413147 | Choc & Choc | 1 slice, 30 g | 30 | = 136 12 11.6 | choc&choc cake pastry prajitura выпечка
+off7622300590970 | Choco Biscuits | 30 g | 30 | = 146 12.3 12 | cookies biscuiti печенье
+off7622210652775 | Choco Brownie | 1 cake, 25 g | 25 | = 117 9.5 9.1 | милка брауни cake pastry prajitura выпечка
+off7622202254178 | Choco Croissant | 1 piece, 50 g | 50 | = 237 16 15.3 | милка шоколад cake pastry prajitura выпечка
+off7622210403919 | Choco Grain | 30 g | 30 | = 148 9 8.7 | печиво biscuits cookies biscuiti печенье
+off7622300434472 | Choco Jaffa | 30 g | 30 | = 113 15.6 15.3 | бисквити пълнеж аромат шоколад покрити млечен jaf biscuits cookies
+off4025700001023 | Hazelnuts | 1 row, 17 g | 17 | = 94 8.7 7.5 | chocolate ciocolata шоколад
+off7622210240200 | Oreo | 1 row, 17 g | 17 | = 95 8.2 7 | mmmax chocolate ciocolata шоколад
+@ sweet | Millennium
+off4820075507800 | Elegance | 25 g | 25 | = 141 10.7 9 | цукерки молочні classic асорті chocolate sweets allsor ciocolata шоколад
+off4820005198597 | Favorite Brut Dark 74% | 25 g | 25 | = 138 6.7 6.7 | шоколад чорнии chocolate ciocolata
+off4820005192946 | Golden Nut Milk Chocolate | 25 g | 25 | = 134 11.3 9.5 | with whole hazelnuts and raisins ciocolata шоколад
+@ drink | Mirinda
+off5949000505250 | Portocale | 1 bottle, 500 ml | 500 | = 155 39 39 | soda soft drink suc газировка
+@ meal | Mivina
+off8445290694126 | Instant Noodles Roast Meat | 1 pack, 60 g | 60 | = 266 0.8 0 | смаком смаженого мʼяса pasta paste макароны
+@ nut | Moft
+off4843182000446 | Pastă de Arahide | 1 tablespoon, 16 g | 16 | = 100 0.2 0 | peanut butter unt арахисовая паста
+@ drink | Monster
+off5060166693091 | Energy | 1 can, 500 ml | 500 | = 235 55 55 | drink energizant энергетик
+off5060896625157 | Ultra Fiesta Mango | 1 can, 500 ml | 500 | = 15 0 0 | energy drink energizant энергетик
+off5060751213901 | Ultra Paradise | 1 can, 500 ml | 500 | = 15 0 0 | energy drink energizant энергетик
+@ sweet | Moti
+off4841715000178 | Mochi | 30 g | 30 | = 79 9.8 9.8 |
+@ dairy | Müller
+off4025500259464 | Ayran | 1 bottle, 500 ml | 500 | = 190 9.5 0 | kefir chefir кефир drink
+off4025500186821 | Kalinka Kefir | 1 bottle, 500 ml | 500 | = 230 20.5 0 | кефир chefir drink
+@ sweet | Müller
+off4025500272999 | Protein Mousse Chocolate | 1 cup, 200 g | 200 | = 166 7 0 | schoko high pudding budinca пудинг
+off42235729 | Riso Classic | 1 cup, 200 g | 200 | = 202 19.6 10.6 | and milk pudding budinca пудинг
+off40858227 | Riso Strawberry | 1 cup, 200 g | 200 | = 204 24 15 | pudding budinca пудинг
+@ dairy | Napolact
+off5941065012421 | Chefir | 1 bottle, 330 ml | 330 | = 188 12.2 0 | pur simplu kefir кефир drink
+off5941065003337 | Lapte 1.5% | 1 glass, 250 ml | 250 | = 110 11.3 0 | milk молоко
+off5941065002873 | Lapte 3.5% | 1 glass, 250 ml | 250 | = 155 11.3 0 | milk молоко
+off5941065004426 | Sana 3.5% | 1 bottle, 330 ml | 330 | = 195 12.2 0 | kefir chefir кефир drink
+@ sauce | Napolact
+off5941065000459 | Unt 65% | 10 g | 10 | = 59 0 0 | butter масло
+off5941065012056 | Unt 82% | 10 g | 10 | = 74 0 0 | gras butter масло
+@ fish | Natur Fish
+off4840681012581 | Burgeri din Pește | 80 g | 80 | = 168 0.6 0 | burgers ton рыба
+@ drink | Naturalis
+off4840022009997 | Cool Life | 1 glass, 250 ml | 250 | = 120 30 30 | juice suc сок
+off4840022004626 | Suc de Tomate | 1 glass, 250 ml | 250 | = 23 4.5 0 | reconstruit sare zahar сок томатныи восстановленныи солью juice
+off4840022006651 | Suc Mere și Struguri | 1 glass, 250 ml | 250 | = 123 30 30 | apple grape
+off4840022010788 | Suc Mere și Struguri Roșii | 1 glass, 250 ml | 250 | = 115 29 29 | apple red grape juice
+off4840022009553 | Suc Tropic | 1 glass, 250 ml | 250 | = 115 29 29 |
+@ sweet | Nefis
+off4840266011718 | Biscuiți fără Zahăr | 30 g | 30 | = 132 0 0 | sugar free biscuits
+@ drink | Nescafé
+off8445291182646 | Frappé 3in1 | 1 sachet, 15 g | 15 | = 57 11.3 11 |
+@ drink | Nestea
+off5942289012464 | Lemon | 1 bottle, 500 ml | 500 | = 90 22.5 22.5 | ice tea ceai rece холодныи чаи
+off5942289012686 | Mango & Pineapple | 1 bottle, 500 ml | 500 | = 95 22.5 22.5 | and ice tea ceai rece холодныи чаи
+off5942289012433 | Peach | 1 bottle, 500 ml | 500 | = 95 22.5 22.5 | ice tea ceai rece холодныи чаи
+@ breakfast | Nestlé
+off5900020000590 | Chocapic | 1 bowl, 30 g | 30 | = 117 6.7 6.4 | cereal cereale хлопья
+off5900020031747 | Cini Minis | 1 bowl, 30 g | 30 | = 124 7.5 7.2 | mins cereal cereale хлопья
+off5900020004697 | Corn Flakes | 1 bowl, 30 g | 30 | = 115 2.6 2.3 | cereal cereale хлопья
+off5900020020895 | Fitness | 1 bowl, 30 g | 30 | = 110 2.5 2.2 | cereal cereale хлопья
+off5900020020932 | Fitness Chocolate | 1 bowl, 30 g | 30 | = 119 5.3 5 | nutritious energy with cereals cereal cereale хлопья
+off7613035619425 | Fitness Granola Chocolate | 1 small bowl, 50 g | 50 | = 218 8.9 6.4 | ciocolato cereal cereale хлопья
+off7613035619456 | Fitness Granola Honey | 1 small bowl, 50 g | 50 | = 214 9 6.5 | miele cereal cereale хлопья
+off5900020032416 | Lion Cereal | 1 bowl, 30 g | 30 | = 119 7.2 6.9 | caramel chocolate cereale хлопья
+off5900020013491 | Nesquik Cereal | 1 bowl, 30 g | 30 | = 115 6.6 6.3 | mix cereale хлопья
+@ drink | Nestlé
+off5998710960545 | Nesquik Cocoa | 2 tablespoons, 14 g | 14 | = 54 10.5 10.2 |
+@ snack | Nestlé
+off8593893007499 | Cini Minis Bar | 1 bar, 25 g | 25 | = 98 5.2 4.7 | baton батончик
+off5900020033956 | Fitness Bar Choco Banana | 1 bar, 24 g | 24 | = 92 5.4 4.9 | baton батончик
+off5900020005038 | Fitness Bar Strawberry | 1 bar, 24 g | 24 | = 93 4.1 3.6 | baton батончик
+off8593893007437 | Nesquik Bar | 1 bar, 25 g | 25 | = 99 5.4 4.9 | cereal riegel schoko baton батончик
+@ sweet | Noor
+off4841929000131 | Cozinac | 30 g | 30 | = 149 4.9 4.9 | kozinak candy sweets bomboane конфеты
+@ nut | Nr1
+off4841680001941 | Semințe de Dovleac | 1 handful, 30 g | 30 | = 186 0.4 0 | pumpkin seeds
+@ sauce | Nutella
+off8000500426494 | Plant-Based | 1 tablespoon, 20 g | 20 | = 107 9.1 7.7 | chocolate hazelnut spread crema ciocolata
+@ sweet | Nutella
+off8000500217078 | B-ready | 1 piece, 22 g | 22 | = 115 10.4 8.8 |
+off8000500310427 | Biscuits | 3 biscuits, 41 g | 41 | = 211 14.7 14.3 | noisettes cacao ready
+@ nut | Nutline
+off5941445670159 | Arahide Prăjite și Sărate | 1 handful, 30 g | 30 | = 185 1.6 0 | nuts nuci seminte орехи
+off5941445666268 | Semințe Albe | 1 handful, 30 g | 30 | = 194 0.8 0 | nuts nuci орехи
+off5941448003206 | Semințe Pestrițe | 1 handful, 30 g | 30 | = 120 0.7 0 | nuts nuci орехи
+off5941445676298 | Unt de Arahide Crocant | 1 tablespoon, 16 g | 16 | = 90 0.9 0 | peanut butter crunchy арахисовая паста
+@ dairy | O! Preț Mic
+off4841901004591 | Brânză Proaspătă 5.5% | 100 g | 100 | = 125 1.8 0 | vaca
+off4841901000265 | Chefir 2.5% | 1 glass, 250 ml | 250 | = 125 9.5 0 |
+off4841901001170 | Smântână 10% | 2 tablespoons, 30 g | 30 | = 48 0.9 0 |
+@ vegetable | O! Preț Mic
+off4841901001286 | Porumb Dulce | 100 g | 100 | = 55 1.2 0 | conservat
+@ sauce | Olympia
+off5941466002571 | Muștar de Tecuci | 2 teaspoons, 10 g | 10 | = 11 0.5 0.3 | din classic mustard горчица
+off5941466004162 | Roșii Pasate | 60 g | 60 | = 14 0.2 0 |
+@ dairy | Olympus
+off5941875904176 | Cottage Cheese | 100 g | 100 | = 92 3 0 | olimpus branza творог
+off5941875904169 | Cottage Cheese Light | 100 g | 100 | = 40 2.5 0 | branza творог
+off5941875903384 | Iaurt Grecesc 10% | 1 cup, 150 g | 150 | = 180 8.4 0 | mare yogurt иогурт
+off5941875900413 | Iaurt Grecesc 2% | 1 cup, 150 g | 150 | = 98 5.7 0 | low fat specific natur yogurt иогурт
+off5941875900376 | Lapte 3.7% | 1 glass, 250 ml | 250 | = 163 11.8 0 | olimpus milk молоко
+off5941875906552 | Protein Yogurt 0% | 150 g | 150 | = 83 6 0 | fat iaurt иогурт
+off5941875906644 | Protein Yogurt Blueberry | 150 g | 150 | = 75 5.9 0 | yoghurt протеин боровинка iaurt иогурт
+off5941875906637 | Protein Yogurt Peach | 150 g | 150 | = 77 5.9 0 | yougurt праскова iaurt иогурт
+@ drink | Olympus
+off5202178300042 | Suc de Portocale | 1 glass, 250 ml | 250 | = 113 24.8 24.8 | juice сок
+@ fish | Ora
+off4841259005301 | Somon în Sos Asiatic | 80 g | 80 | = 93 3.6 2 | salmon asian sauce
+off4841259005325 | Somon în Sos Italian | 80 g | 80 | = 102 6.4 4.8 | salmon sauce
+off4841259005318 | Somon în Sos Mexican | 80 g | 80 | = 96 4.8 3.2 | salmon sauce
+off4841259005219 | Somon în Suc Propriu | 80 g | 80 | = 191 0 0 | canned salmon fish peste ton рыба
+@ sweet | Oreo
+off7622300753320 | Double Cream | 2 cookies, 28 g | 28 | = 138 12 11.8 |
+off7622210765338 | Original | 3 cookies, 33 g | 33 | = 170 12.5 12.2 | печенье орео
+@ sweet | Panilino
+off4840843037568 | Prăjitură | 1 pack, 50 g | 50 | = 118 7.3 6.8 |
+@ meat | Pegas
+off4841198000252 | Lunchmeat | 40 g | 40 | = 132 0.4 0 |
+off4841198000221 | Șuncă la Bere | 40 g | 40 | = 140 0.2 0 | sausage ham salam колбаса
+@ meal | Pentru Familie
+off4843314000870 | Salată Șuba | 250 g | 250 | = 483 0.3 0 | seldi pod suboi
+@ drink | Pepsi
+off5942204005779 | Twist | 1 glass, 250 ml | 250 | = 44 11.3 11.3 | soda soft drink suc газировка
+off5942204005717 | Zero Sugar | 1 bottle, 500 ml | 500 | = 5 0 0 | soda soft drink suc газировка
+@ dairy | Philadelphia
+off5998711723187 | Cu Verdeață | 30 g | 30 | = 65 1.2 0 | cheese branza cascaval сыр
+off7622300340285 | Original | 30 g | 30 | = 68 1.3 0 | крема сирене cheese branza cascaval сыр
+@ meat | Pikok
+off20588892 | Crenvurști din Piept de Pui | 100 g | 100 | = 187 0.1 0 | sausage ham salam sunca колбаса
+@ dairy | Pilos
+off20448288 | Cașcaval | 1 slice, 30 g | 30 | = 93 0.1 0 | cheese branza сыр
+off20790981 | Iaurt Grecesc 10% | 1 cup, 140 g | 140 | = 172 6.3 0 | cremos stil yogurt иогурт
+@ nut | Pomul Regal
+off4842238000324 | Miez de Nucă | 1 handful, 30 g | 30 | = 195 2.2 0 | nuci
+@ fish | Porto Mare
+off4841901005130 | Ton în Saramură | 80 g | 80 | = 85 0 0 | tuna brine
+@ bread | Pravia
+off4841031005147 | Toast cu Făină de Secară | 2 slices, 60 g | 60 | = 152 1 0.1 |
+@ dairy | Président
+off5941192112063 | Cottage Cheese | 100 g | 100 | = 100 1 0 | original branza творог
+off5941192110359 | Cream Cheese | 30 g | 30 | = 75 0.8 0 | branza cascaval сыр
+@ sauce | Président
+off3228020481167 | Butter 82% | 10 g | 10 | = 75 0.1 0 | краве масло сливочное президент unt
+@ snack | Pringles
+off5053990106981 | Cheese | 1 handful, 30 g | 30 | = 156 0.4 0 | cascaval cheesy chips crisps chipsuri чипсы
+off5053990101542 | Hot & Spicy | 1 handful, 30 g | 30 | = 156 0.7 0 | chips crisps chipsuri чипсы
+off5053990101573 | Original | 1 handful, 30 g | 30 | = 158 0.3 0 | originale chips crisps chipsuri чипсы
+off5053990161669 | Paprika | 1 handful, 30 g | 30 | = 150 1.8 0.9 | chips картофельные чипсы вкусом парики crisps chipsuri
+off5053990101597 | Sour Cream & Onion | 1 handful, 30 g | 30 | = 155 0.6 0 | potato chips crisps chipsuri чипсы
+off5053990161966 | Texas BBQ Sauce | 1 handful, 30 g | 30 | = 157 1.2 0.3 | chips crisps chipsuri чипсы
+@ drink | Radler
+off4840032006184 | Bere cu Grepfrut | 1 bottle, 500 ml | 500 | = 155 25 17.5 | grapefruit
+@ sauce | Râureni
+off5941028004968 | Gem de Prune | 1 tablespoon, 20 g | 20 | = 46 6 6 | magiun
+@ drink | Red Bull
+off9002490200220 | Sugarfree | 1 can, 250 ml | 250 | = 8 0 0 | energy drink energizant энергетик
+@ meal | Reeva
+off4820179256925 | Instant Noodles | 1 pack, 60 g | 60 | = 246 0.8 0 | beef flavour pasta paste макароны
+off4820179256918 | Instant Noodles Chicken | 1 pack, 60 g | 60 | = 246 1 0 | soup with flavor roltoni pasta paste макароны
+@ fish | Rio Mare
+off8004030860001 | Insalatissime Couscous | 1 can, 160 g | 160 | = 390 1.6 0 | salata ton cous naut mazare verde rosii cherry ready
+off8004030595033 | Tuna in Its Own Juice | 1 can, 80 g | 80 | = 78 0 0 | chunks brine fish peste ton рыба
+off8004030044005 | Tuna in Olive Oil | 1 can, 80 g | 80 | = 220 0 0 | thunfisch olivenol tuniak olivovom oleji fish peste ton рыба
+@ sweet | Ritter Sport
+off4000417702005 | Dark Whole Hazelnuts | 25 g | 25 | = 144 9.3 9.3 | nut sel puur hazeln цельныи леснои орех шоколад темныи
+off4000417025005 | Marzipan | 25 g | 25 | = 124 12.8 12.8 | marsepein марципан шоколад темныи начинкои marzipane chocolate ciocolata
+off4000417012005 | Rum, Raisins, Hazelnuts | 25 g | 25 | = 123 13.5 11.8 | with original jamaican ритер спорт schokolade bunte chocolate ciocolata
+@ breakfast | Rocco
+off4840027001859 | Granola | 1 small bowl, 50 g | 50 | = 199 9.4 6.9 |
+@ meat | Rogob
+off4841518002041 | Jerky de Porc | 40 g | 40 | = 156 0 0 | crud zvantat
+@ sweet | Roshen
+off4823077626203 | Aerated Extra Dark | 25 g | 25 | = 135 11.6 11.6 | шоколад екстрачорнии пористии темныи пористыи chocolate ext ciocolata
+off4823077626227 | Aerated Milk Chocolate | 25 g | 25 | = 133 13.7 11.9 | рошенаератед милк ciocolata шоколад
+off4823077641312 | Cocoa Wafers | 30 g | 30 | = 152 11.2 10.9 | вафлі biscuits cookies biscuiti печенье
+off4823077632563 | Dark Chocolate 56% | 25 g | 25 | = 137 10.6 10.6 | true шоколад черныи special choco ciocolata
+off4823077625626 | Hazelnut Wafers | 30 g | 30 | = 156 10.9 10.6 | biscuits cookies biscuiti печенье
+off4823077629136 | Lacmi Milk Chocolate | 25 g | 25 | = 138 12.8 11.1 | шоколад молочнии рошен лакмимилк ciocolata
+off4823077633324 | Lovita Cocoa Cookies | 30 g | 30 | = 150 11.4 11.1 | печиво здобне кусочками глазурі classic печенье biscuits biscuiti
+off4823077609077 | Multicake Cocoa | 30 g | 30 | = 147 7.7 7.4 | multi cake cream biscuits cookies biscuiti печенье
+off4823077614675 | Sugar Biscuits for Coffee | 30 g | 30 | = 136 6.2 5.9 | печиво цукрове кави ароматом пряженого молока cookies biscuiti печенье
+off4823077626364 | White Bubble | 25 g | 25 | = 140 13.9 12.1 | chocolate aerated рошен аератет белыи шоколад aerat ciocolata
+@ meal | Samyang
+off8801073116467 | Buldak Carbonara | 1 pack, 130 g | 130 | = 555 6.5 3.9 | hot chicken flavour ramen flav pasta noodles paste макароны
+off8801073110502 | Buldak Ramen | 1 pack, 140 g | 140 | = 560 7 4.2 | spicy pasta noodles paste макароны
+@ dairy | Sana
+off4840564000407 | Ayran 1% | 1 glass, 250 ml | 250 | = 68 7 0 |
+off4840564000193 | Brânză Proaspătă 0% | 100 g | 100 | = 79 1.8 0 | cottage cheese
+off4840564000339 | Lapte 2.5% | 1 glass, 250 ml | 250 | = 131 11.8 0 | milk
+off4840564000124 | Smântână 10% | 2 tablespoons, 30 g | 30 | = 35 0.9 0 |
+@ drink | Sandora
+off4823063112840 | Orange Juice | 1 glass, 250 ml | 250 | = 125 30 30 | suc сок
+off4823063112956 | Peach Nectar | 1 glass, 250 ml | 250 | = 143 35 35 | персиковии нектар persiku nektaras juice suc сок
+@ sweet | Sandra
+off4840317005017 | Înghețată Ciocolată Triplă | 1 scoop, 75 g | 75 | = 197 13.6 10.2 | triple chocolate ice cream
+off4840317005598 | Înghețată Dubai Chocolate | 1 scoop, 75 g | 75 | = 153 10 6.6 | moments ice cream мороженое
+off4840317000982 | Înghețată Sendwish Maxi | 1 scoop, 75 g | 75 | = 164 13.6 10.2 | extra ice cream мороженое
+off4840317005093 | Înghețată Zmeură și Mango | 1 scoop, 75 g | 75 | = 215 13.9 10.5 | moments raspberry and ice cream мороженое
+@ breakfast | Sante
+off5900617037152 | Gold Granola | 1 small bowl, 50 g | 50 | = 235 7.5 5 | cereal cereale хлопья
+off5900617042255 | Granola Brownie & Cherry | 1 small bowl, 50 g | 50 | = 230 10.5 8 | gold cereal cereale хлопья
+@ meat | Scandia
+off5941341002276 | Pate de Porc | 2 tablespoons, 30 g | 30 | = 65 0.4 0.1 | integral spread pateu паштет
+off5941341001323 | Pate de Pui | 2 tablespoons, 30 g | 30 | = 62 0.6 0.3 | spread pateu паштет
+@ sweet | Schogetten
+off4000607850004 | Alpine Milk | 4 pieces, 22 g | 22 | = 123 12.1 10.6 | chocolate ciocolata шоколад
+off4000607851001 | Alpine Milk with Hazelnuts | 4 pieces, 22 g | 22 | = 125 11.2 9.7 | chocolate ciocolata шоколад
+off4000607852008 | Dark Chocolate | 4 pieces, 22 g | 22 | = 116 10.3 10.3 | ciocolata шоколад
+@ drink | Schweppes
+off5942321000336 | Bitter Lemon | 1 glass, 250 ml | 250 | = 130 32 32 | juice soda soft drink suc газировка
+off87126068 | Mandarin | 1 bottle, 500 ml | 500 | = 220 53.5 53.5 | газирана напитка със сок мандарина soda soft drink suc
+off59492740 | Tonic Water | 1 bottle, 250 ml | 250 | = 93 22.3 22.3 | soda soft drink suc газировка
+@ bread | Sincer
+off4842144005741 | Pâine de Casă | 2 slices, 60 g | 60 | = 130 1.4 0.5 |
+off4842144000357 | Pâine Franceză | 2 slices, 60 g | 60 | = 131 1.8 0.9 |
+@ sweet | Skittles
+off5000159376655 | Fruits | 1 pack, 38 g | 38 | = 151 28.1 28.1 | candy sweets bomboane конфеты
+@ snack | Star
+off5941000025233 | Mix Cașcaval | 1 handful, 30 g | 30 | = 157 1.2 0.3 | rosu chips crisps chipsuri чипсы
+off5941000030749 | Pufuleți cu Arahide | 1 handful, 30 g | 30 | = 155 0.7 0 | alune snacks фъстък лешник chips crisps chipsuri чипсы
+off5941000030732 | Pufuleți cu Cașcaval | 1 handful, 30 g | 30 | = 163 0.7 0 | chips crisps chipsuri чипсы
+off5941000018389 | Pufuleți cu Sare | 1 handful, 30 g | 30 | = 143 0.2 0 | chips crisps chipsuri чипсы
+off5941000030756 | Pufuleți Pizza | 1 handful, 30 g | 30 | = 140 1.1 0.2 | chips crisps chipsuri чипсы
+@ sweet | Svitoch
+off8445290306623 | Artek Classic Wafers | 30 g | 30 | = 151 12 11.7 | вафлі артек класичнии biscuits cookies biscuiti печенье
+@ sweet | Sweetland
+off4842069001750 | Globuri de Ciocolată | 25 g | 25 | = 135 11.5 9.8 | craciun chocolate шоколад
+@ drink | Taras
+off4820000457521 | Dark Kvass | 1 bottle, 500 ml | 500 | = 170 29.5 29.5 | kvas rye and barley malt soda soft drink suc
+off4820000455909 | White Kvass | 1 glass, 250 ml | 250 | = 70 10.8 10.8 | квас хлібнии тарас білии напіи бродіння пастеризовании газовании soda
+@ sweet | Tic Tac
+off80052043 | Fresh Mint | 10 pieces, 5 g | 5 | = 20 4.7 4.7 | candy sweets bomboane конфеты
+off80816652 | Fruity Mix | 10 pieces, 5 g | 5 | = 20 4.6 4.6 | candy sweets bomboane конфеты
+@ sweet | Toblerone
+off7614500010013 | Milk Chocolate | 3 triangles, 25 g | 25 | = 132 15 13.3 | almond nougat ciocolata шоколад
+@ sauce | Tomi
+off5941486000434 | Ketchup Dulce | 1 tablespoon, 17 g | 17 | = 15 2.9 2.4 | кетчуп
+off7310240604375 | Ketchup Neîndulcit | 1 tablespoon, 17 g | 17 | = 9 0.9 0.4 | кетчуп
+off5941486000441 | Ketchup Picant | 1 tablespoon, 17 g | 17 | = 13 2.4 1.9 | кетчуп
+@ sauce | Torchin
+off4820001314489 | American Mustard | 2 teaspoons, 10 g | 10 | = 16 2 1.8 | гірчиця американська лагідна негостра sweet and mellow mustar горчица
+off4820001316322 | Ketchup Do Shashlyku | 1 tablespoon, 17 g | 17 | = 16 3.2 2.7 | кетчуп шашлику
+off4820001316384 | Ketchup Lagidnyi | 1 tablespoon, 17 g | 17 | = 17 3.2 2.7 | кетчуп лагіднии
+@ sauce | Tradiții Populare
+off4840974000981 | Muștar Rusesc | 2 teaspoons, 10 g | 10 | = 20 1.1 0.9 |
+@ snack | TUC
+off5998711388928 | Cheese | 1 handful, 30 g | 30 | = 150 2.1 1.3 | flavour crackers pretzels covrigei сухарики
+off5410041435702 | Original | 1 handful, 30 g | 30 | = 144 2.1 1.4 | crackers pretzels covrigei сухарики
+off5410041435900 | Paprika | 1 handful, 30 g | 30 | = 149 1.8 1.1 | crackers pretzels covrigei сухарики
+off5998711388935 | Smântână și Ceapă | 1 handful, 30 g | 30 | = 151 2.1 1.4 | sour cream onion crackers pretzels covrigei сухарики
+@ sweet | Twix
+off5000159484695 | Ice Cream Bar | 1 bar, 43 g | 43 | = 121 11 9 | glace inghetata мороженое
+@ drink | Tymbark
+off5942289006173 | Ananas | 1 glass, 250 ml | 250 | = 50 12.3 12.3 | soda soft drink suc газировка
+off5942325002268 | Măr Verde | 1 glass, 250 ml | 250 | = 53 12.8 12.8 | soda soft drink suc газировка
+off5942289010651 | Vișine | 1 glass, 250 ml | 250 | = 50 11.3 11.3 | soda soft drink suc газировка
+@ sauce | Univer
+off5997010304561 | Maioneză | 1 tablespoon, 14 g | 14 | = 90 0.6 0.4 | majonez mayonnaise маионез
+off5941168001278 | Sos de Usturoi | 1 tablespoon, 20 g | 20 | = 74 1.3 1.1 | pulpa garlic sauce
+@ drink | Ursus
+off5942016304329 | Cooler Cherry | 1 can, 500 ml | 500 | = 150 31.5 24 | flavoured beer bere пиво
+off5942016304350 | Cooler Grapefruit | 1 can, 330 ml | 330 | = 86 17.5 12.5 | beer bere пиво
+off5942016301861 | Cooler Lemon | 1 can, 500 ml | 500 | = 150 33 25.5 | chill beer bere пиво
+@ bread | Vel Pitar
+off5941143004249 | French Toast | 2 slices, 60 g | 60 | = 166 2.2 1.3 | clasic bread paine хлеб
+off5941143022632 | Pâine Albă | 2 slices, 60 g | 60 | = 148 1.9 1 | bread хлеб
+off5941143013661 | Pâine cu Secară | 2 slices, 60 g | 60 | = 142 1.6 0.7 | bread хлеб
+off5941143015740 | Pâine din Grâu Întreg | 2 slices, 60 g | 60 | = 138 1.6 0.7 | bread хлеб
+off5941143022670 | Pâine Intermediară | 2 slices, 60 g | 60 | = 146 2.3 1.4 | bread хлеб
+@ sweet | Veranj
+off4842232002409 | Profiterol | 60 g | 60 | = 240 7.5 6.6 | prajitura profiteroli
+@ sauce | Veres
+off4823105404469 | Horseradish with Beetroot | 2 teaspoons, 10 g | 10 | = 9 0.9 0.7 | хрін буряком украінськии
+off4823105408580 | Squash Spread | 2 tablespoons, 30 g | 30 | = 26 1.7 0.5 | ікра кабачків pate pateu паштет
+@ bean | Vis
+off4840019000938 | Fasole în Sos de Tomate | 1 bowl, 130 g | 130 | = 130 3 0.4 | bento beans tomato sauce фасоль
+off4840019000921 | Fasole Roșie Naturală | 1 bowl, 130 g | 130 | = 124 2.3 0 |
+@ drink | Vis
+off4840019004592 | Băutură cu Mango | 1 glass, 250 ml | 250 | = 125 31 31 | напиток манго soda soft drink suc газировка
+off4840019005230 | Suc de Grepfrut | 1 glass, 250 ml | 250 | = 108 17 17 | grapefruit juice
+off4840019004554 | Suc Mere și Caise | 1 glass, 250 ml | 250 | = 123 26 26 | cause
+off4840019004561 | Suc Mere și Morcov | 1 glass, 250 ml | 250 | = 120 26.3 26.3 |
+@ fruit | Vis
+off4840019003410 | Mure Congelate | 150 g | 150 | = 65 7.4 0 | blackberries frozen
+@ sauce | Vis
+off4840019001188 | Gem de Căpșuni | 1 tablespoon, 20 g | 20 | = 51 11.8 11.8 | strawberry jam
+off4840019001195 | Gem de Zmeură | 1 tablespoon, 20 g | 20 | = 54 11 11 |
+@ vegetable | Vis
+off4840019004042 | Gogoșari Marinați | 100 g | 100 | = 73 5.7 0 |
+off4840019000464 | Mazăre Verde | 100 g | 100 | = 83 2.6 0 | conservata
+off4840019000419 | Porumb Dulce | 100 g | 100 | = 92 3.2 0 | conservat
+@ drink | Vita
+off4840022001113 | Suc Morcov, Caise, Mere | 1 glass, 250 ml | 250 | = 90 22.5 22.5 | carrot apricot apple juice
+@ vegetable | Vita
+off4840022007825 | Porumb Dulce | 100 g | 100 | = 50 1.2 0 | sweet corn
+@ breakfast | Viva
+off5941311002275 | Cocoa Balls | 1 bowl, 30 g | 30 | = 119 10.2 9.9 | cereals cereal cereale хлопья
+off5941311001674 | Pernițe cu Cacao | 1 bowl, 30 g | 30 | = 142 12 11.7 | cocoa cream filled pillows cereal cereale хлопья
+off5941311001704 | Pernițe cu Căpșuni | 1 bowl, 30 g | 30 | = 144 12.7 12.4 | cereal cereale хлопья
+off5941311001698 | Pernițe cu Vanilie | 1 bowl, 30 g | 30 | = 141 12 11.7 | cereale vanille cereal хлопья
+@ bread | Wasa
+off7300400118101 | Original | 2 slices, 22 g | 22 | = 73 0.2 0 | crispbread bread paine хлебцы
+@ dairy | Yagotynske
+off4823005207719 | Cottage Cheese 5% | 100 g | 100 | = 117 1.8 0 | сир кисломолочнии яготинськии жиру fat branza творог
+@ sweet | Yarych
+off4820154480154 | Maria Classic | 30 g | 30 | = 121 5.3 5 | печиво марія класична cookies biscuits biscuiti печенье
+off4820154481878 | Petit Beurre | 30 g | 30 | = 131 5.6 5.3 | biscuits cookies biscuiti печенье
+@ breakfast | Yaw
+off4841900000310 | Pernuțe Cronx | 1 bowl, 30 g | 30 | = 158 12.8 12.5 | pillows cereal cereale хлопья
+@ snack | Yaw
+off4841900002642 | Chipsuri | 1 handful, 30 g | 30 | = 120 0.7 0 | chips crisps чипсы
+off4841900001034 | Crutoane | 1 bag, 60 g | 60 | = 219 2 0.5 | crackers pretzels covrigei сухарики
+off4841900000730 | Pufuleți cu Cașcaval | 1 handful, 30 g | 30 | = 149 0.2 0 | chips crisps chipsuri чипсы
+off4841900001188 | Sticks cu Gust de Crab | 1 handful, 30 g | 30 | = 120 0.7 0 | crackers pretzels covrigei сухарики
+off4841900001270 | Sticks cu Gust de Salam | 1 handful, 30 g | 30 | = 121 0.8 0.1 | slami crackers pretzels covrigei сухарики
+@ dairy | YoPRO
+off5941209017268 | Protein Drink | 1 bottle, 300 ml | 300 | = 180 15.3 0 | yogurt kefir chefir кефир
+off8410500028206 | Protein Yogurt Strawberry | 1 cup, 160 g | 160 | = 87 5.8 0 | proteina iaurt иогурт
+@ sweet | YoPRO
+off8595002110212 | Protein Pudding Caramel | 1 cup, 180 g | 180 | = 131 8.3 0.2 | flavour budinca пудинг
+@ drink | Zhyvchyk
+off4820000195423 | Apple | 1 bottle, 500 ml | 500 | = 185 48 48 | напіи безалкогольнии сильногазовании соковии яблуко soda soft drink suc
+@ dairy | Zott
+off4014500509747 | Cheese Snack | 1 slice, 30 g | 30 | = 92 0.6 0 | branza cascaval сыр
+@ sweet | Zott
+off4014500512150 | Liégeois | 1 cup, 175 g | 175 | = 154 21.7 13.8 | pudding budinca пудинг
+@ dairy | Zuzu
+off5941355014272 | Divin Iaurt 2% | 1 cup, 150 g | 150 | = 92 3.9 0 | yogurt иогурт
+off5941355014296 | Divin Iaurt Grecesc 10% | 1 cup, 150 g | 150 | = 182 3.9 0 | natural stil grasime yogurt иогурт
+off5941355006550 | Iaurt 3% | 1 cup, 140 g | 140 | = 82 6.3 0 | natural yogurt иогурт
+off5941355000671 | Lapte 1.5% | 1 glass, 250 ml | 250 | = 108 11 0 | milk молоко
+off5941355000688 | Lapte 3.5% | 1 glass, 250 ml | 250 | = 155 11.3 0 | integral milk молоко

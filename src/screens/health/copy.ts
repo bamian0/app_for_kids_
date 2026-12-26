@@ -33,9 +33,10 @@ export function portionSize(portion: string): { amount: number; unit: 'g' | 'ml'
 /** What portions are counted in: the built-in list's words, which most own foods use too. */
 const COUNTED = new Set(
   (
-    'bag bagel ball bar biscuit bottle bowl brownie burger burrito cake can chop cookie cracker crepe cup date dog doughnut drumstick dumpling ear egg ' +
-    'fig fillet glass handful large meatball medium nugget olive pack pancake pastry patty pepper piece plate pop portion prune quesadilla roll sachet ' +
-    'samosa sandwich sausage scone scoop shot skewer slice small square steak stick tablespoon taco teaspoon tomato waffle white wing wrap'
+    'bag bagel ball bar bear biscuit boat bottle bowl brownie bun burger burrito cake can chop clove cone cookie cracker cream crepe cup date dog donut ' +
+    'doughnut drumstick dumpling ear egg fig fillet glass handful large lollipop meatball medium muffin nugget nut olive pack pancake pastry patty pepper ' +
+    'pie piece plate pop portion pouch prune quesadilla rib roll row sachet salad samosa sandwich sausage scone scoop shot side skewer slice small square ' +
+    'steak stick sundae tablespoon taco teaspoon tomato topping triangle tub wafer waffle white wing wrap yolk'
   ).split(' '),
 )
 const SAME = new Set(['small', 'medium', 'large'])
@@ -61,8 +62,11 @@ export function amountText(qty: number, portion: string): string {
     const n = Number(m[1]) * qty
     return `${qtyText(n)} ${m[2]}${n > 1 ? several(word) : word}${total ? `, ${total}` : ''}`
   }
-  if (total && (!quarters || /^(\d+ (g|ml)|half, .*)$/.test(portion))) return total
-  return `${qtyText(qty)} × ${portion}`
+  const dry = portion.endsWith(' dry') ? ' dry' : ''
+  if (total && (!quarters || dry || /^(\d+ (g|ml)|half, .*)$/.test(portion))) return total + dry
+  // A chain's own size: "2 × Grande, 946 ml", "2 × 15 cm, 392 g".
+  const served = /^([A-Z][a-z]+|\d+ cm), \d+ (?:g|ml)$/.exec(portion)
+  return `${qtyText(qty)} × ${served && total ? `${served[1]}, ${total}` : portion}`
 }
 
 // ---------- Days ----------

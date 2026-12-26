@@ -1,0 +1,187 @@
+# Dishes of Moldova and around it (SPEC §15.1). Nobody publishes numbers for these, chains like Andy's Pizza and La Plăcinte
+# neither, so each is worked out from a common recipe: "mix ingredient:grams + … / what it weighs when it's done". A cook who is
+# heavier on the oil makes it 10-20% more. Lines are as in picks.txt; build.py says how a source is written.
+
+# Raw ingredients per 100 g: kcal, total sugar, sugar that counts. USDA SR Legacy unless it says so.
+$ flour 364 0.3 0
+$ cornmeal 362 0.6 0
+$ semolina 360 0 0
+$ rice 360 0 0
+$ barley 354 0.8 0
+$ noodles 384 1.9 0
+$ starch 381 0 0
+$ egg 143 0.4 0
+$ eggyolk 322 0.6 0
+$ butter 717 0.1 0
+$ oil 884 0 0
+$ lard 902 0 0
+$ sugar 387 99.8 99.8
+$ honey 304 82.1 82.1
+$ jam 278 48.5 48.5
+$ milk 61 5.1 0
+$ kefir 50 5.1 0
+$ cream 293 3 0
+$ smantana 198 3.4 0
+$ curd 159 2 0
+$ brynza 265 0 0
+$ cheese 290 0.5 0
+$ condensedmilk 321 54.4 49.6
+$ porkraw 263 0 0
+$ porkcooked 297 0 0
+$ porkcuts 216 0 0
+$ beefraw 254 0 0
+$ beefcooked 270 0 0
+$ stewbeef 200 0 0
+$ minced 230 0 0
+$ tripe 85 0 0
+$ chickenskin 215 0 0
+$ chickenmeat 119 0 0
+$ chickencooked 190 0 0
+$ boiledsausage 257 1.5 1
+$ smokedsausage 309 0.9 0.5
+$ fishraw 100 0 0
+$ cannedfish 220 0 0
+$ herring 217 0 0
+$ crabstick 131 2.7 2.2
+$ cabbage 25 3.2 0
+$ sauerkraut 19 1.8 0
+$ onion 40 4.2 0
+$ carrot 41 4.7 0
+$ potato 77 0.8 0
+$ beet 43 6.8 0
+$ tomato 18 2.6 0
+$ paste 82 12.2 0
+$ pepper 26 4.2 0
+$ eggplant 25 3.5 0
+$ zucchini 17 2.5 0
+$ mushroom 22 2 0
+$ cucumber 15 1.7 0
+$ radish 16 1.9 0
+$ sorrel 22 0.5 0
+$ garlic 149 1 0
+$ pickles 12 1.1 0
+$ olives 115 0 0
+$ peas 68 4.2 0
+$ corn 86 6.3 0
+$ beans 130 0.3 0
+$ buckwheat 92 0.9 0
+$ greens 36 0.9 0
+$ walnut 654 2.6 0
+$ apple 48 10.1 0
+$ cherries 50 8.5 0
+$ pumpkin 26 2.8 0
+$ raisins 299 59 0
+$ poppy 525 3 0
+$ mayo 680 0.6 0.6
+$ cocoa 228 1.8 0
+$ chocolate 535 52 50
+$ wine 83 0.6 0
+$ breadcrumbs 395 6 4
+$ bread 265 5 3
+$ fries 312 0.3 0
+$ garlicsauce 400 3 2.5
+$ ketchup 101 22 18
+$ lavash 275 1.5 1
+
+@ soup
+zeama | Zeamă | 1 bowl, 350 g | 350 | mix chickenskin:500 + noodles:120 + carrot:120 + onion:100 + pepper:80 / 3200 | chicken noodle soup zama supa pui taitei
+ciorbaperisoare | Ciorbă de Perișoare | 1 bowl, 350 g | 350 | mix minced:400 + rice:60 + egg:50 + onion:100 + carrot:120 + paste:40 + oil:20 + potato:200 / 3200 | meatball soup supa chiftelute
+borscht | Borscht with Meat | 1 bowl, 350 g | 350 | mix beefraw:400 + beet:300 + cabbage:300 + potato:400 + carrot:120 + onion:100 + paste:60 + oil:40 / 3500 | bors rosu red beet soup borsh borsch борщ
+greenborscht | Green Borscht | 1 bowl, 350 g | 350 | mix porkcuts:200 + potato:400 + sorrel:300 + egg:200 + smantana:100 / 3000 | bors verde macris stevie sorrel soup shchavel
+solyanka | Solyanka | 1 bowl, 350 g | 350 | mix smokedsausage:300 + beefraw:200 + pickles:200 + onion:150 + paste:80 + olives:60 + oil:30 / 2500 | soleanca solianka soup солянка
+rasolnik | Rasolnik | 1 bowl, 350 g | 350 | mix stewbeef:300 + pickles:250 + barley:100 + potato:300 + carrot:100 + onion:100 + oil:30 / 3000 | pickle soup barley supa castraveti murati рассольник
+okroshka | Okroshka | 1 bowl, 350 g | 350 | mix kefir:1000 + potato:300 + egg:150 + cucumber:300 + radish:150 + boiledsausage:250 / 2150 | ocrosca cold soup kefir supa rece окрошка
+cabbagesoup | Cabbage Soup | 1 bowl, 350 g | 350 | mix porkraw:300 + cabbage:500 + potato:300 + carrot:100 + onion:100 + oil:30 + paste:30 / 3000 | shchi supa ciorba de varza щи
+kharcho | Kharcho | 1 bowl, 350 g | 350 | mix stewbeef:500 + rice:120 + onion:200 + walnut:60 + paste:60 + oil:20 / 3000 | harcio harcho georgian soup харчо
+ciorbaburta | Ciorbă de Burtă | 1 bowl, 350 g | 350 | mix tripe:500 + eggyolk:60 + smantana:200 + oil:40 + carrot:100 + garlic:20 / 2500 | tripe soup
+fishsoup | Fish Soup | 1 bowl, 350 g | 350 | mix fishraw:500 + potato:300 + carrot:100 + onion:100 + oil:15 / 3000 | uha ukha ciorba supa de peste уха
+
+@ meal
+sarmale | Sarmale | 5 small, 200 g | 200 | mix rice:300 + porkraw:500 + onion:200 + carrot:200 + oil:80 + paste:60 + cabbage:700 / 2500 | cabbage rolls golubtsi galusti galuste rulouri голубцы
+mamaliga | Mămăligă with Brynza | 1 plate, 350 g | 350 | mix 56201516:240 + brynza:60 + smantana:50 / 350 | polenta cornmeal cheese sour cream branza smantana мамалыга
+tochitura | Tochitură | 1 portion, 200 g | 200 | mix porkraw:800 + lard:30 + onion:100 + paste:60 + wine:100 / 750 | pork stew topitura
+mici | Mici | 3 pieces, 180 g | 180 | mix beefcooked:60 + porkcooked:40 / 108 | mititei grilled sausages rolls cevapi
+shashlik | Pork Shashlik | 1 skewer, 150 g | 150 | * 259 0 0 | frigarui gratar shish kebab bbq grill porc шашлык
+parjoala | Pârjoală | 1 piece, 80 g | 80 | mix porkraw:500 + bread:80 + egg:50 + onion:100 + oil:40 + breadcrumbs:40 / 800 | cutlet chiftea meat patty kotleta котлета
+friedpotatoes | Fried Potatoes | 1 portion, 200 g | 200 | mix potato:1000 + oil:80 / 750 | cartofi prajiti tigaie home fries zharenaya kartoshka
+porkpotatoes | Pork with Potatoes | 1 plate, 300 g | 300 | mix porkraw:500 + potato:1000 + onion:100 + oil:40 + paste:30 / 1600 | friptura cartofi carne stew
+stewedcabbage | Stewed Cabbage | 1 plate, 200 g | 200 | mix cabbage:1000 + carrot:100 + onion:100 + oil:60 + paste:40 / 900 | varza calita tushenaya kapusta
+cabbagepork | Stewed Cabbage with Pork | 1 plate, 250 g | 250 | mix porkraw:400 + cabbage:1000 + carrot:100 + onion:100 + oil:60 + paste:40 / 1200 | varza cu carne bigos
+plov | Plov | 1 plate, 300 g | 300 | mix rice:500 + minced:500 + carrot:400 + onion:200 + oil:120 / 2200 | pilaf pilau rice meat uzbek плов
+friedmushrooms | Fried Mushrooms with Onion | 1 portion, 150 g | 150 | mix mushroom:500 + onion:100 + oil:40 / 350 | ciuperci prajite griby
+deruny | Potato Pancakes | 3 pieces, 150 g | 150 | 71701000 | deruny draniki latkes placki chiftele de cartofi драники
+racituri | Răcituri | 1 portion, 150 g | 150 | mix porkcooked:400 + stewbeef:60 / 1000 | piftie holodets kholodets aspic jelly холодец
+friedcarp | Fried Carp | 1 piece, 150 g | 150 | 26105110 | crap prajit fish peste
+@ bread
+placintabranza | Plăcintă with Cheese | 1 piece, 150 g | 150 | mix flour:500 + oil:140 + brynza:300 + curd:300 + egg:100 / 1450 | placinta branza brynza cottage pie pastry плацинда
+placintacartofi | Plăcintă with Potato | 1 piece, 150 g | 150 | mix flour:500 + oil:170 + potato:800 + onion:150 / 1700 | placinta cartofi pie pastry плацинда
+placintavarza | Plăcintă with Cabbage | 1 piece, 150 g | 150 | mix flour:500 + oil:170 + cabbage:900 + onion:100 / 1500 | placinta varza pie pastry плацинда
+@ sweet
+placintabostan | Plăcintă with Pumpkin | 1 piece, 150 g | 150 | mix flour:500 + oil:150 + pumpkin:900 + sugar:100 / 1550 | placinta bostan dovleac pie pastry плацинда | placintavarza placintacartofi
+placintavisine | Plăcintă with Cherries | 1 piece, 150 g | 150 | mix flour:500 + oil:150 + cherries:700 + sugar:150 + starch:20 / 1650 | placinta visine sour cherry pie pastry плацинда | placintavarza placintacartofi
+placintamere | Plăcintă with Apple | 1 piece, 150 g | 150 | mix flour:500 + oil:150 + apple:800 + sugar:100 / 1600 | placinta mere pie pastry плацинда | placintavarza placintacartofi
+@ meal
+coltunasibranza | Colțunași with Cheese | 1 plate, 200 g | 200 | mix flour:400 + egg:100 + curd:500 + sugar:20 / 1300 | coltunasi vareniki branza cottage dumplings вареники
+coltunasicartofi | Colțunași with Potato | 1 plate, 200 g | 200 | mix flour:400 + egg:50 + potato:600 + onion:100 + oil:40 / 1400 | coltunasi vareniki cartofi dumplings pierogi вареники
+coltunasivisine | Colțunași with Cherries | 1 plate, 200 g | 200 | mix flour:400 + egg:50 + cherries:600 + sugar:120 / 1350 | coltunasi vareniki visine dumplings вареники | coltunasibranza coltunasicartofi
+pelmeni | Pelmeni | 1 plate, 200 g | 200 | mix flour:400 + egg:50 + porkraw:300 + beefraw:200 + onion:100 / 1300 | dumplings meat coltunasi carne пельмени
+moussaka | Moussaka | 1 portion, 250 g | 250 | mix minced:500 + potato:600 + eggplant:400 + onion:100 + paste:40 + egg:100 + milk:300 + flour:40 + butter:40 + oil:60 / 2000 | musaca eggplant potato casserole мусака
+khinkali | Khinkali | 5 pieces, 375 g | 375 | mix flour:400 + minced:400 + onion:120 / 1250 | georgian dumplings хинкали
+khachapuri | Khachapuri, Adjarian | 1 boat, 350 g | 350 | mix flour:350 + milk:150 + oil:20 + cheese:350 + egg:100 + butter:30 / 1000 | hacapuri georgian cheese bread egg adjaruli хачапури
+khachapuriround | Khachapuri, Imeretian | 1 slice, 130 g | 130 | mix flour:400 + kefir:250 + oil:30 + cheese:400 + butter:30 / 1080 | hacapuri georgian cheese bread хачапури
+shaorma | Shaorma | 1 wrap, 400 g | 400 | mix lavash:100 + chickencooked:150 + cabbage:50 + tomato:50 + fries:50 + garlicsauce:60 + ketchup:15 / 470 | shawarma doner kebab saorma шаурма
+cheburek | Cheburek | 1 piece, 150 g | 150 | mix flour:300 + minced:300 + onion:150 + oil:90 / 950 | ciburek ceburec meat pastry чебурек
+samsa | Samsa | 1 piece, 150 g | 150 | mix flour:500 + butter:200 + minced:600 + onion:400 / 1650 | meat pastry uzbek самса
+lahmacun | Lahmacun | 1 piece, 150 g | 150 | mix flour:250 + minced:200 + onion:100 + tomato:150 + oil:20 / 640 | turkish pizza
+clatitecarne | Clătite with Meat | 2 pieces, 200 g | 200 | mix flour:250 + milk:600 + egg:150 + oil:50 + beefcooked:400 / 1450 | crepes pancakes blini carne блины
+clatitebranza | Clătite with Cheese | 2 pieces, 200 g | 200 | mix flour:250 + milk:600 + egg:150 + oil:50 + sugar:80 + curd:400 + smantana:60 / 1420 | crepes pancakes blini branza cottage блины | clatitecarne cottagecheese
+olivier | Olivier Salad | 1 bowl, 200 g | 200 | mix potato:400 + carrot:150 + peas:200 + pickles:200 + egg:200 + boiledsausage:300 + mayo:200 / 1650 | salata de boeuf russian olivie оливье
+shuba | Șuba, Herring Salad | 1 bowl, 200 g | 200 | mix herring:300 + potato:300 + beet:300 + carrot:200 + egg:150 + onion:50 + mayo:200 / 1500 | herring under a fur coat dressed shuba suba selyodka scrumbie шуба
+crabsalad | Crab Stick Salad | 1 bowl, 200 g | 200 | mix crabstick:250 + corn:200 + egg:200 + 56205008:150 + cucumber:150 + mayo:150 / 1100 | salata bastonase de crab surimi крабовый
+mimosasalad | Mimosa Salad | 1 bowl, 200 g | 200 | mix cannedfish:250 + egg:250 + potato:300 + carrot:150 + cheese:100 + mayo:200 / 1250 | salata mimoza fish мимоза
+@ breakfast
+semolinaporridge | Semolina Porridge | 1 bowl, 250 g | 250 | mix semolina:60 + milk:500 + sugar:20 + butter:10 / 560 | gris cu lapte grits mannaya kasha манная каша | oatmealmilk buckwheatmilk
+riceporridge | Rice Porridge with Milk | 1 bowl, 250 g | 250 | mix rice:80 + milk:500 + sugar:20 + butter:10 / 560 | orez cu lapte kasha рисовая каша | oatmealmilk buckwheatmilk
+buckwheatmilk | Buckwheat with Milk | 1 bowl, 320 g | 320 | mix buckwheat:170 + milk:150 / 320 | hrisca cu lapte kasha гречка
+syrniki | Syrniki | 3 pieces, 150 g | 150 | mix curd:500 + egg:50 + flour:80 + sugar:50 + oil:40 / 680 | sirniki cottage cheese pancakes branza сырники | cottagecheese omelet
+@ vegetable
+vinegret | Vinegret | 1 bowl, 200 g | 200 | mix potato:300 + beet:300 + carrot:150 + sauerkraut:250 + beans:150 + onion:50 + oil:80 / 1280 | beet salad salata sfecla винегрет
+cabbagesalad | Cabbage Salad | 1 bowl, 150 g | 150 | mix cabbage:400 + carrot:50 + oil:40 / 490 | salata de varza slaw
+tomatocucumbersalad | Tomato and Cucumber Salad | 1 bowl, 200 g | 200 | mix tomato:300 + cucumber:200 + onion:30 + oil:30 / 560 | salata rosii castraveti
+shopska | Shopska Salad | 1 bowl, 250 g | 250 | mix tomato:300 + cucumber:200 + onion:30 + oil:30 + brynza:100 / 660 | bulgarian salata bulgareasca branza sopska
+zacusca | Zacuscă | 2 tablespoons, 60 g | 60 | mix eggplant:1000 + pepper:700 + onion:300 + paste:150 + oil:200 / 1900 | vegetable spread eggplant pepper tartinabil
+icrevinete | Icre de Vinete | 2 tablespoons, 60 g | 60 | mix eggplant:1000 + onion:60 + oil:60 / 680 | eggplant salad spread salata de vinete
+@ sauce
+squashspread | Squash Spread | 2 tablespoons, 60 g | 60 | mix zucchini:1000 + carrot:200 + onion:150 + paste:100 + oil:90 + sugar:10 / 1200 | icre de dovlecei bostanei kabachkovaya ikra caviar кабачковая икра
+mujdei | Mujdei | 1 tablespoon, 15 g | 15 | mix garlic:40 + oil:60 / 160 | garlic sauce usturoi sos
+adjika | Adjika | 1 tablespoon, 17 g | 17 | mix pepper:500 + tomato:500 + garlic:60 + oil:40 + sugar:30 / 900 | agica pepper paste hot adzhika аджика
+@ meat
+slanina | Slănină | 1 slice, 20 g | 20 | * 748 0 0 | salo pork fat lard slana сало
+liverpate | Liver Pâté | 2 tablespoons, 30 g | 30 | 25112200 | pate ficat spread паштет
+@ fish
+saltedherring | Salted Herring | 4 pieces, 60 g | 60 | * 217 0 0 | scrumbie hering sarata selyodka селедка
+redcaviar | Red Caviar | 1 tablespoon, 16 g | 16 | 26211100 | icre rosii salmon roe ikra икра
+crabsticks | Crab Sticks | 4 pieces, 70 g | 70 | * 131 2.7 2.2 | surimi bastonase de crab крабовые палочки
+@ dairy
+brynza | Brynza | 1 slice, 40 g | 40 | * 265 0 0 | branza de oi telemea sheep feta брынза
+ryazhenka | Ryazhenka | 1 glass, 250 ml | 257 | * 62 4.1 0 | riajenca baked milk lapte copt fermented ряженка
+@ sweet
+gogosi | Gogoși | 2 pieces, 100 g | 100 | mix flour:500 + milk:250 + egg:100 + sugar:60 + butter:50 + oil:90 / 970 | gogoasa doughnuts ponchiki fried dough пончики
+cozonac | Cozonac | 1 slice, 80 g | 80 | mix flour:1000 + milk:400 + egg:300 + sugar:400 + butter:200 + walnut:300 + cocoa:30 / 2500 | sweet bread nut roll easter christmas козонак | gogosi applesauce
+pasca | Pască | 1 slice, 120 g | 120 | mix flour:500 + milk:200 + egg:300 + sugar:270 + butter:80 + curd:700 + raisins:80 / 1950 | easter bread cheese paska пасха | cottagecheese gogosi
+babaneagra | Baba Neagră | 1 slice, 120 g | 120 | mix egg:400 + sugar:300 + milk:500 + flour:80 + oil:120 / 1150 | black baba cake баба | gogosi yogurtberries
+cusma | Cușma lui Guguță | 1 slice, 180 g | 180 | mix flour:250 + milk:500 + egg:150 + oil:40 + sugar:250 + cherries:600 + cream:500 + chocolate:50 / 2000 | cherry crepe cake visine tort гугуцэ | clatitebranza cherries
+papanasi | Papanași | 1 portion, 200 g | 200 | mix curd:500 + flour:200 + egg:100 + sugar:60 + oil:90 + smantana:200 + jam:120 / 1200 | papanas cheese doughnuts sour cream jam | syrniki cottagecheese
+medovik | Medovik | 1 slice, 120 g | 120 | mix flour:500 + butter:300 + sugar:200 + honey:100 + egg:100 + condensedmilk:380 + smantana:300 / 1780 | honey cake tort de miere медовик | gogosi yogurtberries
+napoleon | Napoleon Cake | 1 slice, 130 g | 130 | mix flour:560 + butter:550 + egg:200 + milk:800 + sugar:300 / 2250 | tort mille feuille cremes cremsnit наполеон | gogosi yogurtberries
+invartita | Învârtită with Walnuts | 1 piece, 80 g | 80 | mix flour:500 + oil:100 + walnut:400 + sugar:250 + egg:50 / 1200 | nut roll strudel nuci rulada rulou | walnuts gogosi
+cornulete | Cornulețe with Jam | 2 pieces, 50 g | 50 | mix flour:500 + butter:250 + smantana:200 + jam:250 + sugar:50 / 1100 | cornuri gem magiun crescent cookies rogaliki рогалики | cottagecheese walnuts
+macrole | Poppy Seed Roll | 1 slice, 80 g | 80 | mix flour:500 + milk:200 + egg:100 + butter:80 + sugar:220 + poppy:250 / 1200 | rulada cu mac strudel makovy рулет с маком | gogosi cottagecheese
+pryaniki | Pryaniki | 2 pieces, 60 g | 60 | * 365 38 37 | gingerbread turta dulce spice cookies пряники | teabiscuits dates
+halva | Halva | 1 piece, 40 g | 40 | * 550 34.9 33.5 | sunflower sesame floarea soarelui халва | sunflowerseeds dates
+@ drink
+compot | Compot | 1 glass, 250 ml | 250 | mix sugar:250 + cherries:400 + apple:400 / 4000 | fruit drink kompot компот | sparkling herbaltea
+kissel | Kissel | 1 glass, 250 ml | 250 | mix sugar:100 + cherries:200 + starch:40 / 1100 | chisel fruit drink kisel кисель | sparkling herbaltea
+kvass | Kvass | 1 glass, 250 ml | 255 | * 30.5 6 6 | cvas bread drink квас | sparkling kefir
+mulledwine | Mulled Wine | 1 glass, 200 ml | 200 | mix wine:750 + sugar:100 / 850 | vin fiert gluhwein глинтвейн | redwine herbaltea
+divin | Divin | 1 shot, 50 ml | 47 | 93501000 | brandy cognac coniac konyak коньяк

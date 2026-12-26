@@ -1,0 +1,367 @@
+# What chains serve (SPEC §15.1). Lines are as in picks.txt (build.py says how a source is written); "@ group | Brand" starts a
+# chain. Only numbers a chain publishes, or that the USDA measured in its restaurants (n…); recipes differ a little by country.
+# Counted sugar where a chain gives only total sugar: buns, sauces and sweets count, the milk's and the vegetables' own doesn't.
+
+# ---------- McDonald's ----------
+# n…: USDA SR Legacy. *: Open Food Facts entries from its European trays and boxes (France, Germany, Austria, Italy, Ireland, UK,
+# 2019-26). The McCrispy's gives no sugar: it's what the other chicken burgers have.
+@ meal | McDonald’s | mc mcd mcdo donalds
+mcdbigmac | Big Mac | 1 burger, 219 g | 219 | * 232 3.9 2.1 | burger makdonalds макдональдс
+mcdhamburger | Hamburger | 1 burger, 106 g | 106 | * 243 6 4.2 | burger
+mcdcheeseburger | Cheeseburger | 1 burger, 119 g | 119 | n21233 4.2 | burger
+mcddoublecheese | Double Cheeseburger | 1 burger, 155 g | 155 | n21344 2.8 | burger
+mcdtriplecheese | Triple Cheeseburger | 1 burger, 223 g | 223 | * 265 3.6 2.4 | burger
+mcdquarter | Quarter Pounder with Cheese | 1 burger, 199 g | 199 | n21235 2.1 | royal mcroyal burger
+mcddoublequarter | Double Quarter Pounder | 1 burger, 280 g | 280 | n21345 1.6 | royal mcroyal cheese burger
+mcdbigtasty | Big Tasty Bacon | 1 burger, 359 g | 359 | * 254 3.3 1.8 | burger
+mcdmcchicken | McChicken | 1 burger, 131 g | 131 | n21355 2.5 | chicken burger
+mcdmccrispy | McCrispy, Bacon | 1 burger, 232 g | 232 | * 254 3.4 2.2 | chicken burger deluxe
+mcdfilet | Filet-O-Fish | 1 burger, 131 g | 131 | * 251 3.9 2.5 | fish burger
+mcdmcwrap | McWrap, Crispy Chicken | 1 wrap, 225 g | 225 | * 247 3.8 1.9 |
+mcdsnackwrap | Snack Wrap, Crispy Chicken | 1 wrap, 133 g | 133 | n21523 1.6 | ranch
+mcdsnackwrapg | Snack Wrap, Grilled Chicken | 1 wrap, 123 g | 123 | n21524 0.9 | ranch
+mcdnuggets4 | McNuggets, 4 Pieces | 4 pieces, 71 g | 71 | * 245 0.4 0 | chicken nuggets
+mcdnuggets6 | McNuggets, 6 Pieces | 6 pieces, 107 g | 107 | * 245 0.4 0 | chicken nuggets
+mcdnuggets9 | McNuggets, 9 Pieces | 9 pieces, 160 g | 160 | * 245 0.4 0 | chicken nuggets
+mcdnuggets20 | McNuggets, 20 Pieces | 20 pieces, 356 g | 356 | * 245 0.4 0 | chicken nuggets
+mcdfriess | French Fries, Small | Small, 80 g | 80 | * 287 0.3 0 | cartofi prajiti
+mcdfriesm | French Fries, Medium | Medium, 114 g | 114 | * 287 0.3 0 | cartofi prajiti
+mcdfriesl | French Fries, Large | Large, 150 g | 150 | * 287 0.3 0 | cartofi prajiti
+mcdranchsalad | Chicken Salad, Grilled | 1 salad, 305 g | 305 | n21376 0.2 | bacon ranch
+mcdranchsaladc | Chicken Salad, Crispy | 1 salad, 319 g | 319 | n21377 0.3 | bacon ranch
+mcdsidesalad | Side Salad | 1 salad, 87 g | 87 | n21379 |
+@ breakfast | McDonald’s | mc mcd mcdo donalds
+mcdeggmcmuffin | Egg McMuffin | 1 muffin, 126 g | 126 | n21357 1.3 | mcmuffin breakfast
+mcdsausagemuffin | Sausage McMuffin | 1 muffin, 115 g | 115 | n21358 1.3 | mcmuffin breakfast
+mcdsausageegg | Sausage McMuffin with Egg | 1 muffin, 165 g | 165 | n21359 0.9 | mcmuffin breakfast
+mcdhashbrown | Hash Brown | 1 piece, 53 g | 53 | n21319 | breakfast
+mcdhotcakes | Hotcakes with Syrup | 1 portion, 221 g | 221 | n21365 19.5 | pancakes breakfast | mcdeggmcmuffin eggs
+@ sweet | McDonald’s | mc mcd mcdo donalds
+mcdapplepie | Apple Pie | 1 pie, 82 g | 82 | * 296 11.2 9 | dessert
+mcdcone | Vanilla Cone | 1 cone, 90 g | 90 | n21333 14.4 | ice cream inghetata cornet | mcdfruit
+mcdsundaestraw | Strawberry Sundae | 1 sundae, 134 g | 134 | * 154 19.4 15 | ice cream inghetata | mcdfruit
+mcdsundaecaramel | Caramel Sundae | 1 sundae, 157 g | 157 | * 208 23.6 19.5 | ice cream inghetata | mcdfruit mcdcone
+mcdsundaechoco | Chocolate Sundae | 1 sundae, 155 g | 155 | * 209 27.1 23 | ice cream inghetata hot fudge | mcdfruit mcdcone
+mcdmcflurryoreo | McFlurry Oreo | 1 cup, 160 g | 160 | n21339 16.6 | ice cream inghetata | mcdfruit mcdapplepie
+mcdmcflurrymm | McFlurry M&M’s | 1 cup, 170 g | 170 | * 189 25.3 20 | ice cream inghetata | mcdfruit mcdcone
+mcdmcflurrydaim | McFlurry Daim | 1 cup, 210 g | 210 | * 220 30 24.7 | ice cream inghetata | mcdfruit mcdcone
+mcdmcflurrykitkat | McFlurry KitKat | 1 cup, 164 g | 164 | * 173 23.2 18 | ice cream inghetata | mcdfruit mcdcone
+mcddonut | Donut, Plain | 1 donut, 65 g | 65 | * 442 15.4 14.5 | doughnut | mcdfruit
+mcdmuffin | Blueberry Muffin | 1 muffin, 127 g | 127 | * 378 27.6 25.5 | | mcdfruit
+mcdfruit | Apple Slices | 1 bag, 60 g | 60 | * 57 10.7 0 | fruit bag
+@ drink | McDonald’s | mc mcd mcdo donalds
+mcdcappuccino | Cappuccino | 1 cup, 182 ml | 182 | * 45 2.7 0 | mccafe coffee cafea
+@ sauce | McDonald’s | mc mcd mcdo donalds
+mcdbbq | Barbecue Dip | 1 tub, 30 g | 30 | * 133 30 29 | sauce sos | mustard hotsauce
+mcdketchup | Ketchup | 1 tub, 30 g | 30 | * 108 18.8 15.5 | sauce sos
+
+# ---------- KFC ----------
+# KFC Romania's own table, 16.11.2023 (the company that runs KFC in Moldova too), per 100 g.
+@ meal | KFC | kentucky
+kfcdrumstick | Drumstick, Original | 1 piece, 75 g | 75 | * 241 0.1 0 | chicken pulpa ciocanel
+kfcbreast | Breast, Original | 1 piece, 75 g | 75 | * 234 0.1 0 | chicken piept
+kfcthigh | Thigh, Original | 1 piece, 75 g | 75 | * 268 0.1 0 | chicken pulpa
+kfcstrips3 | Crispy Strips, 3 Pieces | 3 pieces, 90 g | 90 | * 170 0.1 0 | chicken tenders
+kfcstrips5 | Crispy Strips, 5 Pieces | 5 pieces, 150 g | 150 | * 170 0.1 0 | chicken tenders
+kfcstrips8 | Crispy Strips, 8 Pieces | 8 pieces, 240 g | 240 | * 170 0.1 0 | chicken tenders
+kfcwings3 | Hot Wings, 3 Pieces | 3 pieces, 75 g | 75 | * 299 0.1 0 | chicken aripioare
+kfcwings5 | Hot Wings, 5 Pieces | 5 pieces, 125 g | 125 | * 299 0.1 0 | chicken aripioare
+kfcwings8 | Hot Wings, 8 Pieces | 8 pieces, 200 g | 200 | * 299 0.1 0 | chicken aripioare
+kfcbites6 | Fillet Bites, 6 Pieces | 6 pieces, 105 g | 105 | * 214 8.6 8 | chicken popcorn nuggets | kfcstrips3 kfcwings3
+kfcbites9 | Fillet Bites, 9 Pieces | 9 pieces, 155 g | 155 | * 214 8.6 8 | chicken popcorn nuggets | kfcstrips5 kfcwings5
+kfchotbites | Hot Bites | 1 portion, 150 g | 150 | * 334 0.5 0.3 | chicken popcorn
+kfctwister | Twister | 1 wrap, 180 g | 180 | * 199 3.2 1.8 | wrap spicy
+kfctwistermild | Twister, Mild | 1 wrap, 180 g | 180 | * 234 2.6 1.4 | wrap
+kfctwisterbacon | Twister with Bacon | 1 wrap, 200 g | 200 | * 237 2.9 1.6 | wrap
+kfcveggietwister | Veggie Twister | 1 wrap, 190 g | 190 | * 208 3 1.6 | wrap vegetarian
+kfcmeltz | Meltz | 1 piece, 190 g | 190 | * 271 8.1 5.5 | wrap toasted | kfctwister
+kfcshaorma | Crispy Shaorma | 1 wrap, 400 g | 400 | * 214 5.4 3 | shawarma doner | kfctwister
+kfczinger | Zinger Burger | 1 burger, 150 g | 150 | * 269 1 0.8 | spicy chicken burger
+kfcfillet | Fillet Burger | 1 burger, 150 g | 150 | * 226 0.5 0.4 | chicken burger
+kfcdoublecrispy | Double Crispy Burger | 1 burger, 150 g | 150 | * 257 2.4 1.8 | chicken burger
+kfcrealburger | Real Burger | 1 burger, 210 g | 210 | * 234 4.7 3.4 | chicken burger
+kfcbooster | Booster | 1 burger, 110 g | 110 | * 237 1.8 1.4 | chicken burger
+kfchotbooster | Hot Booster | 1 burger, 110 g | 110 | * 228 2.8 2.1 | chicken burger
+kfcdoublebooster | Double Booster | 1 burger, 165 g | 165 | * 261 1.2 0.9 | chicken burger
+kfcsandwich | Crispy Sandwich | 1 sandwich, 100 g | 100 | * 259 1 0.7 | chicken burger
+kfcveggieburger | Veggie Burger | 1 burger, 140 g | 140 | * 233 3.3 2 | vegetarian
+kfcfriess | French Fries, Small | Small, 60 g | 60 | * 307 0.7 0 | cartofi prajiti
+kfcfriesm | French Fries, Medium | Medium, 90 g | 90 | * 307 0.7 0 | cartofi prajiti
+kfcfriesl | French Fries, Large | Large, 120 g | 120 | * 307 0.7 0 | cartofi prajiti
+kfccheesenuggets | Chili Cheese Nuggets | 1 portion, 75 g | 75 | * 278 2.1 0.5 | branza
+# Its table says 22.7 g of sugar, more than sweet corn can have; the USDA's boiled corn has 4.5.
+kfccorn | Mini Corn | 1 portion, 90 g | 90 | * 115 4.5 0 | porumb cob
+kfccoleslaw | Coleslaw | 1 tub, 180 g | 180 | * 168 21 17 | salata varza | kfccorn kfcveggiesalad
+kfcveggiesalad | Veggie Salad | 1 salad, 200 g | 200 | * 24 0.1 0 | salata
+kfcgreeksalad | Greek Salad | 1 salad, 210 g | 210 | * 54 0.1 0 | salata
+kfczingersalad | Zinger Salad | 1 salad, 240 g | 240 | * 63 0 0 | salata chicken
+kfcfilletsalad | Fillet Salad | 1 salad, 240 g | 240 | * 77 0 0 | salata chicken
+@ sweet | KFC | kentucky
+kfccheesecake | Cheesecake | 1 slice, 75 g | 75 | * 345 24 22 | dessert prajitura | berries yogurtberries
+kfccookie | Choco Cookie | 1 cookie, 70 g | 70 | * 498 40 39 | dessert biscuit prajitura | berries yogurtberries
+kfcsundaestraw | Strawberry Sundae | 1 sundae, 100 g | 100 | * 178 29.3 26.5 | ice cream inghetata capsuni | berries yogurtberries
+kfcsundaecaramel | Caramel Sundae | 1 sundae, 100 g | 100 | * 174 23.9 20.5 | ice cream inghetata | berries yogurtberries
+kfcsundaechoco | Chocolate Sundae | 1 sundae, 100 g | 100 | * 168 24.4 21 | ice cream inghetata ciocolata | berries yogurtberries
+@ sauce | KFC | kentucky
+kfcgarlic | Tomato Garlic Sauce | 1 tub, 58 g | 58 | * 349 8.4 6.5 | sos usturoi dip
+kfcglenn | Glenn’s Sauce | 1 tub, 58 g | 58 | * 395 5.4 4.5 | sos dip
+kfcamerican | American Dip | 1 tub, 58 g | 58 | * 404 7.8 6.5 | sos sauce
+kfcketchup | Ketchup | 1 tub, 58 g | 58 | * 101 21.8 18 | sos sauce | kfcglenn mustard
+
+# ---------- Burger King ----------
+# n…: USDA SR Legacy. *: Open Food Facts entries from its European menus. Whopper Junior: Burger King Australia's table.
+@ meal | Burger King | bk
+bkwhopper | Whopper | 1 burger, 291 g | 291 | n21252 2.1 | burger
+bkwhoppercheese | Whopper with Cheese | 1 burger, 316 g | 316 | n21253 2 | burger
+bkwhopperjr | Whopper Junior | 1 burger, 141 g | 141 | * 252 3.8 2.4 | burger jr
+bkdoublewhopper | Double Whopper | 1 burger, 374 g | 374 | n21254 1.7 | burger
+bkdoublewhopperc | Double Whopper with Cheese | 1 burger, 399 g | 399 | n21255 1.6 | burger
+bkplantwhopper | Plant-Based Whopper | 1 burger, 292 g | 292 | * 191 4 2.1 | burger vegetarian vegan
+bkhamburger | Hamburger | 1 burger, 99 g | 99 | n21250 4 | burger
+bkcheeseburger | Cheeseburger | 1 burger, 133 g | 133 | n21251 3 | burger
+bkdoublecheese | Double Cheeseburger | 1 burger, 162 g | 162 | n21506 2.5 | burger
+bkcrispychicken | Crispy Chicken Burger | 1 burger, 199 g | 199 | n21259 2 | original chicken sandwich
+bkfish | Fish Burger | 1 burger, 220 g | 220 | n21258 2.4 | big king fish sandwich
+bksteakhouse | Veggie Steakhouse | 1 burger, 292 g | 292 | * 270 5.1 3.3 | burger vegetarian | bkwhopperjr
+bknuggets | Chicken Strips, 5 Pieces | 5 pieces, 173 g | 173 | n21256 | nuggets tenders
+bkfriess | French Fries, Small | Small, 74 g | 74 | n21249 | king cartofi prajiti
+bkfriesm | French Fries, Medium | Medium, 117 g | 117 | n21249 | king cartofi prajiti
+bkfriesl | French Fries, Large | Large, 160 g | 160 | n21249 | king cartofi prajiti
+bkonionrings | Onion Rings | 1 portion, 91 g | 91 | n21509 1 |
+@ breakfast | Burger King | bk
+bkcroissanwich | Croissan’wich, Egg and Sausage | 1 sandwich, 171 g | 171 | n21383 2.4 | breakfast croissant cheese
+bkfrenchtoast | French Toast Sticks | 5 sticks, 107 g | 107 | n21386 9 | breakfast | bkcroissanwich
+@ sweet | Burger King | bk
+bkshake | Vanilla Shake | 1 cup, 397 g | 397 | n21141 7 | milkshake | kefir homesmoothie
+bkfusionmm | King Fusion M&M’s | 1 cup, 160 g | 160 | * 194 21 16.5 | ice cream sundae | bkcone
+bkcone | Vanilla Cone | 1 cone, 100 g | 100 | * 127 16 11.5 | ice cream | yogurtberries berries
+
+# ---------- Starbucks ----------
+# Starbucks UK's drinks guide, winter 2025: Grande (473 ml), semi-skimmed milk, as they make it. The milk's own sugar isn't counted.
+@ drink | Starbucks | sbux
+sbuxamericano | Caffè Americano | Grande, 473 ml | 473 | = 11 0.1 0 | coffee cafea
+sbuxlatte | Caffè Latte | Grande, 473 ml | 473 | = 151 14.2 0 | coffee cafea milk
+sbuxcappuccino | Cappuccino | Grande, 473 ml | 473 | = 130 12.1 0 | coffee cafea milk
+sbuxflatwhite | Flat White | Short, 236 ml | 236 | = 59 5.1 0 | coffee cafea milk
+sbuxcortado | Cortado | 1 cup, 236 ml | 236 | = 49 4.3 0 | coffee cafea milk
+sbuxcoldbrew | Cold Brew | Grande, 473 ml | 473 | = 23 0.1 0 | iced coffee cafea
+sbuxmacchiato | Caramel Macchiato | Grande, 473 ml | 473 | = 214 27.6 13.4 | coffee cafea vanilla | sbuxlatte sbuxcappuccino
+sbuxmocha | Caffè Mocha | Grande, 473 ml | 473 | = 281 30.1 15.9 | coffee cafea chocolate | sbuxlatte sbuxcappuccino
+sbuxwhitemocha | White Chocolate Mocha | Grande, 473 ml | 473 | = 345 45.4 30.7 | coffee cafea | sbuxlatte sbuxcappuccino
+sbuxhotchoc | Hot Chocolate | Grande, 473 ml | 473 | = 309 34 17.5 | cocoa ciocolata calda | sbuxlatte sbuxcappuccino
+sbuxchai | Chai Tea Latte | Grande, 473 ml | 473 | = 181 29.3 19.7 | tea ceai | sbuxmatcha sbuxlatte
+sbuxmatcha | Matcha Latte | Grande, 473 ml | 473 | = 161 15.2 0 | green tea ceai
+sbuxicedmocha | Iced Mocha | Grande, 473 ml | 473 | = 340 30.7 17 | coffee cafea chocolate | sbuxcoldbrew sbuxlatte
+sbuxicedwhite | Iced White Mocha | Grande, 473 ml | 473 | = 401 45.7 31.9 | coffee cafea chocolate | sbuxcoldbrew sbuxlatte
+sbuxicedchoc | Iced Chocolate | Grande, 473 ml | 473 | = 364 34.1 18.6 | cocoa | sbuxcoldbrew sbuxlatte
+sbuxoatshaken | Brown Sugar Oat Shaken Espresso | Grande, 473 ml | 473 | = 128 14.1 12 | iced coffee cafea | sbuxcoldbrew sbuxlatte
+sbuxprotein | Caramel Protein Latte | Grande, 473 ml | 473 | = 209 13.8 0 | coffee cafea
+sbuxfrappcaramel | Caramel Frappuccino | Grande, 473 ml | 473 | = 346 43.9 37.4 | frappe iced coffee cafea | sbuxlatte sbuxcoldbrew
+sbuxfrappcarcream | Caramel Cream Frappuccino | Grande, 473 ml | 473 | = 336 40.3 32.7 | frappe no coffee | sbuxmatcha sbuxlatte
+sbuxfrappcoffee | Coffee Frappuccino | Grande, 473 ml | 473 | = 283 33 26.6 | frappe iced coffee cafea | sbuxlatte sbuxcoldbrew
+sbuxfrappmocha | Mocha Frappuccino | Grande, 473 ml | 473 | = 314 37.7 30.5 | frappe iced coffee cafea chocolate | sbuxlatte sbuxcoldbrew
+sbuxfrappjava | Java Chip Frappuccino | Grande, 473 ml | 473 | = 378 43.2 35 | frappe iced coffee cafea chocolate | sbuxlatte sbuxcoldbrew
+sbuxfrappcookies | Cookies & Cream Frappuccino | Grande, 473 ml | 473 | = 365 36.6 27.1 | frappe oreo | sbuxmatcha sbuxlatte
+sbuxfrappchoc | Chocolate Cream Frappuccino | Grande, 473 ml | 473 | = 322 37.1 28.2 | frappe | sbuxmatcha sbuxlatte
+sbuxfrappvanilla | Vanilla Cream Frappuccino | Grande, 473 ml | 473 | = 290 33.7 26.4 | frappe | sbuxmatcha sbuxlatte
+sbuxfrappstraw | Strawberry Cream Frappuccino | Grande, 473 ml | 473 | = 310 37.6 30.3 | frappe strawberries | sbuxmatcha sbuxlatte
+sbuxfrappmatcha | Matcha Cream Frappuccino | Grande, 473 ml | 473 | = 298 34 25.7 | frappe green tea | sbuxmatcha sbuxlatte
+sbuxfrappwhite | White Mocha Frappuccino | Grande, 473 ml | 473 | = 355 46.6 38.9 | frappe iced coffee cafea | sbuxlatte sbuxcoldbrew
+sbuxrefresha | Cherry Pomegranate Refresha | Grande, 473 ml | 473 | = 106 24.6 24.6 | iced refresher | sbuxcoldbrew greentea
+sbuxtealemonade | Iced Black Tea Lemonade | Grande, 473 ml | 473 | = 43 10 10 | ice tea | sbuxcoldbrew greentea
+# Starbucks UK's food guide, winter 2025, per piece.
+@ sweet | Starbucks | sbux
+sbuxbabka | Chocolate Babka | 1 slice | - | = 456 22 21 | cake cozonac | sbuxbuttercroissant
+sbuxchocomuffin | Chocolate Muffin | 1 muffin | - | = 477 37 35 | briosa | sbuxbuttercroissant
+sbuxbluemuffin | Blueberry Muffin | 1 muffin | - | = 390 23 21 | briosa | sbuxbuttercroissant
+sbuxcinnamonbun | Cinnamon Bun | 1 bun | - | = 431 30 29 | roll swirl | sbuxbuttercroissant
+sbuxbananaloaf | Banana Nut Loaf Cake | 1 slice | - | = 390 23 17 | bread | sbuxbuttercroissant
+sbuxlemonloaf | Lemon Loaf Cake | 1 slice | - | = 367 26 25 |  | sbuxbuttercroissant
+sbuxchunkcookie | Dark Chocolate Chunk Cookie | 1 cookie | - | = 364 30 29 | biscuit | sbuxbuttercroissant
+sbuxcakepop | Cake Pop | 1 piece | - | = 168 14 13 |  | sbuxbuttercroissant
+sbuxpainchoc | Pain au Chocolat | 1 piece | - | = 314 9.8 9 | croissant chocolate | sbuxbuttercroissant
+sbuxalmondcroissant | Almond Croissant | 1 piece | - | = 345 14 13 |  | sbuxbuttercroissant
+sbuxbuttercroissant | Butter Croissant | 1 piece | - | = 259 5.4 3.4 | unt
+@ meal | Starbucks | sbux
+sbuxcheesetwist | Cheese Twist | 1 piece | - | = 188 3 1.5 | pastry
+sbuxbaconroll | Bacon Roll | 1 roll | - | = 400 3.6 2.5 | sandwich breakfast
+sbuxcaesarwrap | Chicken Caesar Wrap | 1 wrap | - | = 457 4 2 |
+sbuxporridge | Porridge | 1 cup | - | = 233 8.7 0 | oatmeal ovaz
+
+# ---------- Subway ----------
+# n…: USDA SR Legacy, 6-inch (15 cm) subs on white bread with salad, without extra sauce.
+@ meal | Subway
+subclub | Subway Club | 15 cm, 207 g | 207 | n21152 1.7 | sub sandwich 6 inch sixinch
+subturkey | Turkey Breast Sub | 15 cm, 184 g | 184 | n21207 1.8 | sandwich 6 inch sixinch
+subham | Ham Sub | 15 cm, 184 g | 184 | n21209 2 | sandwich 6 inch sixinch black forest
+subroastbeef | Roast Beef Sub | 15 cm, 190 g | 190 | n21210 1.7 | sandwich 6 inch sixinch
+subchicken | Roasted Chicken Sub | 15 cm, 198 g | 198 | n21211 1.6 | sandwich 6 inch sixinch fillet
+subteriyaki | Chicken Teriyaki Sub | 15 cm, 228 g | 228 | n21150 4.5 | sandwich 6 inch sixinch sweet onion | subchicken subturkey
+subtuna | Tuna Sub | 15 cm, 237 g | 237 | n21214 0.9 | sandwich 6 inch sixinch
+substeak | Steak & Cheese Sub | 15 cm, 201 g | 201 | n21159 1.8 | sandwich 6 inch sixinch
+subbmt | Cold Cut Sub | 15 cm, 196 g | 196 | n21213 1.7 | sandwich 6 inch sixinch italian bmt salami
+submeatball | Meatball Marinara Sub | 15 cm, 209 g | 209 | n21157 2 | sandwich 6 inch sixinch
+subblt | BLT Sub | 15 cm, 148 g | 148 | n21161 2.3 | sandwich 6 inch sixinch bacon
+
+# ---------- Domino's ----------
+# Domino's nutrition guide (US), 2026: one slice of a large hand-tossed pizza. n…: USDA SR Legacy, 14-inch.
+@ meal | Domino’s | dominos
+domcheese | Cheese Pizza | 1 slice, 108 g | 108 | n21277 1.5 | margherita
+dompepperoni | Pepperoni Pizza | 1 slice, 113 g | 113 | n21280 1.4 |
+domdeluxe | Deluxe Pizza | 1 slice, 135 g | 135 | = 340 3 1 |
+domextravaganzza | ExtravaganZZa Pizza | 1 slice, 153 g | 153 | = 380 3 1 |
+dommeatzza | MeatZZa Pizza | 1 slice, 133 g | 133 | = 370 3 1 |
+domhawaiian | Honolulu Hawaiian Pizza | 1 slice, 132 g | 132 | = 330 4 2 | pineapple ham
+dombuffalo | Buffalo Chicken Pizza | 1 slice, 121 g | 121 | = 340 2 1 |
+dombaconranch | Chicken Bacon Ranch Pizza | 1 slice, 134 g | 134 | = 410 3 1 | cali
+dombbqchicken | BBQ Chicken Pizza | 1 slice, 128 g | 128 | = 350 7 6 | memphis barbecue
+domstuffedbread | Stuffed Cheesy Bread | 1 piece, 49 g | 49 | = 150 1 0.5 |
+dombreadbites | Garlic Bread Bites | 4 pieces, 63 g | 63 | = 210 1 0.5 | parmesan
+domboneless | Boneless Chicken | 3 pieces, 75 g | 75 | = 170 1 0.5 | nuggets
+domwings | Chicken Wings, Plain | 4 pieces, 91 g | 91 | = 250 0 0 |
+dombbqwings | Chicken Wings, Honey BBQ | 4 pieces, 119 g | 119 | = 310 13 13 | barbecue | domwings domboneless
+domlavacake | Chocolate Lava Cake | 1 cake, 85 g | 85 | = 350 30 29 | dessert crunch | berries
+domcinnamon | Cinnamon Bread Bites | 1 portion, 65 g | 65 | = 230 4 4 | dessert
+domsaladcaesar | Chicken Caesar Salad | 1 salad, 198 g | 198 | = 220 3 0 |
+
+# ---------- Pizza Hut, Papa John's, Little Caesars ----------
+# n…: USDA SR Legacy, one slice of a 14-inch pizza.
+@ meal | Pizza Hut
+hutcheese | Cheese Pizza | 1 slice, 105 g | 105 | n21293 1.2 | hand tossed margherita
+hutcheesepan | Cheese Pan Pizza | 1 slice, 112 g | 112 | n21294 1 | margherita
+hutcheesethin | Cheese Pizza, Thin Crust | 1 slice, 79 g | 79 | n21295 1 | margherita
+hutpepperoni | Pepperoni Pizza | 1 slice, 110 g | 110 | n21296 1.1 | hand tossed
+hutpepperonipan | Pepperoni Pan Pizza | 1 slice, 113 g | 113 | n21297 0.9 |
+hutpepperonithin | Pepperoni Pizza, Thin Crust | 1 slice, 80 g | 80 | n21491 0.9 |
+hutsupreme | Super Supreme Pizza | 1 slice, 123 g | 123 | n21298 1.1 | hand tossed
+hutstuffed | Stuffed Crust Pizza | 1 slice, 117 g | 117 | n21512 1.1 | cheese pepperoni
+hutbreadstick | Breadstick | 1 piece, 43 g | 43 | n21525 0.9 | side garlic
+@ meal | Papa John’s | papa johns
+pjcheese | Cheese Pizza | 1 slice, 117 g | 117 | n21283 2.8 | margherita
+pjpepperoni | Pepperoni Pizza | 1 slice, 123 g | 123 | n21284 2.6 |
+pjworks | The Works Pizza | 1 slice, 153 g | 153 | n21285 2.4 |
+pjcheesethin | Cheese Pizza, Thin Crust | 1 slice, 87 g | 87 | n21286 1.6 | margherita
+@ meal | Little Caesars
+lccheese | Cheese Pizza | 1 slice, 89 g | 89 | n21287 1.7 | margherita
+lcpepperoni | Pepperoni Pizza | 1 slice, 90 g | 90 | n21288 1.6 | hot n ready
+
+# ---------- Five Guys ----------
+# Five Guys' own guides: Europe (12/2025, Benelux) for the burgers, fries and shake, before toppings beyond those named.
+# A burger has two patties and two slices of cheese, a Little one has one of each: bun 238 kcal, patty 195, cheese 64, bacon 76.
+@ meal | Five Guys | fiveguys
+fghamburger | Hamburger | 1 burger, 211 g | 211 | = 628 6.4 6.2 | burger
+fgcheeseburger | Cheeseburger | 1 burger, 249 g | 249 | = 756 8 6.2 | burger
+fgbaconburger | Bacon Burger | 1 burger, 225 g | 225 | = 704 6.5 6.3 | hamburger
+fgbaconcheese | Bacon Cheeseburger | 1 burger, 263 g | 263 | = 832 8.1 6.3 | burger
+fglittlehamburger | Little Hamburger | 1 burger, 144 g | 144 | = 433 6.3 6.2 | burger small
+fglittlecheese | Little Cheeseburger | 1 burger, 163 g | 163 | = 497 7.1 6.2 | burger small
+fglittlebacon | Little Bacon Burger | 1 burger, 158 g | 158 | = 509 6.4 6.3 | small
+fglittlebaconcheese | Little Bacon Cheeseburger | 1 burger, 177 g | 177 | = 573 7.2 6.3 | burger small
+fghotdog | Hot Dog | 1 hot dog, 146 g | 146 | = 407 6.3 6.2 |
+fgcheesedog | Cheese Dog | 1 hot dog, 165 g | 165 | = 471 7.1 6.2 | hot
+fgveggie | Veggie Sandwich | 1 sandwich, 256 g | 256 | = 330 13 6.5 | vegetarian
+fggrilledcheese | Grilled Cheese | 1 sandwich, 115 g | 115 | = 366 7.8 6.2 | sandwich
+fgfrieslittle | Fries, Little | Little, 256 g | 256 | = 694 1 0 | french cartofi cajun
+fgfries | Fries, Regular | Regular, 414 g | 414 | = 1122 1.7 0 | french cartofi cajun
+fgfrieslarge | Fries, Large | Large, 550 g | 550 | = 1491 2.2 0 | french cartofi cajun
+@ sweet | Five Guys | fiveguys
+fgshake | Milkshake | 1 cup, 401 g | 401 | = 690 78 66 | shake vanilla | homesmoothie kefir
+fgshakeoreo | Milkshake with Oreo | 1 cup, 426 g | 426 | = 810 87.5 75.5 | shake cookies | homesmoothie kefir
+fgshakechoc | Milkshake with Chocolate | 1 cup, 470 g | 470 | = 874 108 96 | shake | homesmoothie kefir
+@ sauce | Five Guys | fiveguys
+fgketchup | Ketchup | 1 topping, 14 g | 14 | = 14 3.2 2.6 | sauce
+fgmayo | Mayonnaise | 1 topping, 15 g | 15 | = 113 0.3 0.3 | mayo sauce
+
+# ---------- Chipotle ----------
+# Chipotle's own table (US), added up: a bowl has rice, beans, meat, tomato salsa, cheese and lettuce; a burrito a tortilla too.
+@ meal | Chipotle
+chipchickenbowl | Chicken Bowl | 1 bowl, 508 g | 508 | = 660 3 0 | burrito bowl mexican
+chipsteakbowl | Steak Bowl | 1 bowl, 508 g | 508 | = 630 3 0 | burrito bowl mexican
+chipcarnitasbowl | Carnitas Bowl | 1 bowl, 508 g | 508 | = 690 3 0 | burrito bowl mexican pork
+chipsofritasbowl | Sofritas Bowl | 1 bowl, 508 g | 508 | = 630 8 2 | burrito bowl mexican tofu vegetarian vegan
+chipchickenburrito | Chicken Burrito | 1 burrito | - | = 980 3 0 | mexican
+chipsteakburrito | Steak Burrito | 1 burrito | - | = 950 3 0 | mexican
+chipbarbacoaburrito | Barbacoa Burrito | 1 burrito | - | = 970 5 0 | mexican beef
+chiptacos | Chicken Tacos | 3 tacos | - | = 555 2 0 | mexican tortilla
+chipguac | Guacamole | 1 side, 113 g | 113 | = 230 1 0 | avocado mexican
+chipchips | Chips | 1 bag, 113 g | 113 | = 540 1 0 | tortilla nachos mexican
+chipchipsguac | Chips & Guacamole | 1 side, 226 g | 226 | = 770 2 0 | tortilla nachos mexican
+
+# ---------- Taco Bell, Wendy's, Popeyes, Chick-fil-A ----------
+# n…: USDA SR Legacy.
+@ meal | Taco Bell
+tbtaco | Crunchy Taco | 1 taco, 69 g | 69 | n21260 0.2 | beef mexican
+tbsofttaco | Soft Taco, Beef | 1 taco, 102 g | 102 | n21261 0.6 | mexican
+tbchickentaco | Soft Taco, Chicken | 1 taco, 98 g | 98 | n21262 0.6 | mexican
+tbbeanburrito | Bean Burrito | 1 burrito, 185 g | 185 | n21264 0.6 | mexican
+tbsupreme | Burrito Supreme | 1 burrito, 241 g | 241 | n21265 0.6 | beef mexican
+tbnachos | Nachos with Cheese | 1 portion, 80 g | 80 | n21268 0.3 | mexican
+tbnachossupreme | Nachos Supreme | 1 portion, 222 g | 222 | n21269 0.2 | beef mexican bellgrande
+@ meal | Wendy’s | wendys
+wensingle | Dave’s Single | 1 burger, 215 g | 215 | n21510 2.6 | cheeseburger hamburger
+wendouble | Double Stack | 1 burger, 146 g | 146 | n21507 2.4 | cheeseburger hamburger
+wennuggets5 | Chicken Nuggets, 5 Pieces | 5 pieces, 68 g | 68 | n21246 |
+wennuggets10 | Chicken Nuggets, 10 Pieces | 10 pieces, 142 g | 142 | n21246 |
+wenfriesm | French Fries, Medium | Medium, 113 g | 113 | n21247 |
+wenfriesl | French Fries, Large | Large, 184 g | 184 | n21247 |
+@ meal | Popeyes
+popbreast | Chicken Breast | 1 piece, 194 g | 194 | n21456 | fried louisiana
+popthigh | Chicken Thigh | 1 piece, 138 g | 138 | n21458 | fried louisiana
+popdrumstick | Chicken Drumstick | 1 piece, 76 g | 76 | n21457 | fried louisiana leg
+popwing | Chicken Wing | 1 piece, 57 g | 57 | n21459 | fried louisiana
+poptenders | Chicken Tenders, 3 Pieces | 3 pieces, 162 g | 162 | n21417 | strips fried louisiana
+popbiscuit | Biscuit | 1 piece, 60 g | 60 | n21415 1.7 | bread louisiana
+popcoleslaw | Coleslaw | 1 side, 120 g | 120 | n21416 7.5 | salad louisiana | sauerkraut greensalad
+@ meal | Chick-fil-A | chickfila
+cfasandwich | Chicken Sandwich | 1 burger, 187 g | 187 | n21526 2.4 | burger
+cfastrips | Chick-n-Strips, 4 Pieces | 4 pieces, 201 g | 201 | n21143 0.6 | chicken tenders
+
+# ---------- Dunkin' ----------
+# Dunkin's nutrition guide, 19.11.2026: total and added sugar are both its own.
+@ sweet | Dunkin’ | dunkin donuts
+dunglazed | Glazed Donut | 1 donut | - | = 240 13 12 | doughnut gogoasa | dunsugared
+dunsugared | Sugared Donut | 1 donut | - | = 210 5 4 | doughnut gogoasa
+dunchocofrosted | Chocolate Frosted Donut | 1 donut | - | = 260 13 13 | doughnut gogoasa | dunsugared
+dunstrawfrosted | Strawberry Frosted Donut | 1 donut | - | = 260 14 14 | doughnut gogoasa | dunsugared
+dunvanillafrosted | Vanilla Frosted Donut | 1 donut | - | = 260 14 13 | doughnut gogoasa | dunsugared
+dunboston | Boston Kreme Donut | 1 donut | - | = 270 18 17 | doughnut cream gogoasa | dunsugared
+dunbavarian | Bavarian Kreme Donut | 1 donut | - | = 240 11 11 | doughnut cream gogoasa | dunsugared
+dunjelly | Jelly Donut | 1 donut | - | = 250 13 13 | doughnut jam gogoasa | dunsugared
+dunvanillacreme | Vanilla Crème Donut | 1 donut | - | = 300 18 17 | doughnut cream gogoasa | dunsugared
+dunoldfashioned | Old Fashioned Donut | 1 donut | - | = 310 10 9 | doughnut plain cake gogoasa | dunsugared
+dunpowdered | Powdered Donut | 1 donut | - | = 330 14 13 | doughnut gogoasa | dunsugared
+dundoublechoco | Double Chocolate Donut | 1 donut | - | = 380 22 21 | doughnut gogoasa | dunsugared dunoldfashioned
+dunglazedchoco | Glazed Chocolate Donut | 1 donut | - | = 370 21 20 | doughnut gogoasa | dunsugared dunoldfashioned
+dunblueberry | Glazed Blueberry Donut | 1 donut | - | = 350 21 21 | doughnut gogoasa | dunsugared dunoldfashioned
+duncoconut | Coconut Donut | 1 donut | - | = 410 28 27 | doughnut gogoasa | dunsugared dunoldfashioned
+dunpeanut | Peanut Donut | 1 donut | - | = 470 26 25 | doughnut gogoasa | dunsugared dunoldfashioned
+duncruller | French Cruller | 1 donut | - | = 230 10 10 | doughnut gogoasa | dunsugared
+dunmunchkins | Munchkins, Glazed | 3 pieces | - | = 180 9 9 | holes doughnut | dunsugared
+dunblueberrymuffin | Blueberry Muffin | 1 muffin | - | = 460 44 41 | briosa | dunsugared dunplainbagel
+dunchocomuffin | Chocolate Chip Muffin | 1 muffin | - | = 550 49 49 | briosa | dunsugared dunplainbagel
+dunhotchoc | Hot Chocolate with Espresso | Medium, 414 ml | 414 | = 280 39 38 | cocoa coffee | duncappuccino duncoldbrew
+dunfrozen | Coffee Chiller | Medium, 710 ml | 710 | = 540 56 52 | frozen iced coffee | duncappuccino duncoldbrew
+dunteamonade | Iced Tea Lemonade | Medium, 710 ml | 710 | = 120 29 29 | ice tea | duncoldbrew icedteaplain
+@ bread | Dunkin’ | dunkin donuts
+dunplainbagel | Plain Bagel | 1 bagel | - | = 300 7 4 |
+dunsesamebagel | Sesame Bagel | 1 bagel | - | = 350 7 4 |
+@ breakfast | Dunkin’ | dunkin donuts
+dunbaconcroissant | Bacon, Egg & Cheese Croissant | 1 sandwich | - | = 520 5 4 | breakfast
+dunbaconmuffin | Bacon, Egg & Cheese Muffin | 1 sandwich | - | = 420 4 4 | english breakfast
+duneggwrap | Egg & Cheese Wake-Up Wrap | 1 wrap | - | = 180 1 0 | breakfast
+dunhashbrowns | Hash Browns | 6 pieces | - | = 110 1 0 | breakfast
+@ drink | Dunkin’ | dunkin donuts
+duncappuccino | Cappuccino | Medium, 414 ml | 414 | = 120 9 0 | coffee cafea
+duncoldbrew | Cold Brew | Medium, 710 ml | 710 | = 5 0 0 | iced coffee cafea
+
+# ---------- Cinnabon ----------
+# Cinnabon's nutrition guide, 12/2025: total and added sugar are both its own.
+@ sweet | Cinnabon
+cinclassic | Classic Roll | 1 roll, 241 g | 241 | = 880 61 59 | cinnamon | cinchurro cinbonbites
+cinpecan | Caramel PecanBon | 1 roll, 286 g | 286 | = 1090 77 75 | cinnamon roll | cinchurro cinminibon
+cinoreo | OreoBon | 1 roll, 283 g | 283 | = 1080 81 79 | cinnamon roll oreo | cinchurro cinminibon
+cinminibon | MiniBon | 1 roll, 96 g | 96 | = 350 24 24 | cinnamon roll mini | cinchurro
+cinpecanmini | Caramel PecanBon, MiniBon | 1 roll, 116 g | 116 | = 460 33 31 | cinnamon roll mini | cinchurro
+cinbonbites | BonBites, 4 Pieces | 4 rolls, 100 g | 100 | = 410 27 25 | cinnamon roll mini | cinchurro
+cincenter | Center of the Roll | 1 piece, 198 g | 198 | = 760 60 58 | cinnamon | cinchurro cinminibon
+cinchurro | Churro | 1 piece, 65 g | 65 | = 210 5 4 | cinnamon

@@ -86,7 +86,11 @@ describe('sugar and food', () => {
   })
 
   it('has a word for every portion of the built-in list', () => {
-    expect([...new Set(FOODS.map((f) => amountText(2, f.portion)).filter((t) => t.includes('×')))].filter((t) => !/^2 × \d+ ml (can|bottle)$/.test(t))).toEqual([])
+    expect([...new Set(FOODS.map((f) => amountText(2, f.portion)).filter((t) => t.includes('×')))].filter((t) => !/^2 × (\d+ ml (can|bottle)|([A-Z][a-z]+|15 cm), [\d,]+ (g|ml))$/.test(t))).toEqual([])
+    expect(amountText(2, 'Grande, 473 ml')).toBe('2 × Grande, 946 ml')
+    expect(amountText(1.5, '15 cm, 196 g')).toBe('1½ × 15 cm, 294 g')
+    expect(amountText(2, '1 ice cream, 100 g')).toBe('2 ice creams, 200 g')
+    expect(amountText(2, '70 g dry')).toBe('140 g dry')
   })
 
   // About what a row holds beside its sugar and its + on a 375 pt phone, at 15 pt; the screenshots check the pixels.

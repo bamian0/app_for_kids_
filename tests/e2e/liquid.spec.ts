@@ -126,7 +126,7 @@ test('going back, the page under it takes a tap before the last of the old one h
   await expect.poll(() => pages.nth(1).evaluate((el) => el.style.transform)).toBe('')
   await pages.nth(1).locator('.ui-bar__back').tap()
   const there = await page.waitForFunction(() => {
-    const [under, ...over] = document.querySelectorAll<HTMLElement>('.ui-nav__page')
+    const [under, ...over] = Array.from(document.querySelectorAll<HTMLElement>('.ui-nav__page'))
     return !under.inert && { left: over.length, shut: over.every((el) => el.inert) }
   })
   await touch.down(bell.x, bell.y)

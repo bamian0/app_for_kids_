@@ -6,18 +6,17 @@
 // (SPEC §10.3, §10.5): a reason typed in place, a confirm that says how many undos are left, then a toast.
 // A weekly task without steps can tick itself from Health (SPEC §13.8), a setting of its title and yours alone.
 import { useRef, useState } from 'react'
-import { flushSync } from 'react-dom'
 import { AnimatePresence, motion } from 'motion/react'
 import { addMonthlyTaskAfterLock, addTaskAfterLock, crossOutTask, moveHealthLink, saveHealthLink, setTaskRevenue, undoCrossOut, useAuth, useCurrency, useEarnings, useHealthLinks, useMonthly, useWeek } from '../../data/api.ts'
 import type { Live } from '../../data/api.ts'
 import { CANCEL_WHY_MAX, cancelOptions, isCancelled, whyIsBlank, whyProblem, whyProblemText } from '../../domain/cancel.ts'
 import { linkId } from '../../domain/health.ts'
-import { MAX_SUBTASKS, newTaskId } from '../../domain/ids.ts'
+import { newTaskId } from '../../domain/ids.ts'
 import { earningId } from '../../domain/money.ts'
 import { boundsFor } from '../../domain/schedule.ts'
 import { addedAfterLock, isTaskDone } from '../../domain/scoring.ts'
 import { monthlyBounds } from '../../domain/time.ts'
-import type { CurrencyCode, Earning, MonthId, Period, Space, Subtask, Task, Week, WeekId } from '../../domain/types.ts'
+import type { CurrencyCode, Earning, MonthId, Period, Space, Task, Week, WeekId } from '../../domain/types.ts'
 import { Button, EmptyState, GlassButton, Icon, Row, Screen, Section, TextFieldRow, cx, haptic, transitionFor, useAlert, useToast } from '../../ui/index.ts'
 import { CheckDot, CrossedOutGlyph, ErrorText, TaskBadge } from './Bits.tsx'
 import { crossOutConfirm, crossOutFooter, crossOutGate, crossedOutFooter, crossedOutLine, quoted, undoConfirm } from './cancel.ts'
@@ -26,7 +25,7 @@ import { useNow } from './clock.ts'
 import { monthName } from './format.ts'
 import { addedLabel, monthDayIn, weekdayIn } from './marks.ts'
 import { MoneyField } from './MoneyField.tsx'
-import { SwipeToDelete } from './SwipeToDelete.tsx'
+import { StepsSection, useSteps } from './StepsEditor.tsx'
 import { TaskTitleInput } from './TaskTitleInput.tsx'
 import { deadlineText } from './zone.ts'
 import { LinkSection } from '../health/links.tsx'
@@ -174,8 +173,8 @@ function TaskSheetBody({ space, period, doc, stored: storedTasks, mode, close, o
   const editable = mode.kind !== 'locked'
 
   const [title, setTitle] = useState(task?.title ?? '')
-  const [steps, setSteps] = useState<Subtask[]>(task?.subtasks ?? [])
-  const [focused, setFocused] = useState<string | null>(null)
+  const draft = useSteps(task?.subtasks ?? [])
+  const { steps, clean: cleanSteps } = draft
   const [revenueDraft, setRevenueDraft] = useState<Revenue | null>(null)
   const [focusAmount, setFocusAmount] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -186,7 +185,6 @@ function TaskSheetBody({ space, period, doc, stored: storedTasks, mode, close, o
   const [whyError, setWhyError] = useState<string | null>(null)
   // Made once, so trying again after an error can't add the task twice.
   const [addId] = useState(newTaskId)
-  const stepRefs = useRef(new Map<string, HTMLTextAreaElement>())
   const titleRef = useRef<HTMLTextAreaElement>(null)
 
   // An existing task's revenue is known once the earnings have loaded (or failed to: then it starts off).
@@ -198,7 +196,6 @@ function TaskSheetBody({ space, period, doc, stored: storedTasks, mode, close, o
   const revenueChanged =
     revenueDraft !== null && storedRevenue !== null && (revenueDraft.on !== storedRevenue.on || (revenueDraft.on && revenueDraft.amount !== storedRevenue.amount))
 
-  const cleanSteps = () => steps.map((s) => ({ id: s.id, title: s.title.trim() })).filter((s) => s.title !== '')
   const stepsChanged = JSON.stringify(cleanSteps()) !== JSON.stringify(task?.subtasks ?? [])
 
   // The task's link to Health belongs to its title: a new task with last week's title starts with last week's link.
@@ -327,20 +324,6 @@ function TaskSheetBody({ space, period, doc, stored: storedTasks, mode, close, o
     close()
   }
 
-  // Rendered at once, so the new field can take focus inside the tap and iOS raises the keyboard.
-  const addStep = (after?: string) => {
-    if (steps.length >= MAX_SUBTASKS) return
-    const step = { id: newTaskId(), title: '' }
-    flushSync(() =>
-      setSteps((list) => {
-        const at = after ? list.findIndex((s) => s.id === after) + 1 : list.length
-        return [...list.slice(0, at), step, ...list.slice(at)]
-      }),
-    )
-    stepRefs.current.get(step.id)?.focus()
-  }
-  const removeStep = (id: string) => setSteps((list) => list.filter((s) => s.id !== id))
-
   // The cross-out section shows while it can act, and on a crossed-out task always (its state, and why it's final).
   const crossSection = offerCrossOut || crossed
   // A locked task with steps can never tick itself; while editing, the switch says why.
@@ -407,11 +390,8 @@ function TaskSheetBody({ space, period, doc, stored: storedTasks, mode, close, o
               autoFocus={mode.kind !== 'edit'}
               enterKeyHint={steps.length > 0 || mode.kind === 'new' ? 'next' : 'done'}
               onEnter={() => {
-                const first = steps[0]
-                if (first) stepRefs.current.get(first.id)?.focus()
                 // Opened from Add Task with Steps: Return starts the first step, like Reminders.
-                else if (mode.kind === 'new' && title.trim()) addStep()
-                else titleRef.current?.blur()
+                if (!draft.enter(mode.kind === 'new' && title.trim() !== '')) titleRef.current?.blur()
               }}
             />
           </div>
@@ -430,69 +410,7 @@ function TaskSheetBody({ space, period, doc, stored: storedTasks, mode, close, o
       </Section>
 
       {editable ? (
-        <Section
-          header="Steps"
-          headerAccessory={steps.length > 0 ? <span className="s-count t-tabular">{`${steps.length} of ${MAX_SUBTASKS}`}</span> : undefined}
-          footer="Friends review the task as a whole. It’s done once every step is ticked."
-        >
-          {steps.map((step, i) => (
-            <SwipeToDelete key={step.id} onDelete={() => removeStep(step.id)}>
-              <div className="tk-edit-step">
-                <span className="tk-edit-step__lead" aria-hidden>
-                  <span className="tk-step__bullet" />
-                </span>
-                <span className="s-task__main">
-                  <TaskTitleInput
-                    inputRef={(el) => {
-                      if (el) stepRefs.current.set(step.id, el)
-                      else stepRefs.current.delete(step.id)
-                    }}
-                    value={step.title}
-                    placeholder="Step"
-                    aria-label={`Step ${i + 1}`}
-                    enterKeyHint={steps.length < MAX_SUBTASKS ? 'next' : 'done'}
-                    onChange={(v) => setSteps((list) => list.map((s) => (s.id === step.id ? { ...s, title: v } : s)))}
-                    onFocus={() => setFocused(step.id)}
-                    onBlur={() => {
-                      setFocused((f) => (f === step.id ? null : f))
-                      // An emptied step goes, like an emptied task in the list.
-                      setSteps((list) => list.filter((s) => s.id !== step.id || s.title.trim() !== ''))
-                    }}
-                    onEnter={() => {
-                      // Return adds the next step, like Reminders; on an empty or the last possible step it just closes the keyboard.
-                      if (step.title.trim() && steps.length < MAX_SUBTASKS) addStep(step.id)
-                      else stepRefs.current.get(step.id)?.blur()
-                    }}
-                  />
-                  {focused === step.id && (
-                    <button
-                      type="button"
-                      className="s-task__delete"
-                      aria-label={`Delete ${step.title || 'step'}`}
-                      onPointerDown={(e) => e.preventDefault()}
-                      onMouseDown={(e) => e.preventDefault()}
-                      onClick={() => removeStep(step.id)}
-                    >
-                      <Icon name="xmarkCircleFill" size={20} />
-                    </button>
-                  )}
-                </span>
-              </div>
-            </SwipeToDelete>
-          ))}
-          {steps.length < MAX_SUBTASKS && (
-            <Row
-              leading={
-                <span className="tk-action-icon" aria-hidden>
-                  <Icon name="plus" size={20} weight={2.2} />
-                </span>
-              }
-              title="Add Step"
-              action
-              onPress={() => addStep()}
-            />
-          )}
-        </Section>
+        <StepsSection draft={draft} />
       ) : (
         task?.subtasks &&
         task.subtasks.length > 0 && (

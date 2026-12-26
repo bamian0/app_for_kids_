@@ -73,6 +73,8 @@ export interface StatusContext {
   monthlyDue?: boolean
   /** A friend asks you to pause a week and your OK is needed: "Lena asks to pause next week" (SPEC §9.3). */
   pauseAsk?: string | null
+  /** Friends' tasks waiting on your lists: "New task from Ben" (SPEC §14.6). */
+  offers?: string | null
   /** Next week is paused: it replaces the weekend's nudge to plan it. */
   nextPaused?: boolean
   /** You judge next week (the space's choice): nothing to plan on the weekend. */
@@ -86,8 +88,8 @@ export interface StatusContext {
 /**
  * The one line that tells a member what matters in a space right now (SPEC §9.3 priorities): a review due (in a
  * paused week, the monthly lists' part) > a friend asking you to pause > an urgent plan for a week that isn't
- * paused > "Paused this week" > the verdict or the schedule notice > the usual line. A paused week never shows its
- * own plan, lock, "Nothing planned" or 0% lines.
+ * paused > friends' tasks waiting for you > "Paused this week" > the verdict or the schedule notice > the usual line. A
+ * paused week never shows its own plan, lock, "Nothing planned" or 0% lines.
  */
 export function spaceStatus(result: WeekResult, bounds: WeekBounds, uid: UID, nowMs: number, ctx: StatusContext): StatusLine {
   const me = result.members[uid]
@@ -96,7 +98,9 @@ export function spaceStatus(result: WeekResult, bounds: WeekBounds, uid: UID, no
   if (weeklyDue || (ctx.monthlyDue && result.phase === 'review')) return { text: `Review due in ${formatCountdown(bounds.deadlineAt - nowMs)}`, icon: 'clock', tone: 'urgent' }
   if (ctx.pauseAsk) return { text: ctx.pauseAsk, icon: 'pause', tone: 'urgent' }
   const usual = usualLine(result, bounds, uid, nowMs, ctx)
-  if (usual.tone === 'urgent' || usual === PAUSED) return usual
+  if (usual.tone === 'urgent') return usual
+  if (ctx.offers) return { text: ctx.offers, icon: 'plusCircle', tone: 'default' }
+  if (usual === PAUSED) return usual
   if (ctx.verdict) return ctx.verdict
   if (ctx.notice) return { text: ctx.notice, icon: 'clock', tone: 'default' }
   return usual

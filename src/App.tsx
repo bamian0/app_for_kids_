@@ -2,7 +2,7 @@
 // and crossfades between them. Everything else is navigation stacks and sheets from the design system.
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { useAuth, useFriendships, useProfiles, useSharedGoals, useShowcaseSync } from './data/api.ts'
+import { useAuth, useFriendships, useMySpaces, useProfiles, useSharedGoals, useShowcaseSync, useWaitingOffers } from './data/api.ts'
 import { friendsBadge } from './domain/friends.ts'
 import { isConfigured } from './firebase/config.ts'
 import { isIOS, isStandalone } from './push/index.ts'
@@ -97,19 +97,22 @@ function SignedIn({ intro, onIntroDone }: { intro: boolean; onIntroDone: () => v
   // Keeps the showcase's money copies in step with your money (SPEC §11.8): once, for the whole signed-in app.
   useShowcaseSync()
   const badge = useFriendsBadge()
+  const spaces = useMySpaces().data
+  // Friends' tasks waiting for you to accept them (SPEC §14.6).
+  const waiting = useWaitingOffers(spaces ?? [])
   const select = useCallback((id: TabId) => {
     setTab(id)
     writeLocal(TAB_KEY, id)
   }, [])
   const tabs = useMemo<Tab<TabId>[]>(
     () => [
-      { id: 'spaces', title: 'Spaces', icon: 'squareStack', root: <SpacesScreen /> },
+      { id: 'spaces', title: 'Spaces', icon: 'squareStack', root: <SpacesScreen />, badge: waiting },
       { id: 'overview', title: 'Overview', icon: 'chartBar', root: <OverviewScreen /> },
       { id: 'health', title: 'Health', icon: 'heart', root: <HealthScreen /> },
       { id: 'goals', title: 'Goals', icon: 'target', root: <GoalsScreen /> },
       { id: 'friends', title: 'Friends', icon: 'person2', root: <FriendsScreen />, badge },
     ],
-    [badge],
+    [badge, waiting],
   )
   return (
     <>

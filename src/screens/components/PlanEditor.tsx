@@ -2,15 +2,20 @@
 // Edits autosave; the list on screen stays local while you type so the server echo never moves the cursor.
 // Steps and revenue are edited in the task sheet, which hands the task back here: one writer.
 // The same editor plans a monthly list (SPEC §9.5): saved with saveMonthlyPlan, and without revenue.
+// Friends' tasks waiting on a week's list come first (SPEC §14.6); accepting one puts it on the list through the same
+// edit, and the save that takes it in deletes its offer.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { saveMonthlyPlan, savePlan } from '../../data/api.ts'
 import { newTaskId } from '../../domain/ids.ts'
-import type { CurrencyCode, Earning, Period, Space, Task, WeekId } from '../../domain/types.ts'
-import { CheckCircle, Icon, Row, Shimmer, cx, useSheet, useToast } from '../../ui/index.ts'
+import { offeredBy, offeredTask } from '../../domain/offers.ts'
+import type { CurrencyCode, Earning, Offer, Period, Space, Task, UID, WeekId } from '../../domain/types.ts'
+import { CheckCircle, Icon, Row, Shimmer, cx, haptic, useSheet, useToast } from '../../ui/index.ts'
 import { useLinkMove } from '../health/links.tsx'
 import type { LinkMark } from '../health/links.tsx'
 import { AmountBadge, StepList, StepRing, TaskBadge } from './Bits.tsx'
 import { stepCount } from './marks.ts'
+import { FromBadge, OfferRows, WaitingTask } from './Offers.tsx'
+import type { Profiles } from './people.ts'
 import { SwipeToDelete } from './SwipeToDelete.tsx'
 import { periodFrom, TaskSheet } from './TaskSheet.tsx'
 import { TaskTitleInput } from './TaskTitleInput.tsx'
@@ -19,12 +24,15 @@ import '../tasks.css'
 export const MAX_TASKS = 25
 const SAVE_DELAY = 700
 
-/** Saves a whole list to its week or monthly list. */
-function saveList(space: Space, period: Period, tasks: Task[]): Promise<void> {
-  return period.kind === 'month' ? saveMonthlyPlan(space, period.id, tasks) : savePlan(space, period.id, tasks)
+const NO_OFFERS: Offer[] = []
+
+/** Saves a whole list to its week or monthly list. `waiting`: the offers on it; the ones it takes in go with the save. */
+function saveList(space: Space, period: Period, tasks: Task[], waiting: Offer[]): Promise<void> {
+  if (period.kind === 'month') return saveMonthlyPlan(space, period.id, tasks)
+  return savePlan(space, period.id, tasks, waiting.filter((offer) => tasks.some((t) => t.id === offer.task)))
 }
 
-function usePlanDraft(space: Space, period: Period, server: Task[]) {
+function usePlanDraft(space: Space, period: Period, server: Task[], waiting: Offer[]) {
   const toast = useToast()
   const [local, setLocal] = useState<Task[] | null>(null)
   const tasks = local ?? server
@@ -33,14 +41,14 @@ function usePlanDraft(space: Space, period: Period, server: Task[]) {
   const version = useRef(0)
   const timer = useRef<number | undefined>(undefined)
   const editing = useRef(false)
-  const target = useRef({ space, period })
-  target.current = { space, period }
+  const target = useRef({ space, period, waiting })
+  target.current = { space, period, waiting }
 
   const save = useCallback(
     async (next: Task[], v: number) => {
       timer.current = undefined
       try {
-        await saveList(target.current.space, target.current.period, next)
+        await saveList(target.current.space, target.current.period, next, target.current.waiting)
       } catch (e) {
         if (v === version.current) setLocal(null)
         toast({ title: 'Couldn’t save your list', message: e instanceof Error ? e.message : undefined, tone: 'error' })
@@ -80,7 +88,7 @@ function usePlanDraft(space: Space, period: Period, server: Task[]) {
       if (timer.current === undefined && !title) return
       window.clearTimeout(timer.current)
       const list = title && latest.current.length < MAX_TASKS ? [...latest.current, { id: newTaskId(), title }] : latest.current
-      saveList(target.current.space, target.current.period, list).catch(() => {})
+      saveList(target.current.space, target.current.period, list, target.current.waiting).catch(() => {})
     },
     [],
   )
@@ -107,15 +115,22 @@ export interface PlanEditorProps {
   currency?: CurrencyCode
   /** How far your tasks that tick themselves are, by task id. */
   health?: Record<string, LinkMark>
+  /** Friends' tasks waiting on this week's list, oldest first. */
+  offers?: Offer[]
+  /** Who they and the accepted ones came from. */
+  profiles?: Profiles
+  me?: UID
 }
 
 const NO_EARNINGS: Record<string, Earning> = {}
+const NO_PROFILES: Profiles = {}
 
-export function PlanEditor({ space, weekId, period: periodProp, tasks: server, done, canCheck, onToggleDone, shimmer, earnings: earningsProp, currency = 'USD', health }: PlanEditorProps) {
+export function PlanEditor({ space, weekId, period: periodProp, tasks: server, done, canCheck, onToggleDone, shimmer, earnings: earningsProp, currency = 'USD', health, offers = NO_OFFERS, profiles = NO_PROFILES, me = '' }: PlanEditorProps) {
   const period = periodFrom(periodProp, weekId)
   const earnings = period.kind === 'week' ? (earningsProp ?? NO_EARNINGS) : NO_EARNINGS
-  const { tasks, latest, edit, setEditing, pendingNew } = usePlanDraft(space, period, server)
+  const { tasks, latest, edit, setEditing, pendingNew } = usePlanDraft(space, period, server, offers)
   const sheet = useSheet()
+  const toast = useToast()
   const [adding, setAdding] = useState('')
   pendingNew.current = adding
   const [focused, setFocused] = useState<string | null>(null)
@@ -150,6 +165,17 @@ export function PlanEditor({ space, weekId, period: periodProp, tasks: server, d
       return list.length >= MAX_TASKS ? list : [...list, task]
     }, 0)
 
+  const accept = (offer: Offer) => {
+    if (latest.current.length >= MAX_TASKS) {
+      toast({ title: 'Your list is full', message: `Delete a task first: ${MAX_TASKS} is the most it holds.`, tone: 'error' })
+      return
+    }
+    haptic()
+    edit((list) => (list.some((t) => t.id === offer.task) ? list : [...list, offeredTask(offer)]), 0)
+  }
+  // Accepted here already, and its offer about to go.
+  const waiting = offers.filter((offer) => !tasks.some((t) => t.id === offer.task))
+
   const openSheet = (id: string | null) => {
     // Commit the title being typed first (its blur saves it), so the sheet starts from what's on screen.
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
@@ -172,11 +198,17 @@ export function PlanEditor({ space, weekId, period: periodProp, tasks: server, d
 
   return (
     <>
+      <OfferRows>
+        {waiting.map((offer) => (
+          <WaitingTask key={offer.task} space={space} offer={offer} profiles={profiles} onAccept={accept} />
+        ))}
+      </OfferRows>
       {tasks.map((task, i) => {
         const steps = (task.subtasks ?? []).map((step) => ({ id: step.id, title: step.title, done: done[step.id] === true }))
         const ticked = steps.filter((step) => step.done).length
         const earning = earnings[task.id]
         const link = health?.[task.id]
+        const from = offeredBy(task.id) !== null
         return (
           <SwipeToDelete key={task.id} onDelete={() => remove(task.id)}>
             <Shimmer trigger={shimmer?.id === task.id ? shimmer.stamp : undefined}>
@@ -215,8 +247,9 @@ export function PlanEditor({ space, weekId, period: periodProp, tasks: server, d
                         onEnter={() => newRef.current?.focus()}
                         enterKeyHint="next"
                       />
-                      {(earning || link) && (
+                      {(earning || link || from) && (
                         <span className="tk-meta">
+                          {from && <FromBadge taskId={task.id} profiles={profiles} me={me} />}
                           {link && (
                             <TaskBadge icon="heart" strong={link.reached}>
                               {link.text}

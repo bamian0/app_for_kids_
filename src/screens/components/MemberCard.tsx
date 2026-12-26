@@ -2,6 +2,7 @@
 // the marks each friend gave and the week score. Batch 2.5 (SPEC §10.5): a crossed-out task shows struck through
 // with its reason and when, can't be ticked, and once revealed shows friends' vote (Skipped or Not done).
 import type { ReactNode } from 'react'
+import { offeredBy } from '../../domain/offers.ts'
 import { addedAfterLock } from '../../domain/scoring.ts'
 import type { MemberWeekResult, TaskResult } from '../../domain/scoring.ts'
 import type { WeekPhase } from '../../domain/time.ts'
@@ -13,6 +14,7 @@ import { SKIPPED_PERIOD, crossedOut, crossedOutBadge, crossedOutResult, doneLine
 import type { ListKind } from './cancel.ts'
 import { addedLabel, stepCount, summarizeMarks } from './marks.ts'
 import type { LinkMark } from '../health/links.tsx'
+import { FromBadge } from './Offers.tsx'
 import { firstName, listNames, nameOf, personOf, shortName } from './people.ts'
 import type { Profiles } from './people.ts'
 import '../tasks.css'
@@ -46,6 +48,10 @@ export interface MemberCardProps {
   onOpenTask?: (taskId: string) => void
   /** Your own card while tasks can still be added (after the lock, until reviews open). */
   onAddTask?: () => void
+  /** Friends' tasks waiting on this list (SPEC §14.6): before your own tasks, after a friend's. */
+  waiting?: ReactNode
+  /** A friend's card: the row that adds a task for them. */
+  addFor?: ReactNode
   footer?: ReactNode
   /** The week is paused (SPEC §9.3): the list is just for them, so no score ring, no review lines, no misses. */
   paused?: boolean
@@ -75,6 +81,8 @@ export function MemberCard({
   health,
   onOpenTask,
   onAddTask,
+  waiting,
+  addFor,
   footer,
   paused = false,
   penaltyFree = false,
@@ -184,15 +192,17 @@ export function MemberCard({
     )
   }
 
-  /** "Crossed out Wed", "Added Wed" and your amount, when they apply. */
+  /** "From Ben", "Crossed out Wed", "Added Wed" and your amount, when they apply. */
   function badgesOf(task: TaskResult): ReactNode {
     const earning = isMe ? earnings?.[task.taskId] : undefined
     const added = task.addedAt !== undefined && addedAfterLock(task, lockAt)
     const cancel = crossedOut(task) ? task.cancel : undefined
     const link = isMe ? health?.[task.taskId] : undefined
-    if (!added && !earning && !cancel && !link) return undefined
+    const from = offeredBy(task.taskId) !== null
+    if (!from && !added && !earning && !cancel && !link) return undefined
     return (
       <>
+        {from && <FromBadge taskId={task.taskId} profiles={profiles} me={me} />}
         {cancel && <TaskBadge>{crossedOutBadge(cancel.at, timezone, kind)}</TaskBadge>}
         {added && <TaskBadge>{addedLabel(task.addedAt as number, timezone, kind)}</TaskBadge>}
         {link && (
@@ -245,7 +255,10 @@ export function MemberCard({
         accessory={score}
       />
       {/* An empty list is said once, in the subtitle ("No tasks yet", "Nothing planned"). */}
+      {isMe && waiting}
       {member.tasks.map(taskRow)}
+      {!isMe && waiting}
+      {addFor}
       {onAddTask && (
         <Row
           leading={

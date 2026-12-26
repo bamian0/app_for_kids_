@@ -1,8 +1,9 @@
 // Home: every space you're in as a card with your month score and the one thing that matters now.
 import { useCallback, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
-import { useAuth, useDealsFrom, useMonthData, useMySpaces, useProfiles, useWeek } from '../data/api.ts'
+import { useAuth, useDealsFrom, useMonthData, useMySpaces, useOffers, useProfiles, useWeek } from '../data/api.ts'
 import { enablePush, isIOS, isPushEnabled, isStandalone, preloadPushConfig, pushSupport } from '../push/index.ts'
+import { waitingFor } from '../domain/offers.ts'
 import { isWeekPaused, pauseView } from '../domain/pause.ts'
 import { boundsFor } from '../domain/schedule.ts'
 import { computeMonth, computeWeek, joinedAfterLock, judgesOf, membersAt, spaceJudges } from '../domain/scoring.ts'
@@ -16,6 +17,7 @@ import { Loading } from './components/Bits.tsx'
 import { useNow } from './components/clock.ts'
 import { monthName, wholePercent } from './components/format.ts'
 import { freshVerdictMonth, judgeOnly, verdictStatus } from './components/month.ts'
+import { newTasksLine } from './components/Offers.tsx'
 import { takeOpenTarget } from './components/openTarget.ts'
 import { takePendingJoin } from './components/pendingJoin.ts'
 import { firstName, nameOf, personOf } from './components/people.ts'
@@ -231,6 +233,7 @@ function SpaceCard({ space, uid, onOpen }: { space: Space; uid: UID; onOpen: () 
   })
   // In the month's last week the month's lists are reviewed too (even when the week is paused).
   const parts = reviewParts(weekData, isMonthlyReviewWeek(weekId) ? month.data?.monthly : undefined, uid, space, nowMs)
+  const waiting = waitingFor(useOffers(space.id).data ?? [], space, uid, weekDoc, nowMs)
   const ctx = (next: WeekData | undefined): StatusContext => ({
     memberIds: space.memberIds,
     counted: membersAt(space, bounds.lockAt),
@@ -239,6 +242,7 @@ function SpaceCard({ space, uid, onOpen }: { space: Space; uid: UID; onOpen: () 
     nextLock: deadlineDay(boundsFor(space, addWeeks(weekId, 1), next?.week ?? null).lockAt, space.timezone),
     monthlyDue: parts.monthly.open && parts.monthly.targets.length > 0,
     pauseAsk: pause ? pauseAskLine(pause, weekId, name) : null,
+    offers: waiting.length > 0 ? newTasksLine(waiting, name) : null,
     nextPaused: isWeekPaused(space, addWeeks(weekId, 1)),
     judgingNext: next?.week ? judgesOf(next.week).includes(uid) : spaceJudges(space).includes(uid),
     verdict:

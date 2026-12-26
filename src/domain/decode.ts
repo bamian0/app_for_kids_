@@ -7,6 +7,7 @@ import { CANCEL_MAX_CHANGES, cleanWhy, whyIsBlank } from './cancel.ts'
 import { DEAL_MAX_COUNT, dealId, isPeriodId, parseDealId } from './deals.ts'
 import { pairUsers } from './friends.ts'
 import { isUid } from './ids.ts'
+import { offeredBy, offerSlots } from './offers.ts'
 import { scheduleProblem } from './schedule.ts'
 import { checkinId, fromHundredths, isGoalId } from './shared.ts'
 import { DEFAULT_SHOW, SHOWCASE_MAX_ACHIEVED, SHOWCASE_MAX_GOALS, SHOWCASE_NAME_MAX } from './showcase.ts'
@@ -28,6 +29,7 @@ import type {
   MonthId,
   MonthResults,
   MonthResultsEntry,
+  Offer,
   PairTerms,
   PauseRequest,
   ReviewMark,
@@ -744,4 +746,29 @@ export function decodeDeal(id: string, d: unknown, spaceId: string, toMs: ToMs):
   } catch {
     return null
   }
+}
+
+// ---------- Friends' tasks (SPEC §14) ----------
+
+const OFFER_TEXT = 120
+const OFFER_STEPS = 8
+
+/** One line of at most 120 characters, or '' for anything else. */
+function offerLine(v: unknown): string {
+  return typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, OFFER_TEXT) : ''
+}
+
+/**
+ * spaces/{spaceId}/offers/{to}_{by}_{n}: null when the id isn't one of the pair's slots, the task's id isn't one of
+ * its author's, or the title, the week or `at` is malformed. Titles come out on one line; blank steps are dropped.
+ */
+export function decodeOffer(id: string, d: unknown, toMs: ToMs): Offer | null {
+  const o = obj(d)
+  if (!o || !isUid(o.to) || !isUid(o.by) || o.to === o.by || !offerSlots(o.to, o.by).includes(id)) return null
+  if (typeof o.task !== 'string' || offeredBy(o.task) !== o.by) return null
+  const title = offerLine(o.title)
+  const at = time(o.at, toMs)
+  if (title === '' || at === null || typeof o.week !== 'string' || !WEEK_ID.test(o.week)) return null
+  const steps = Array.isArray(o.steps) ? o.steps.map(offerLine).filter((step) => step !== '').slice(0, OFFER_STEPS) : []
+  return { id, to: o.to, by: o.by, task: o.task, title, steps, week: o.week, at, no: time(o.no, toMs) }
 }

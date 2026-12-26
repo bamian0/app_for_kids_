@@ -32,6 +32,7 @@ import { getFirebase } from '../firebase/app.ts'
 import { toInvite, toMonthly, toMonthStakes, toSpace, toWeek } from './convert.ts'
 import { dealHistoryKey, dealsKey, withdrawWaitingDeal } from './deals.ts'
 import { humanError, isDenied, MSG } from './errors.ts'
+import { offersKey, offersOf } from './offers.ts'
 import { cleanText, myName, requireServer, requireUser } from './session.ts'
 import { forgetWhere, type Start } from './store.ts'
 import { periodRef, rawJudges, weekRef } from './weeks.ts'
@@ -231,7 +232,7 @@ async function dropStaleJudge(ref: DocumentReference, uid: UID): Promise<void> {
 
 /** Drops everything cached about a space for this user (after joining or leaving it). */
 export function forgetSpace(uid: UID, spaceId: string): void {
-  const exact = [`${uid}|space|${spaceId}`, `${uid}|stakes|${spaceId}`, dealsKey(uid, spaceId), dealHistoryKey(uid, spaceId)]
+  const exact = [`${uid}|space|${spaceId}`, `${uid}|stakes|${spaceId}`, dealsKey(uid, spaceId), dealHistoryKey(uid, spaceId), offersKey(uid, spaceId)]
   const prefixes = [
     `${dealsKey(uid, spaceId)}|`,
     `${uid}|week|${spaceId}|`,
@@ -277,16 +278,18 @@ function earliestJoined(space: Space, among: UID[]): UID {
 
 /**
  * Takes `uid` out of the space (and the weeks that haven't locked) in one batch. `patch` adds to the
- * space update (the new owner). If the weeks part is refused (a lock just passed), the space part
- * still goes and the leaver stays in that week, as they should once it has locked.
+ * space update (the new owner), `also` are docs that go with it (a leaver's own offers, SPEC §14.5). If the weeks part
+ * is refused (a lock just passed), the space part still goes and the leaver stays in that week, as they should once it
+ * has locked.
  */
-async function removeFromSpace(snap: DocumentSnapshot, space: Space, uid: UID, patch: Record<string, unknown> = {}): Promise<void> {
+async function removeFromSpace(snap: DocumentSnapshot, space: Space, uid: UID, patch: Record<string, unknown> = {}, also: DocumentReference[] = []): Promise<void> {
   // Their join time moves to formerJoinedAt, exactly as stored (the rules compare it; a server time has
   // microseconds), so who was in the space when stakes were agreed stays known (SPEC §9.7).
   const joined: unknown = snap.get(new FieldPath('joinedAt', uid))
   const write = async (withWeeks: boolean, keepJoined: boolean) => {
     const batch = writeBatch(getFirebase().db)
     if (withWeeks) await leaveUnlockedWeeks(batch, space, uid)
+    for (const ref of also) batch.delete(ref)
     const extra = Object.entries(patch).flat()
     // A judge leaving drops their own entry (SPEC §9.4); nobody else's changes.
     if (space.judges?.includes(uid)) extra.push('judges', arrayRemove(uid))
@@ -319,7 +322,7 @@ async function leave(snap: DocumentSnapshot, uid: string): Promise<void> {
   }
   // An owner who leaves others behind hands the space to whoever joined first.
   const patch = space.ownerId === uid && others.length > 0 ? { ownerId: earliestJoined(space, others) } : {}
-  await removeFromSpace(snap, space, uid, patch)
+  await removeFromSpace(snap, space, uid, patch, await offersOf(space.id, uid))
   forgetSpace(uid, space.id)
 }
 

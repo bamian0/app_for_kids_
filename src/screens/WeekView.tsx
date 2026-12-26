@@ -3,16 +3,18 @@
 // (no scores, no reviews), a judge has no list and rates everyone, and other judges are listed apart.
 import { useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
-import { setTaskDone, useAuth, useCurrency, useEarnings, useWeek } from '../data/api.ts'
+import { setTaskDone, useAuth, useCurrency, useEarnings, useOffers, useWeek } from '../data/api.ts'
+import { offersOn, takingWeeks } from '../domain/offers.ts'
 import { boundsFor } from '../domain/schedule.ts'
 import { computeWeek, isTaskDone, joinedAfterLock, judgesOf, membersAt, spaceJudges } from '../domain/scoring.ts'
 import type { WeekResult } from '../domain/scoring.ts'
 import { addWeeks, formatWeekRange, isMonthlyReviewWeek, monthIdForWeek, weekIdFor } from '../domain/time.ts'
-import type { Earning, Space, UID, WeekId } from '../domain/types.ts'
+import type { Earning, Offer, Space, UID, WeekId } from '../domain/types.ts'
 import { Avatar, EmptyState, Icon, Pill, Row, Section, cx, useEdgeGlow, useSheet, useToast } from '../ui/index.ts'
 import { Loading } from './components/Bits.tsx'
 import { useNow } from './components/clock.ts'
 import { MemberCard } from './components/MemberCard.tsx'
+import { AddForFriend, OfferedTask, OfferRows, WaitingTask, newTasksLine, useAcceptLocked } from './components/Offers.tsx'
 import { PlanEditor } from './components/PlanEditor.tsx'
 import { TaskSheet } from './components/TaskSheet.tsx'
 import type { TaskSheetMode } from './components/TaskSheet.tsx'
@@ -41,6 +43,7 @@ export interface WeekViewProps {
   extra?: ReactNode
 }
 
+const NO_OFFERS: Offer[] = []
 const PAUSED_PILL: StatusLine = { text: 'Paused', icon: 'pause', tone: 'default' }
 
 export function WeekView({ space, weekId, profiles, onReview, onPlanNext, extra }: WeekViewProps) {
@@ -52,6 +55,11 @@ export function WeekView({ space, weekId, profiles, onReview, onPlanNext, extra 
   const toast = useToast()
   const sheet = useSheet()
   const [shimmer, setShimmer] = useState<{ id: string; stamp: number } | undefined>()
+  const thisWeek = weekIdFor(nowMs, space.timezone)
+  // This week's doc decides whose lists take a friend's task now (SPEC §14.3); a past week takes none.
+  const thisWeekDoc = useWeek(space, weekId < thisWeek ? weekId : thisWeek).data?.week
+  const allOffers = useOffers(space.id).data ?? NO_OFFERS
+  const acceptLocked = useAcceptLocked(space, weekId)
   const allEarnings = useEarnings().data
   const currency = useCurrency()
   // Your revenue tasks of this week, by task id: amounts only ever show on your own list.
@@ -92,7 +100,6 @@ export function WeekView({ space, weekId, profiles, onReview, onPlanNext, extra 
   // Whom you review: everyone who counts for the week (someone who left after the lock still does, SPEC §9.6).
   // Whom you wait for: friends still in the space.
   const counted = membersAt(space, bounds.lockAt)
-  const thisWeek = weekIdFor(nowMs, space.timezone)
   const countdown = paused
     ? PAUSED_PILL
     : phaseCountdown(phase, bounds, nowMs, result.revealed, {
@@ -138,6 +145,9 @@ export function WeekView({ space, weekId, profiles, onReview, onPlanNext, extra 
   // After the lock and until reviews open, tasks can still be added (one at a time, final).
   const canAdd = inWeek && !judging && isMember && nowMs >= bounds.lockAt && nowMs < bounds.reviewOpenAt
   const pausedCard = paused ? pausedWeekCard(weekId, thisWeek) : null
+  // Friends' tasks waiting on this week's lists, by whose list; and, once this week takes no more, on your next one.
+  const offers = weekId < thisWeek ? {} : offersOn(allOffers, space, weekId, thisWeekDoc, me, nowMs)
+  const onNext = weekId === thisWeek && onPlanNext ? (offersOn(allOffers, space, addWeeks(thisWeek, 1), thisWeekDoc, me, nowMs)[me] ?? []) : []
   // In a paused last week the month's lists are still reviewed: the sheet opens on them.
   const monthlyRow = paused && onReview && isMonthlyReviewWeek(weekId) ? monthlyReviewRow(monthIdForWeek(weekId)) : null
 
@@ -186,6 +196,9 @@ export function WeekView({ space, weekId, profiles, onReview, onPlanNext, extra 
           earnings={earnings}
           currency={currency}
           health={health}
+          offers={offers[me]}
+          profiles={profiles}
+          me={me}
         />
       </Section>
     )
@@ -209,6 +222,13 @@ export function WeekView({ space, weekId, profiles, onReview, onPlanNext, extra 
         health={health}
         onOpenTask={openTask}
         onAddTask={canAdd ? () => openSheet({ kind: 'add' }) : undefined}
+        waiting={
+          <OfferRows>
+            {(offers[me] ?? []).map((offer) => (
+              <WaitingTask key={offer.task} space={space} offer={offer} profiles={profiles} onAccept={acceptLocked} />
+            ))}
+          </OfferRows>
+        }
         paused={paused}
         footer={
           paused
@@ -300,6 +320,21 @@ export function WeekView({ space, weekId, profiles, onReview, onPlanNext, extra 
       )}
 
       {own}
+      {onNext.length > 0 && (
+        <Section>
+          <Row
+            leading={
+              <span className="s-status-icon" aria-hidden>
+                <Icon name="listBullet" size={20} weight={2} />
+              </span>
+            }
+            title={<span className="t-semibold">{newTasksLine(onNext, name)}</span>}
+            subtitle="Waiting on your list for next week."
+            chevron
+            onPress={onPlanNext}
+          />
+        </Section>
+      )}
       {extra}
 
       {nobodyPlays ? (
@@ -320,6 +355,16 @@ export function WeekView({ space, weekId, profiles, onReview, onPlanNext, extra 
             numbered={!started}
             former={!space.memberIds.includes(id)}
             paused={paused}
+            waiting={
+              <OfferRows>
+                {(offers[id] ?? []).map((offer) => (
+                  <OfferedTask key={offer.task} space={space} offer={offer} profiles={profiles} me={me} />
+                ))}
+              </OfferRows>
+            }
+            addFor={
+              isMember && weekId >= thisWeek && takingWeeks(space, id, thisWeekDoc, nowMs).length > 0 ? <AddForFriend space={space} to={id} name={name(id)} weekId={weekId} /> : undefined
+            }
           />
         ))
       )}

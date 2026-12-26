@@ -557,6 +557,27 @@ export interface DealsView {
 
 // ---------- Money (private to each user: users/{uid}/...) ----------
 
+// ---------- Friends add tasks to your list (SPEC §14) ----------
+
+/** spaces/{id}/offers/{to}_{by}_{n}: a task `by` put on `to`'s list, which counts once `to` accepts it. */
+export interface Offer {
+  /** `${to}_${by}_${n}`, n = 1–5. */
+  id: string
+  /** Whose list it is for. */
+  to: UID
+  by: UID
+  /** The id the task gets on the list, `f_${by}_…`: the list itself then says who it came from (offeredBy). */
+  task: string
+  title: string
+  /** Its steps in order, at most 8. */
+  steps: string[]
+  /** The week it was meant for. Where it shows is offerWeek's call: it moves on when that week takes no more tasks. */
+  week: WeekId
+  at: number
+  /** When `to` declined it; null while it waits. */
+  no: number | null
+}
+
 /** ISO 4217 code, e.g. 'USD'. */
 export type CurrencyCode = string
 

@@ -27,10 +27,11 @@ import { now } from '../domain/clock.ts'
 import { isReviewMark } from '../domain/decode.ts'
 import { MAX_SUBTASKS, newTaskId, reviewDocId } from '../domain/ids.ts'
 import { earningId } from '../domain/money.ts'
+import { offeredTask } from '../domain/offers.ts'
 import { boundsFor, isUsualSchedule, needsRetime, RETIME_NOTICE_MS, sameSchedule, scheduleOf } from '../domain/schedule.ts'
 import { isRevealed, isTaskDone, joinedAfterLock, judgesOf } from '../domain/scoring.ts'
 import { boundsDiffer, weekBounds, type WeekBounds } from '../domain/time.ts'
-import type { Plan, Progress, Review, ReviewMark, Space, Task, UID, Week, WeekData, WeekId, WeekSchedule } from '../domain/types.ts'
+import type { Offer, Plan, Progress, Review, ReviewMark, Space, Task, UID, Week, WeekData, WeekId, WeekSchedule } from '../domain/types.ts'
 import { getFirebase } from '../firebase/app.ts'
 import { toMonthly, toPlan, toProgress, toReview, toSpace, toWeek } from './convert.ts'
 import { CROSSED_OUT_TICK, errorCode, humanError, isDenied, MSG } from './errors.ts'
@@ -530,6 +531,11 @@ function progressRef(spaceId: string, weekId: WeekId, uid: UID) {
   return doc(weekRef(spaceId, weekId), 'progress', uid)
 }
 
+/** A friend's task waiting on someone's list (SPEC §14): spaces/{id}/offers/{to}_{by}_{n}. */
+export function offerRef(spaceId: string, id: string): DocumentReference {
+  return doc(getFirebase().db, 'spaces', spaceId, 'offers', id)
+}
+
 /** The user's plan and check-offs as this device has them (cache, else the open week); each undefined when it can't tell. */
 async function localWeek(space: Space, weekId: WeekId, uid: UID): Promise<{ tasks?: Task[]; done?: Record<string, boolean> }> {
   const fromCache = (ref: ReturnType<typeof planRef>) => getDocFromCache(ref).catch(() => null)
@@ -558,8 +564,11 @@ export function taskOf(tasks: Task[], id: string): Task | undefined {
   return tasks.find((t) => t.id === id) ?? tasks.find((t) => t.subtasks?.some((step) => step.id === id))
 }
 
-/** Replaces the current user's task list (only before lockAt). */
-export async function savePlan(space: Space, weekId: WeekId, tasks: Task[]): Promise<void> {
+/**
+ * Replaces the current user's task list (only before lockAt). `accepted`: friends' tasks this list takes in (SPEC §14.5);
+ * their offers go in the same write, so a task is never both waiting and on the list, offline too.
+ */
+export async function savePlan(space: Space, weekId: WeekId, tasks: Task[], accepted: Offer[] = []): Promise<void> {
   const clean = cleanTasks(tasks)
   const uid = requireUser().uid
   const ref = planRef(space.id, weekId, uid)
@@ -569,7 +578,14 @@ export async function savePlan(space: Space, weekId: WeekId, tasks: Task[]): Pro
     if (!(await joinWeek(space, weekId))) throw new Error(MSG.closed)
     if (await judgesWeek(space, weekId, uid)) throw new Error(JUDGING_WEEK)
     before = (await localWeek(space, weekId, uid)).tasks
-    await setDoc(ref, { tasks: clean.map(encodeTask), updatedAt: serverTimestamp() })
+    const plan = { tasks: clean.map(encodeTask), updatedAt: serverTimestamp() }
+    if (accepted.length === 0) await setDoc(ref, plan)
+    else {
+      const batch = writeBatch(getFirebase().db)
+      batch.set(ref, plan)
+      for (const offer of accepted) batch.delete(offerRef(space.id, offer.id))
+      await batch.commit()
+    }
   } catch (e) {
     throw humanError(e)
   }
@@ -633,10 +649,31 @@ export function appendTask(tx: Transaction, ref: DocumentReference, snap: Docume
  * addedAt is the device's estimate until the plan's snapshot brings the server time. Keeps the plan's
  * cross-outs (an update of an existing plan, SPEC §10.3); without a plan it starts one.
  */
-export async function addTaskAfterLock(space: Space, weekId: WeekId, input: NewTaskInput): Promise<Task> {
+export function addTaskAfterLock(space: Space, weekId: WeekId, input: NewTaskInput): Promise<Task> {
+  return appendAfterLock(space, weekId, taskToAdd(input))
+}
+
+/** A friend took their task back before the Accept got through. */
+export const TAKEN_BACK = 'This task was taken back, so there’s nothing to accept.'
+
+/** Accepts a friend's task after the lock (SPEC §14.5): added like one of your own, and its offer goes, in one transaction. */
+export function acceptOffer(space: Space, weekId: WeekId, offer: Offer): Promise<Task> {
+  return appendAfterLock(space, weekId, offeredTask(offer), offerRef(space.id, offer.id))
+}
+
+async function appendAfterLock(space: Space, weekId: WeekId, task: Task, offer?: DocumentReference): Promise<Task> {
   const uid = requireUser().uid
-  const task = taskToAdd(input)
   const ref = planRef(space.id, weekId, uid)
+  const append = () =>
+    runTransaction(getFirebase().db, async (tx) => {
+      const snap = await tx.get(ref)
+      const waits = offer ? (await tx.get(offer)).get('task') === task.id : true
+      const stored: unknown = snap.get('tasks')
+      // Gone, and not because an earlier try got through.
+      if (!waits && !(Array.isArray(stored) && stored.some((t) => (t as { id?: unknown } | null)?.id === task.id))) throw new Error(TAKEN_BACK)
+      appendTask(tx, ref, snap, task, `You can plan up to ${MAX_TASKS} tasks a week.`)
+      if (offer && waits) tx.delete(offer)
+    })
   try {
     const bounds = await boundsOf(space, weekId)
     if (now() < bounds.lockAt) throw new Error('Your list hasn’t locked yet. Add the task to it instead.')
@@ -644,9 +681,7 @@ export async function addTaskAfterLock(space: Space, weekId: WeekId, input: NewT
     if (!space.memberIds.includes(uid)) throw new Error(NOT_IN_SPACE)
     if (!(await joinWeek(space, weekId))) throw new Error(await notInWeekMessage(space, weekId, uid))
     if (await judgesWeek(space, weekId, uid)) throw new Error(JUDGING_WEEK)
-    await runTransaction(getFirebase().db, async (tx) => {
-      appendTask(tx, ref, await tx.get(ref), task, `You can plan up to ${MAX_TASKS} tasks a week.`)
-    })
+    await append()
   } catch (e) {
     throw humanError(e)
   }

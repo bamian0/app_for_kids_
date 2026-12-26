@@ -1357,6 +1357,41 @@ service cloud.firestore {
         allow update: if signedIn() && (agreesToDeal() || withdrawsDeal() || callsOffDeal() || settlesDeal());
         // No delete: a deal is the record of what was promised and owed (SPEC §12.4).
       }
+
+      // ---------- friends' tasks (SPEC §14.4) ----------
+      // offers/{to}_{by}_{n}: a task `by` puts on `to`'s list, waiting for `to` to accept it. Five slots a pair,
+      // so nobody can flood a list. Accepting writes the task to the list (the plan rules above, unchanged) and
+      // deletes the offer. Nothing above calls this.
+
+      // `d.to` is one of the space's uids (the last check), so it is plain letters and digits in the patterns. The
+      // steps are one regex over the joined list, as in validTask; every key but `steps` is read, so none is missing.
+      function offersTask(oid, me, d) {
+        return d.keys().hasOnly(['to', 'by', 'task', 'title', 'steps', 'week', 'at'])
+          && d.by == me && d.to != me && d.at == request.time
+          && oid.matches(d.to + '_' + me + '_[1-5]')
+          && d.task.matches('f_' + me + '_[a-z0-9]{10}')
+          && text(d.title, 120)
+          && (!('steps' in d) || (d.steps.size() <= 8
+                && d.steps.join('\n').matches('[^\\n\\r]{1,120}(\\n[^\\n\\r]{1,120}){0,7}')))
+          && d.week.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+          && mondayNearNow(timestamp.date(int(d.week[0:4]), int(d.week[5:7]), int(d.week[8:10])))
+          && bothIn(d.to, me, get(spacePath(spaceId)).data.memberIds);
+      }
+      // Declined once, by the one it is for, with the server's time.
+      function declinesTask() {
+        return changedOnly(['no']) && !('no' in existing()) && incoming().no == request.time
+          && isUser(existing().to);
+      }
+
+      match /offers/{oid} {
+        allow read: if isMember(spaceId);
+        allow create: if signedIn() && offersTask(oid, request.auth.uid, incoming());
+        // A declined one's slot is free again for its author.
+        allow update: if declinesTask()
+          || (signedIn() && 'no' in existing() && offersTask(oid, request.auth.uid, incoming()));
+        // Either of the two, also when it's gone already: a delete whose answer got lost is sent again.
+        allow delete: if signedIn() && request.auth.uid in oid.split('_')[0:2];
+      }
     }
 
     // ---------- app config (written by the reminders job with admin credentials) ----------

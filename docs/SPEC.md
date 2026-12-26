@@ -2584,7 +2584,7 @@ spaces/{id}/offers/{to}_{by}_{n}    n = 1..5
 
 ### 14.3 Domain (`src/domain/offers.ts`, pure)
 
-`newOfferTask(by)`, `offeredBy(taskId)`, `offerSlots(to, by)`, `takingWeeks(space, uid, weeks, nowMs)` (this and next week, those whose lists take a task for `uid` now), `offerWeek(offer, taking)`, `standing(offers, space, nowMs)`, `offersOn(...)` (one week's, by member: what this viewer may see of them), `offeredTask(offer)`. `decodeOffer` in `decode.ts` drops what is malformed.
+`newOfferTask(by)`, `offeredBy(taskId)`, `offerSlots(to, by)`, `takingWeeks(space, uid, week, nowMs)` (this and next week, those whose lists take a task for `uid` now; `week` is this week's doc), `offerWeek(offer, taking)`, `standing(offers, space, nowMs)`, `waitingFor(offers, space, uid, week, nowMs)`, `offersOn(...)` (one week's, by member: what this viewer may see of them), `offeredTask(offer)`. `decodeOffer` in `decode.ts` drops what is malformed.
 
 ### 14.4 Security rules
 
@@ -2592,11 +2592,11 @@ In `spaces/{id}`, after the deals block, which nothing above calls: read for mem
 
 ### 14.5 Data layer (`src/data/offers.ts`)
 
-- `useOffers(space)`: one listener a space. `useOffersForMe(spaces)`: how many wait for you, for the tab's badge.
-- `offerTask(space, to, { task, title, steps, week })`: a transaction over the five slots; at once or not at all. The same `task` again is a retry and changes nothing.
+- `useOffers(spaceId)`: one listener a space. `useWaitingOffers(spaces)`: how many wait for you, for the tab's badge.
+- `offerTask(space, to, { task, title, steps, week })`: a transaction over the five slots; at once or not at all. The same `task` again is a retry and changes nothing. (A one-time write whose answer got lost is sent again by the SDK and then refused; `offerTask` runs once more on a refusal and finds its task there.)
 - `takeBackOffer(space, offer)`, `declineOffer(space, offer)`.
 - Accepting before the lock goes through the list editor, the one writer of that list: `savePlan(space, week, tasks, accepted)` saves the list and deletes the accepted offers in one batch, offline too. After the lock: `acceptOffer(space, week, offer)`, one transaction that appends the task and deletes the offer, and says so if its author took it back meanwhile.
-- Leaving a space deletes your offers there in both directions first, best effort, and so does Delete Account.
+- Leaving a space deletes your offers there in both directions, in the leave's own batch, and so does Delete Account. Someone the owner removes: theirs are hidden at once (14.2) and the job clears them.
 
 ### 14.6 Screens and copy
 

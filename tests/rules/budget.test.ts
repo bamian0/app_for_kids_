@@ -97,6 +97,11 @@
 // getAfter of the previous deal); Agree, Withdraw, Call Off and settle 1 (the space); the flag none. "10"
 // spare reads is the most the measure tries (a transaction may read 20).
 //
+// Friends' tasks (SPEC §14.4), measured 2026-12-26: offers have their own match block after the deals', which no
+// existing request reaches, so every row above stands (the plan guard below passes):
+//   offers: a task for a friend, 8 full steps, 8 members,       230      770           9   (1 read: the space)
+//     over a declined one (update, the 2nd branch)
+//
 // The plan path keeps canPlan's judge check: its headroom (105) is above the 40 SPEC §9.4 asks for.
 // The plan rules try the whole list, then an append, then a cross-out (SPEC §10.7), so a cross-out
 // pays for both branches before it; that order keeps the whole-list save at 895 (guarded at the end
@@ -217,6 +222,11 @@ const CHECKINS_READ = atEnd('allow read: if signedIn() && request.auth.uid in ge
 const GOAL_DELETE = atEnd('allow delete: if signedIn() && existing().memberIds == [request.auth.uid];')
 // deals (SPEC §12.7): the whole condition that allows each op (an update pays for the branches before its own).
 const DEAL_CREATE = atEnd('allow create: if signedIn() && newDeal(id);')
+const OFFER_WRITE = atEnd("|| (signedIn() && 'no' in existing() && offersTask(oid, request.auth.uid, incoming()));")
+/** The longest task one friend can put on another's list. */
+const fullOffer = (): DocumentData => ({
+  to: 'm1', by: 'm8', task: 'f_m8_abcdefghij', title: 'Ж'.repeat(120), steps: Array(8).fill('Ж'.repeat(120)), week: mondayOf('utc'), at: serverTimestamp(),
+})
 const DEAL_UPDATE = atEnd('allow update: if signedIn() && (agreesToDeal() || withdrawsDeal() || callsOffDeal() || settlesDeal());')
 const CHECKIN_DELETE = atEnd('&& (!(request.auth.uid in get(goalPath(goalId)).data.memberIds) || !existsAfter(goalPath(goalId)));')
 
@@ -887,6 +897,13 @@ const CASES: Case[] = [
       'spaces/s1/deals/m1_1': storedDealOf7(1, { agreed: agreedBy(F7), ...DEAL_STAMPS, ended: { outcome: 'won', at: ts(Date.now() - DAY), period: '2026-12' } }),
     }),
     run: (db) => settle7(db('m1')),
+  },
+  // ---------- friends' tasks (SPEC §14.4) ----------
+  {
+    name: 'offers: a task for a friend, 8 full steps, 8 members, over a declined one',
+    ...OFFER_WRITE,
+    seed: () => ({ 'spaces/s1': space({ judges: ['m8'], hasDeals: true }), 'spaces/s1/offers/m1_m8_5': { ...fullOffer(), at: ts(Date.now() - DAY), no: ts(Date.now() - HOUR) } }),
+    run: (db) => setDoc(doc(db('m8'), 'spaces/s1/offers/m1_m8_5'), fullOffer()),
   },
 ]
 

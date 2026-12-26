@@ -15,6 +15,7 @@ import type {
   MonthlyData,
   MonthResults,
   MonthStakes,
+  Offer,
   Ring,
   Settlement,
   SharedGoal,
@@ -32,6 +33,7 @@ import { dealHistoryKey, dealsKey, DEALS_FROM_KEY, startDealHistory, startDeals,
 import { startFriendships, startMyFriendCode } from './friends.ts'
 import { monthDataKey, monthListCounts, monthlyKey, startMonthData, startMonthly } from './monthly.ts'
 import { ensureSpace, startMonthStakes } from './months.ts'
+import { countWaiting, offersKey, startAllOffers, startOffers } from './offers.ts'
 import { startLatestResults, startResults } from './results.ts'
 import { authState, startAuth } from './session.ts'
 import { startSettlements } from './settlements.ts'
@@ -186,6 +188,33 @@ export function useWeek(space: Space, weekId: WeekId): Live<WeekData> {
 export { savePlan, addTaskAfterLock, setTaskDone, submitReviews, joinWeek, ensureWeek } from './weeks.ts'
 export type { NewTaskInput } from './weeks.ts'
 export { ensureSpace } from './months.ts'
+
+// ---------- Friends' tasks (SPEC §14) ----------
+
+/** Every task friends put on each other's lists in this space, as stored: offersOn picks what one week shows. */
+export function useOffers(spaceId: string): Live<Offer[]> {
+  const { uid } = useAuth()
+  return useLive(uid ? offersKey(uid, spaceId) : null, (emit) => startOffers(spaceId)(emit))
+}
+
+/** How many friends' tasks wait for you across `spaces` (the Spaces tab's badge). */
+export function useWaitingOffers(spaces: Space[]): number {
+  const { uid } = useAuth()
+  const ids = spaces.map((space) => space.id).sort()
+  const live = useLive<Record<string, Offer[]>>(uid && ids.length > 0 ? `${uid}|allOffers|${ids.join(',')}` : null, (emit) => startAllOffers(uid as UID, ids)(emit))
+  return uid && live.data ? countWaiting(spaces, live.data, uid, now()) : 0
+}
+
+/**
+ * offerTask(space, to, { task, title, steps, week }): puts a task on a friend's list, where it waits for their Accept;
+ * `task` (newOfferTask, once per sheet) makes a second try harmless; five at most wait per friend. takeBackOffer: your
+ * own, while it waits, or to clear a declined one. declineOffer: one for you. All three fail at once offline.
+ * Accepting: before the lock through savePlan's `accepted`; after it acceptOffer(space, weekId, offer), final like
+ * addTaskAfterLock.
+ */
+export { offerTask, takeBackOffer, declineOffer } from './offers.ts'
+export type { OfferInput } from './offers.ts'
+export { acceptOffer } from './weeks.ts'
 
 // ---------- Months ----------
 

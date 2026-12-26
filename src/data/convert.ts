@@ -7,6 +7,7 @@ import {
   decodeFriendship,
   decodeMemberStakes,
   decodeMonthResults,
+  decodeOffer,
   decodeRing,
   decodeSharedGoal,
   decodeShowcase,
@@ -29,6 +30,7 @@ import type {
   MonthlyList,
   MonthResults,
   MonthStakes,
+  Offer,
   Plan,
   Progress,
   Review,
@@ -287,4 +289,11 @@ export function toCheckin(snap: Snap): Checkin | null {
  *  when it can't be a deal. */
 export function toDeal(snap: Snap, spaceId: string): Deal | null {
   return snap.exists() ? decodeDeal(snap.id, data(snap), spaceId, msOrNull) : null
+}
+
+// ---------- Friends' tasks (SPEC §14) ----------
+
+/** spaces/{spaceId}/offers/{to}_{by}_{n}, through the shared decoder; null when it can't be one. */
+export function toOffer(snap: Snap): Offer | null {
+  return snap.exists() ? decodeOffer(snap.id, data(snap), msOrNull) : null
 }

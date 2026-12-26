@@ -556,3 +556,64 @@ button.tk-step__main {
 .tk-why-count.is-full {
   color: var(--system-red);
 }
+
+/* ---------- Friends' tasks (SPEC §14.6) ---------- */
+
+.tk-offer {
+  overflow: hidden;
+}
+.tk-offer .ui-row__leading {
+  min-width: 30px;
+}
+.tk-offer__actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 10px;
+  align-self: center;
+}
+.tk-round {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--tertiary-system-fill);
+  color: var(--secondary-label);
+  transition: transform 0.25s var(--ease-out), opacity 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+/* A 44pt target. */
+.tk-round::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+}
+.tk-round[data-strong] {
+  background: var(--label);
+  color: var(--on-label);
+}
+.tk-round[data-pressed] {
+  transform: scale(0.88);
+  transition-duration: 0.05s;
+}
+.tk-round:disabled {
+  opacity: 0.4;
+}
+/* Waiting on a friend's list: an open circle, not a check circle yet. */
+.tk-offer__open {
+  width: 22px;
+  height: 22px;
+  margin: 0 4px;
+  border: 1.6px dashed var(--tertiary-label);
+  border-radius: 50%;
+}
+.tk-offer__title {
+  color: var(--secondary-label);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tk-round {
+    transition: none;
+  }
+}

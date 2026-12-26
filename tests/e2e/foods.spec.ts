@@ -34,11 +34,10 @@ const YOGURT = {
   brands: ['xx:latti'],
   quantity: '150 g',
   nutriments: { 'energy-kcal_100g': 77, sugars_100g: 12 },
-  countries: ['en:moldova'],
 }
 const HITS = [
   { code: withCheck('484000000004'), ...YOGURT, product_name_ro: 'Iaurt cu mure' },
-  { code: withCheck('484000000003'), product_name: 'Iaurt de casă', brands: ['xx:ferma'], nutriments: {}, countries: ['en:moldova'] },
+  { code: withCheck('484000000003'), product_name: 'Iaurt de casă', brands: ['xx:ferma'], nutriments: {} },
 ]
 
 async function open(page: Page): Promise<Request[]> {
@@ -52,7 +51,7 @@ async function open(page: Page): Promise<Request[]> {
     asked.push(route.request())
     const code = /product\/(\d+)/.exec(route.request().url())?.[1]
     return code === SCANNED
-      ? route.fulfill({ json: { code, product: { ...YOGURT, brands: 'Latti', categories_tags: ['en:yogurts'], countries_tags: ['en:moldova'] } }, headers: { 'access-control-allow-origin': '*' } })
+      ? route.fulfill({ json: { code, product: { ...YOGURT, brands: 'Latti', categories_tags: ['en:yogurts'] } }, headers: { 'access-control-allow-origin': '*' } })
       : route.fulfill({ status: 404, json: { status: 0 }, headers: { 'access-control-allow-origin': '*' } })
   })
   await page.goto('/')

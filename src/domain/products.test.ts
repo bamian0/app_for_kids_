@@ -3,14 +3,14 @@ import { fullName } from './foods.ts'
 import { accentsOf, barcode, productQuery, readProduct, validBarcode } from './products.ts'
 
 // As Open Food Facts answers, cut down to what's read. The first ones are real.
-const LATTI = { code: '4841259001280', product_name_ro: 'Iaurt cu căpșuni', brands: ['xx:Latti'], nutriments: { 'energy-kcal_100g': 77, 'energy-kj_100g': 322.8, sugars_100g: 12 }, countries: ['en:moldova'] }
+const LATTI = { code: '4841259001280', product_name_ro: 'Iaurt cu căpșuni', brands: ['xx:Latti'], nutriments: { 'energy-kcal_100g': 77, 'energy-kj_100g': 322.8, sugars_100g: 12 } }
 const NUTELLA = {
   code: '80177173', product_name: 'Nutella', brands: ['xx:Ferrero'], quantity: '15.0 g', categories: ['en:breakfasts', 'en:spreads', 'en:sweet-spreads', 'en:hazelnut-spreads', 'en:chocolate-spreads'],
-  ingredients_tags: ['en:sugar', 'en:added-sugar', 'en:palm-oil', 'en:hazelnut'], nutriments: { 'energy-kcal_100g': 539, carbohydrates_100g: 57.5, sugars_100g: 56.3, proteins_100g: 6.3, fat_100g: 30.9 }, countries: ['en:france', 'en:romania'],
+  ingredients_tags: ['en:sugar', 'en:added-sugar', 'en:palm-oil', 'en:hazelnut'], nutriments: { 'energy-kcal_100g': 539, carbohydrates_100g: 57.5, sugars_100g: 56.3, proteins_100g: 6.3, fat_100g: 30.9 },
 }
 const COKE = {
   code: '5449000000996', product_name: 'Coca-Cola Original', brands: ['xx:COCA-COLA SERVICES SA/NV'], quantity: '330 ml', categories: ['en:beverages', 'en:carbonated-drinks', 'en:sodas', 'en:colas'],
-  ingredients_tags: ['en:carbonated-water', 'en:sugar', 'en:added-sugar'], nutriments: { 'energy-kcal_100g': 44, carbohydrates_100g: 10.9, sugars_100g: 10.9, proteins_100g: 0, fat_100g: 0 }, countries: ['en:germany'],
+  ingredients_tags: ['en:carbonated-water', 'en:sugar', 'en:added-sugar'], nutriments: { 'energy-kcal_100g': 44, carbohydrates_100g: 10.9, sugars_100g: 10.9, proteins_100g: 0, fat_100g: 0 },
 }
 const make = (over: object) => ({ code: '4840000000019', product_name: 'Something', categories: [], nutriments: {}, ...over })
 const per100 = (kcal: number, sugars: number) => ({ 'energy-kcal_100g': kcal, sugars_100g: sugars })
@@ -19,18 +19,18 @@ const food = (over: object) => readProduct(make(over))!.food!
 describe('a product read as a food', () => {
   it('has a portion people eat, with its brand beside its name', () => {
     expect(readProduct(COKE)).toMatchObject({
-      code: '5449000000996', name: 'Original', brand: 'Coca-Cola', near: false, size: { amount: 330, unit: 'ml' },
+      code: '5449000000996', name: 'Original', brand: 'Coca-Cola', size: { amount: 330, unit: 'ml' },
       food: { id: 'off5449000000996', portion: '1 can, 330 ml', group: 'drink', kcal: 145, sugar: 36, total: 36 },
     })
     expect(fullName(readProduct(COKE)!.food!)).toBe('Coca-Cola Original')
     const nutella = readProduct(NUTELLA)!
-    expect(nutella).toMatchObject({ name: 'Nutella', brand: 'Ferrero', near: true })
+    expect(nutella).toMatchObject({ name: 'Nutella', brand: 'Ferrero' })
     expect(nutella.food).toMatchObject({ portion: '1 tablespoon, 20 g', kcal: 108, total: 11.3, sugar: 9.9 })
   })
 
   it('counts what was put into a yogurt, not the milk’s own', () => {
     const read = readProduct(LATTI)!
-    expect(read).toMatchObject({ name: 'Iaurt cu Căpșuni', brand: 'Latti', near: true, total: 12, sugar: 7 })
+    expect(read).toMatchObject({ name: 'Iaurt cu Căpșuni', brand: 'Latti', total: 12, sugar: 7 })
     expect(read.food).toMatchObject({ portion: '150 g', kcal: 116, total: 18, sugar: 10.5 })
   })
 

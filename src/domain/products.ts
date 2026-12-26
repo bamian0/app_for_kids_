@@ -18,8 +18,6 @@ export interface Product {
   /** Of that sugar, what counts toward the limit: none when all of it is the food's own. */
   sugar: number | null
   size: { amount: number; unit: 'g' | 'ml' }
-  /** Sold in Moldova or next door. */
-  near: boolean
 }
 
 type Obj = Record<string, unknown>
@@ -384,7 +382,6 @@ function rawNames(p: Obj): string[] {
   return [...new Set([...names.filter((n) => LATIN.test(n)), ...names])]
 }
 
-const NEAR = /^(en:)?(moldova|romania|ukraine)$/i
 /** Sizes only cans have. */
 const CANS = new Set([250, 320, 330, 355])
 
@@ -410,10 +407,9 @@ export function readProduct(raw: unknown, nameMax = NAME_MAX_PRODUCT): Product |
     : { amount: served && served >= 5 && served <= 400 ? Math.round(served) : kind.portion, unit: kind.ml ? ('ml' as const) : ('g' as const) }
   const word = single ? (kind.can && CANS.has(size.amount) ? '1 can' : single.word) : kind.word
   const portion = `${word ? `${word}, ` : ''}${size.amount} ${size.unit}`
-  const near = [...list(p.countries_tags), ...list(p.countries)].some((c) => NEAR.test(c))
   const label = name || brand || ''
   const counts = total === null ? null : counted(total, kind, added)
-  const base = { code, name: label, ...(brand && brand !== label ? { brand } : {}), kcal: kcal === null ? null : round1(kcal), total: total === null ? null : round1(total), sugar: counts === null ? null : round1(counts), size, near }
+  const base = { code, name: label, ...(brand && brand !== label ? { brand } : {}), kcal: kcal === null ? null : round1(kcal), total: total === null ? null : round1(total), sugar: counts === null ? null : round1(counts), size }
   if (!right || kcal === null || total === null || counts === null || !label) return { ...base, food: null }
   const times = size.amount / 100
   const all = round1(total * times)

@@ -34,7 +34,7 @@ async function ask(url: string, left?: AbortSignal): Promise<unknown> {
 
 /** The product with this barcode, or null when nobody has added it. */
 export async function findProduct(code: string, left?: AbortSignal): Promise<Product | null> {
-  const answer = (await ask(`${PRODUCT}${code}.json?fields=${NAMES},categories_tags,labels_tags,countries_tags`, left)) as { product?: unknown } | null
+  const answer = (await ask(`${PRODUCT}${code}.json?fields=${NAMES},categories_tags,labels_tags`, left)) as { product?: unknown } | null
   const product = answer?.product
   return product && typeof product === 'object' ? readProduct({ ...product, code }) : null
 }
@@ -47,7 +47,7 @@ export async function searchProducts(text: string, left?: AbortSignal): Promise<
   const find = async (near: boolean): Promise<Product[]> => {
     const q = productQuery(text, accents!, near)
     if (!q) return []
-    const params = new URLSearchParams({ q, langs: 'ro,ru,en', page_size: '30', sort_by: '-unique_scans_n', fields: `${NAMES},categories,labels,countries` })
+    const params = new URLSearchParams({ q, langs: 'ro,ru,en', page_size: '30', sort_by: '-unique_scans_n', fields: `${NAMES},categories,labels` })
     const answer = (await ask(`${SEARCH}?${params}`, left)) as { hits?: unknown } | null
     return Array.isArray(answer?.hits) ? answer.hits.flatMap((hit) => readProduct(hit) ?? []) : []
   }

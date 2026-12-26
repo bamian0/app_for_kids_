@@ -63,6 +63,22 @@
 .ui-bar__trailing {
   justify-content: flex-end;
 }
+/* A screen's glass forms as it comes in, and a button that joins the bar later does too. */
+@media (prefers-reduced-motion: no-preference) {
+  .ui-bar__leading > .ui-glass-button,
+  .ui-bar__trailing > .ui-glass-button {
+    animation: ui-glass-forms 0.5s cubic-bezier(0.25, 1.35, 0.4, 1) backwards;
+  }
+}
+@keyframes ui-glass-forms {
+  from {
+    opacity: 0;
+    scale: 0.55 0.7;
+  }
+  45% {
+    opacity: 1;
+  }
+}
 
 .ui-bar__title {
   max-width: 62vw;

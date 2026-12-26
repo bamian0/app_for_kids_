@@ -1,5 +1,5 @@
-// Reminders-style completion circle: the ring fills, the checkmark draws itself, a prism glint sweeps
-// across, and the circle gives a small spring bounce.
+// Reminders-style completion circle: it fills up like a glass (SPEC §16), the checkmark draws itself, a prism glint
+// sweeps across, and the circle wobbles.
 import { useRef } from 'react'
 import type { CSSProperties } from 'react'
 import { haptic } from './haptics.ts'
@@ -17,6 +17,11 @@ export interface CheckCircleProps {
   className?: string
 }
 
+/** Liquid in a round glass: it rises and settles when `full`, and drains when not. Fills its (positioned) parent. */
+export function LiquidFill({ full }: { full: boolean }) {
+  return <span className="ui-liquid" data-full={full || undefined} aria-hidden />
+}
+
 export function CheckCircle({ checked, onChange, disabled, size = 24, 'aria-label': ariaLabel, className }: CheckCircleProps) {
   const circle = useRef<HTMLSpanElement>(null)
   const sweep = useRef<HTMLSpanElement>(null)
@@ -27,12 +32,13 @@ export function CheckCircle({ checked, onChange, disabled, size = 24, 'aria-labe
     circle.current?.animate(
       [
         { transform: 'scale(1)' },
-        { transform: 'scale(0.82)', offset: 0.22 },
-        { transform: 'scale(1.12)', offset: 0.58 },
-        { transform: 'scale(0.98)', offset: 0.82 },
+        { transform: 'scale(0.9, 0.84)', offset: 0.14 },
+        { transform: 'scale(1.06, 1.2)', offset: 0.38 },
+        { transform: 'scale(1.1, 0.95)', offset: 0.58 },
+        { transform: 'scale(0.97, 1.04)', offset: 0.78 },
         { transform: 'scale(1)' },
       ],
-      { duration: 520, easing: 'ease-out' },
+      { duration: 640, easing: 'ease-out' },
     )
     sweep.current?.animate(
       [
@@ -58,6 +64,7 @@ export function CheckCircle({ checked, onChange, disabled, size = 24, 'aria-labe
       aria-checked={checked}
       aria-label={ariaLabel}
       disabled={disabled}
+      data-liquid
       className={cx('ui-check', checked && 'is-checked', className)}
       style={{ '--check-size': `${size}px` } as CSSProperties}
       onClick={() => {
@@ -71,9 +78,9 @@ export function CheckCircle({ checked, onChange, disabled, size = 24, 'aria-labe
     >
       <span ref={halo} className="ui-check__halo" aria-hidden />
       <span ref={circle} className="ui-check__circle" aria-hidden>
+        <LiquidFill full={checked} />
         <svg viewBox="0 0 24 24" className="ui-check__svg">
           <circle className="ui-check__ring" cx="12" cy="12" r="10.75" />
-          <circle className="ui-check__fill" cx="12" cy="12" r="11.5" />
           <path className="ui-check__tick" d="M7.4 12.3l3.15 3.15 6.05-6.7" pathLength={1} />
         </svg>
         <span className="ui-check__clip">

@@ -189,6 +189,7 @@ export function NewAim({ close }: { close: () => void }) {
             <button
               key={k.name}
               type="button"
+              data-liquid
               onClick={() => {
                 haptic()
                 setName(k.name)

@@ -75,12 +75,14 @@
 
 .tk-ring {
   --ring-size: 24px;
+  position: relative;
   display: inline-flex;
   flex-shrink: 0;
   width: var(--ring-size);
   height: var(--ring-size);
 }
 .tk-ring__svg {
+  position: relative;
   display: block;
   width: 100%;
   height: 100%;
@@ -104,12 +106,6 @@
 .tk-ring.is-empty .tk-ring__arc {
   opacity: 0;
 }
-.tk-ring__fill {
-  fill: var(--label);
-  transform-origin: 12px 12px;
-  transform: scale(0);
-  transition: transform 0.22s var(--ease-out);
-}
 .tk-ring__tick {
   fill: none;
   stroke: var(--on-label);
@@ -120,16 +116,16 @@
   stroke-dashoffset: 1;
   transition: stroke-dashoffset 0.12s ease;
 }
-.tk-ring.is-complete .tk-ring__fill {
-  transform: scale(1);
-  transition: transform 0.32s cubic-bezier(0.3, 1.25, 0.5, 1) 0.2s;
+/* (Once the ring has closed.) */
+.tk-ring .ui-liquid[data-full]::before {
+  transition-delay: 0.18s;
 }
 .tk-ring.is-complete .tk-ring__tick {
   stroke-dashoffset: 0;
-  transition: stroke-dashoffset 0.3s cubic-bezier(0.55, 0, 0.35, 1) 0.32s;
+  transition: stroke-dashoffset 0.3s cubic-bezier(0.55, 0, 0.35, 1) 0.42s;
 }
 /* Your own ring sits where every check circle is, so it answers a tap: it opens the task. A 44pt
-   target that doesn't make the row any taller, pressed down like the check circle. */
+   target that doesn't make the row any taller. */
 .tk-ring-press {
   display: inline-flex;
   align-items: center;
@@ -140,32 +136,20 @@
   margin: -10px;
   -webkit-tap-highlight-color: transparent;
 }
-.tk-ring-press .tk-ring {
-  transition: transform 0.18s var(--ease-out);
-}
-.tk-ring-press:active .tk-ring {
-  transform: scale(0.86);
-  transition: none;
-}
 
 /* Someone else's progress: gray, like their check dots. */
-.tk-ring--muted .tk-ring__arc,
-.tk-ring--muted .tk-ring__fill {
+.tk-ring--muted .tk-ring__arc {
   stroke: var(--system-gray);
-  fill: none;
 }
-.tk-ring--muted .tk-ring__fill {
-  fill: var(--system-gray);
+.tk-ring--muted .ui-liquid {
+  color: var(--system-gray);
 }
 .tk-ring--muted .tk-ring__tick {
   stroke: #fff;
 }
 @media (prefers-reduced-motion: reduce) {
-  .tk-ring-press .tk-ring,
   .tk-ring__arc,
-  .tk-ring__fill,
   .tk-ring__tick,
-  .tk-ring.is-complete .tk-ring__fill,
   .tk-ring.is-complete .tk-ring__tick {
     transition: none;
   }
@@ -585,7 +569,7 @@ button.tk-step__main {
   border-radius: 50%;
   background: var(--tertiary-system-fill);
   color: var(--secondary-label);
-  transition: transform 0.25s var(--ease-out), opacity 0.2s ease;
+  transition: opacity 0.2s ease;
   -webkit-tap-highlight-color: transparent;
 }
 /* A 44pt target. */
@@ -597,10 +581,6 @@ button.tk-step__main {
 .tk-round[data-strong] {
   background: var(--label);
   color: var(--on-label);
-}
-.tk-round[data-pressed] {
-  transform: scale(0.88);
-  transition-duration: 0.05s;
 }
 .tk-round:disabled {
   opacity: 0.4;

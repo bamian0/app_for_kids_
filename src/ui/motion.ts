@@ -17,6 +17,8 @@ export const springs = {
   navigation: { type: 'spring', stiffness: 260, damping: 32, mass: 1, restDelta: 0.0005, restSpeed: 0.005 },
   /** Sheet present/dismiss and detent changes. */
   sheet: { type: 'spring', stiffness: 300, damping: 33, mass: 1, restDelta: 0.5, restSpeed: 2 },
+  /** Things that open: they flow into place and give a little when they get there. */
+  liquid: { type: 'spring', stiffness: 300, damping: 28, mass: 1, restDelta: 0.5, restSpeed: 2 },
   /** Thumbs, toggles, small layout moves: quick with a hint of give. */
   snappy: { type: 'spring', stiffness: 520, damping: 38, mass: 1 },
   /** Banners: settles like an iOS notification, no visible bounce (damping ratio ≈ 0.88). */

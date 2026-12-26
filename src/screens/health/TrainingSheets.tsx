@@ -126,6 +126,7 @@ function Ideas({ ideas, onPick }: { ideas: readonly string[]; onPick: (name: str
         <button
           key={i}
           type="button"
+          data-liquid
           onClick={() => {
             haptic()
             onPick(i)

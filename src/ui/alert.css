@@ -87,22 +87,19 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  transition:
-    transform 0.25s var(--ease-out),
-    background-color 0.15s ease;
+  transition: background-color 0.15s ease;
 }
-.ui-alert__button:active {
-  transform: scale(0.97);
-  background: var(--system-fill);
+/* (Swelling under the finger is liquid.ts.) */
+.ui-alert__button[data-lit] {
+  background: radial-gradient(circle at var(--press-x, 50%) var(--press-y, 50%), color-mix(in srgb, currentColor 16%, transparent), transparent 110px) var(--system-fill);
 }
 .ui-alert__button.is-preferred {
   background: var(--label);
   color: var(--on-label);
   font-weight: 600;
 }
-.ui-alert__button.is-preferred:active {
-  opacity: 0.85;
-  background: var(--label);
+.ui-alert__button.is-preferred[data-lit] {
+  background: radial-gradient(circle at var(--press-x, 50%) var(--press-y, 50%), color-mix(in srgb, var(--on-label) 38%, transparent), color-mix(in srgb, var(--on-label) 8%, transparent) 110px) var(--label);
 }
 .ui-alert__button.is-destructive {
   color: var(--system-red);

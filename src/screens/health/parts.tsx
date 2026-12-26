@@ -5,7 +5,6 @@ import { CUBE_G } from '../../domain/health.ts'
 import type { DateId } from '../../domain/health.ts'
 import { Icon, ScoreRing, cx, haptic } from '../../ui/index.ts'
 import type { IconName } from '../../ui/index.ts'
-import { usePress } from '../../ui/press.ts'
 import { cubesOf, num, parseNumber, weekTitle } from './copy.ts'
 
 // ---------- Water ----------
@@ -120,13 +119,13 @@ export function WeekSwitch({ monday, today, onMove }: { monday: DateId; today: D
   const title = weekTitle(monday, today)
   return (
     <div className="h-switch">
-      <button type="button" aria-label="The week before" onClick={() => onMove(-1)}>
+      <button type="button" data-liquid aria-label="The week before" onClick={() => onMove(-1)}>
         <Icon name="chevronLeft" size={17} weight={2.4} />
       </button>
       <span className="h-switch__title t-tabular" aria-live="polite">
         {title}
       </span>
-      <button type="button" aria-label="The week after" disabled={title === 'This Week'} onClick={() => onMove(1)}>
+      <button type="button" data-liquid aria-label="The week after" disabled={title === 'This Week'} onClick={() => onMove(1)}>
         <Icon name="chevronRight" size={17} weight={2.4} />
       </button>
     </div>
@@ -149,6 +148,7 @@ export function WeekStrip({ days, selected, today, onSelect }: { days: StripDay[
           key={day.id}
           type="button"
           role="tab"
+          data-liquid
           aria-selected={day.id === selected}
           aria-label={`${day.label}, ${day.value === null ? 'nothing logged' : `${Math.floor(day.value)}% of the day’s targets`}`}
           disabled={day.id > today}
@@ -183,19 +183,17 @@ export function WeekDots({ done, of, thisWeek }: { done: number; of: number; thi
 // ---------- Controls ----------
 
 export function RoundButton({ icon, label, onPress, tone = 'gray', disabled }: { icon: IconName; label: string; onPress: () => void; tone?: 'gray' | 'filled'; disabled?: boolean }) {
-  const { pressed, handlers } = usePress(!disabled, 0)
   return (
     <button
       type="button"
+      data-liquid
       className={cx('h-round', `h-round--${tone}`)}
       aria-label={label}
       disabled={disabled}
-      data-pressed={pressed || undefined}
       onClick={() => {
         haptic()
         onPress()
       }}
-      {...handlers}
     >
       <Icon name={icon} size={tone === 'filled' ? 24 : 20} weight={2.3} />
     </button>
@@ -275,11 +273,11 @@ export function StepperRow({ title, subtitle, value, onChange, step, min, max, f
         </span>
         {unit === undefined ? <span className="h-stepper__value t-tabular">{format(value)}</span> : <NumberField label={title} value={value} onChange={(v) => onChange(fit(v))} unit={unit} zero={zero} />}
         <span className="h-stepper__buttons">
-          <button type="button" aria-label={`Less: ${title}`} disabled={value <= min} {...less}>
+          <button type="button" data-liquid aria-label={`Less: ${title}`} disabled={value <= min} {...less}>
             <Icon name="minus" size={17} weight={2.3} />
           </button>
           <i aria-hidden />
-          <button type="button" aria-label={`More: ${title}`} disabled={value >= max} {...more}>
+          <button type="button" data-liquid aria-label={`More: ${title}`} disabled={value >= max} {...more}>
             <Icon name="plus" size={17} weight={2.3} />
           </button>
         </span>

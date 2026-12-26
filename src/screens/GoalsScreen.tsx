@@ -103,7 +103,7 @@ function GoalsContent({ currency, nowMs, state, earnings, moves, goals, onNewGoa
         <div className="m-balance">
           <div className="m-balance__head">
             <span className="m-balance__label">Balance</span>
-            <button type="button" className="m-balance__menu" aria-label="Balance options" onClick={() => void menu()}>
+            <button type="button" className="m-balance__menu" data-liquid aria-label="Balance options" onClick={() => void menu()}>
               <Icon name="ellipsis" size={19} weight={2} />
             </button>
           </div>

@@ -287,10 +287,6 @@
   inset: 7px;
   border-radius: 50%;
   background: var(--tertiary-system-fill);
-  transition: transform 0.25s var(--ease-out);
-}
-.m-balance__menu:active::before {
-  transform: scale(0.9);
 }
 .m-balance__menu svg {
   position: relative;

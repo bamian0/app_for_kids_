@@ -1,15 +1,17 @@
 // UITabBarController for the web: one NavigationStack per tab, all kept mounted so each tab keeps its
-// screens and scroll positions, under an iOS 26 floating glass tab bar. The bar steps aside while the
-// keyboard is up and while the active tab shows a screen pushed on top of its root.
+// screens and scroll positions, under an iOS 26 floating glass tab bar. Its pill is a lens (Lens.tsx): tap a
+// tab or drag along the bar. The bar steps aside while the keyboard is up and while the active tab shows a
+// screen pushed on top of its root.
 import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { GlassSurface } from './Glass.tsx'
 import { Icon } from './icons.tsx'
 import type { IconName } from './icons.tsx'
+import { LensGlass, LensText, useLens } from './Lens.tsx'
 import { springs } from './motion.ts'
 import { NavigationStack, useNav } from './NavigationStack.tsx'
-import { cx, usePress } from './press.ts'
+import { cx } from './press.ts'
 import './tabbar.css'
 
 export interface TabItem<T extends string = string> {
@@ -36,6 +38,15 @@ export interface TabBarProps<T extends string = string> {
 export function TabBar<T extends string>({ items, selected, onSelect, hidden, idPrefix, className }: TabBarProps<T>) {
   const index = Math.max(0, items.findIndex((item) => item.id === selected))
   const buttons = useRef<Array<HTMLButtonElement | null>>([])
+  // The whole bar gives a little: it swells as the lens lifts, and leans when it's pulled past an end.
+  const bar = useRef<HTMLDivElement>(null)
+  const onFrame = useCallback((lift: number, past: number) => {
+    const el = bar.current?.firstElementChild
+    if (!(el instanceof HTMLElement)) return
+    el.style.scale = lift === 0 ? '' : (1 + 0.018 * lift).toFixed(4)
+    el.style.translate = past === 0 ? '' : `${(past * 60).toFixed(2)}px 0`
+  }, [])
+  const lens = useLens({ count: items.length, index, onPick: (i) => onSelect(items[i].id), reach: { x: 9, y: 9 }, zoom: 1.2, onFrame })
 
   // Arrow keys move between tabs, like any tablist.
   const onKeyDown = (e: ReactKeyboardEvent) => {
@@ -49,9 +60,11 @@ export function TabBar<T extends string>({ items, selected, onSelect, hidden, id
   }
 
   return (
-    <div className={cx('ui-tab-bar', className)} data-hidden={hidden || undefined} inert={hidden} aria-hidden={hidden || undefined}>
+    <div ref={bar} className={cx('ui-tab-bar', className)} data-hidden={hidden || undefined} inert={hidden} aria-hidden={hidden || undefined}>
       <GlassSurface className="ui-tab-bar__capsule">
         <div
+          {...lens.handlers}
+          ref={lens.track}
           className="ui-tab-bar__items"
           role="tablist"
           aria-label="Tabs"
@@ -59,14 +72,7 @@ export function TabBar<T extends string>({ items, selected, onSelect, hidden, id
           data-count={items.length}
           style={{ gridTemplateColumns: `repeat(${items.length}, 1fr)` }}
         >
-          <motion.span
-            className="ui-tab-bar__pill"
-            aria-hidden
-            style={{ width: `${100 / items.length}%` }}
-            initial={false}
-            animate={{ x: `${index * 100}%` }}
-            transition={springs.snappy}
-          />
+          <span ref={lens.thumb} className="ui-tab-bar__pill" aria-hidden style={{ width: `${100 / items.length}%`, transform: `translateX(${index * 100}%)` }} />
           {items.map((item, i) => (
             <TabButton
               key={item.id}
@@ -80,6 +86,17 @@ export function TabBar<T extends string>({ items, selected, onSelect, hidden, id
               onPress={() => onSelect(item.id)}
             />
           ))}
+          <LensGlass lens={lens}>
+            {items.map((item) => (
+              <span key={item.id} className="ui-tab-bar__face is-selected">
+                <span className="ui-tab-bar__glyph">
+                  <Icon name={item.icon} size={25} weight={2} />
+                  {badgeOf(item) > 0 && <LensText className={cx('ui-tab-bar__count', badgeOf(item) > 9 && 'is-wide')}>{badgeOf(item) > 9 ? '9+' : String(badgeOf(item))}</LensText>}
+                </span>
+                <LensText className="ui-tab-bar__label">{item.title}</LensText>
+              </span>
+            ))}
+          </LensGlass>
         </div>
       </GlassSurface>
     </div>
@@ -95,9 +112,10 @@ interface TabButtonProps {
   onPress: () => void
 }
 
+const badgeOf = ({ badge }: TabItem) => (badge !== undefined && Number.isFinite(badge) && badge > 0 ? Math.floor(badge) : 0)
+
 function TabButton({ item, selected, id, controls, buttonRef, onPress }: TabButtonProps) {
-  const { pressed, handlers } = usePress(true, 30)
-  const badge = item.badge !== undefined && Number.isFinite(item.badge) && item.badge > 0 ? Math.floor(item.badge) : 0
+  const badge = badgeOf(item)
   return (
     <button
       ref={buttonRef}
@@ -108,30 +126,30 @@ function TabButton({ item, selected, id, controls, buttonRef, onPress }: TabButt
       aria-selected={selected}
       aria-label={badge > 0 ? `${item.title}, ${badge} new` : undefined}
       tabIndex={selected ? 0 : -1}
-      className={cx('ui-tab-bar__item', selected && 'is-selected')}
-      data-pressed={pressed || undefined}
+      className="ui-tab-bar__item"
       onClick={onPress}
-      {...handlers}
     >
-      <span className="ui-tab-bar__glyph">
-        <Icon name={item.icon} size={25} weight={selected ? 2 : 1.8} className="ui-tab-bar__icon" />
-        <AnimatePresence initial={false}>
-          {badge > 0 && (
-            <motion.span
-              key="badge"
-              className={cx('ui-tab-bar__badge', badge > 9 && 'is-wide')}
-              aria-hidden
-              initial={{ scale: 0.4, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.4, opacity: 0 }}
-              transition={springs.bouncy}
-            >
-              {badge > 9 ? '9+' : badge}
-            </motion.span>
-          )}
-        </AnimatePresence>
+      <span className={cx('ui-tab-bar__face', selected && 'is-selected')} data-face>
+        <span className="ui-tab-bar__glyph">
+          <Icon name={item.icon} size={25} weight={selected ? 2 : 1.8} />
+          <AnimatePresence initial={false}>
+            {badge > 0 && (
+              <motion.span
+                key="badge"
+                className={cx('ui-tab-bar__badge ui-tab-bar__count', badge > 9 && 'is-wide')}
+                aria-hidden
+                initial={{ scale: 0.4, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 0.4, opacity: 0 }}
+                transition={springs.bouncy}
+              >
+                {badge > 9 ? '9+' : badge}
+              </motion.span>
+            )}
+          </AnimatePresence>
+        </span>
+        <span className="ui-tab-bar__label">{item.title}</span>
       </span>
-      <span className="ui-tab-bar__label">{item.title}</span>
     </button>
   )
 }

@@ -2,7 +2,7 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import { Icon } from './icons.tsx'
 import type { IconName } from './icons.tsx'
 import { ActivityIndicator } from './Feedback.tsx'
-import { cx, usePress } from './press.ts'
+import { cx } from './press.ts'
 import './button.css'
 
 export type ButtonVariant = 'filled' | 'gray' | 'plain' | 'destructive'
@@ -35,16 +35,13 @@ export function Button({
   ...rest
 }: ButtonProps) {
   const inactive = disabled || loading
-  const { pressed, handlers } = usePress(!inactive, 40)
   const iconSize = size === 'small' ? 16 : 20
   return (
     <button
       {...rest}
-      {...handlers}
       type={type}
       disabled={disabled}
       aria-busy={loading || undefined}
-      data-pressed={pressed || undefined}
       data-loading={loading || undefined}
       className={cx('ui-button', `ui-button--${variant}`, `ui-button--${size}`, fullWidth && 'ui-button--full', !children && 'ui-button--icon-only', className)}
       onClick={inactive ? undefined : onClick}

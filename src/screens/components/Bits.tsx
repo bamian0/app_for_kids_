@@ -3,7 +3,7 @@ import { useId } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import { formatMoney } from '../../domain/money.ts'
 import type { CurrencyCode } from '../../domain/types.ts'
-import { ActivityIndicator, CheckCircle, Icon, ScoreRing, cx } from '../../ui/index.ts'
+import { ActivityIndicator, CheckCircle, Icon, LiquidFill, ScoreRing, cx } from '../../ui/index.ts'
 import { formatScore } from './format.ts'
 import '../tasks.css'
 
@@ -141,17 +141,17 @@ export function StepRing({ done, total, size = 24, muted, onPress }: { done: num
       aria-hidden={onPress ? true : undefined}
       style={{ '--ring-size': `${size}px` } as CSSProperties}
     >
+      <LiquidFill full={fraction === 1} />
       <svg viewBox="0 0 24 24" className="tk-ring__svg" aria-hidden>
         <circle className="tk-ring__track" cx="12" cy="12" r="10.75" />
         <circle className="tk-ring__arc" cx="12" cy="12" r="10.75" pathLength={1} style={{ strokeDashoffset: 1 - fraction }} />
-        <circle className="tk-ring__fill" cx="12" cy="12" r="11.5" />
         <path className="tk-ring__tick" d="M7.4 12.3l3.15 3.15 6.05-6.7" pathLength={1} />
       </svg>
     </span>
   )
   if (!onPress) return ring
   return (
-    <button type="button" className="tk-ring-press" aria-label={`${label}. Details`} onClick={onPress}>
+    <button type="button" className="tk-ring-press" data-liquid aria-label={`${label}. Details`} onClick={onPress}>
       {ring}
     </button>
   )

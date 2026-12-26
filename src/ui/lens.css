@@ -1,0 +1,115 @@
+/* The lens (Lens.tsx). --glass goes from 0, the plain pill, to 1, lifted clear glass. */
+
+.ui-lens {
+  --glass: 0;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  border-radius: 999px;
+  pointer-events: none;
+  will-change: transform;
+}
+.ui-lens > * {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+/* Clear, a touch brighter than what's around it, with a shadow that says it's off the ground. */
+.ui-lens__body {
+  opacity: var(--glass);
+  background: radial-gradient(120% 130% at 50% 0%, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.14) 60%, rgba(255, 255, 255, 0.3));
+  box-shadow:
+    0 10px 26px rgba(0, 0, 0, 0.17),
+    0 2px 6px rgba(0, 0, 0, 0.09);
+}
+
+.ui-lens__window {
+  overflow: hidden;
+}
+/* The rim: what's just outside, squeezed in. */
+.ui-lens__window--edge {
+  opacity: var(--glass);
+  padding: 5px;
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+.ui-lens__view {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  transform-origin: 0 0;
+}
+.ui-lens__text::before {
+  content: attr(data-text);
+}
+/* It lands in no time: colours can't take theirs. */
+.ui-lens__view > * {
+  transition-duration: 0.05s;
+}
+
+/* Light around the edge: bright where it falls in, a breath of the prism where it leaves. */
+.ui-lens__shine {
+  opacity: var(--glass);
+  box-shadow:
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.75),
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.95),
+    inset 0 -1px 2px rgba(255, 255, 255, 0.7),
+    inset 0 -6px 12px rgba(255, 255, 255, 0.32),
+    inset 0 0 12px rgba(0, 0, 0, 0.05),
+    0 0 0 0.5px rgba(0, 0, 0, 0.06);
+}
+.ui-lens__shine::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: conic-gradient(from 200deg, transparent 0 8%, var(--iris-5) 16%, var(--iris-3) 24%, transparent 34% 56%, var(--iris-2) 66%, var(--iris-7) 74%, transparent 84%);
+  opacity: 0.55;
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+
+:root[data-theme="dark"] .ui-lens__body {
+  background: radial-gradient(120% 130% at 50% 0%, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.05) 60%, rgba(255, 255, 255, 0.12));
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.5),
+    0 2px 6px rgba(0, 0, 0, 0.35);
+}
+:root[data-theme="dark"] .ui-lens__shine {
+  box-shadow:
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.28),
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.5),
+    inset 0 -1px 2px rgba(255, 255, 255, 0.28),
+    inset 0 -6px 12px rgba(255, 255, 255, 0.08);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .ui-lens__body {
+    background: radial-gradient(120% 130% at 50% 0%, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.05) 60%, rgba(255, 255, 255, 0.12));
+    box-shadow:
+      0 10px 28px rgba(0, 0, 0, 0.5),
+      0 2px 6px rgba(0, 0, 0, 0.35);
+  }
+  :root:not([data-theme="light"]) .ui-lens__shine {
+    box-shadow:
+      inset 0 0 0 0.5px rgba(255, 255, 255, 0.28),
+      inset 0 1.5px 2px rgba(255, 255, 255, 0.5),
+      inset 0 -1px 2px rgba(255, 255, 255, 0.28),
+      inset 0 -6px 12px rgba(255, 255, 255, 0.08);
+  }
+}

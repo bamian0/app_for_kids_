@@ -3,7 +3,7 @@
 import type { ButtonHTMLAttributes, CSSProperties, ElementType, PointerEvent as ReactPointerEvent, ReactNode } from 'react'
 import { Icon } from './icons.tsx'
 import type { IconName } from './icons.tsx'
-import { cx, usePress } from './press.ts'
+import { cx } from './press.ts'
 import './glass.css'
 
 /**
@@ -70,15 +70,12 @@ export interface GlassButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonEl
 
 /** Bar button in a glass capsule, like iOS 26 navigation and toolbar items. */
 export function GlassButton({ icon, children, size = 'regular', prominent, className, disabled, type = 'button', ...rest }: GlassButtonProps) {
-  const { pressed, handlers } = usePress(!disabled, 30)
   const iconSize = size === 'small' ? 17 : size === 'large' ? 24 : 21
   return (
     <button
       {...rest}
-      {...handlers}
       type={type}
       disabled={disabled}
-      data-pressed={pressed || undefined}
       className={cx(
         'ui-glass ui-glass-button',
         `ui-glass-button--${size}`,
@@ -86,14 +83,8 @@ export function GlassButton({ icon, children, size = 'regular', prominent, class
         prominent && 'ui-glass-button--prominent',
         className,
       )}
-      onPointerMove={(e) => {
-        handlers.onPointerMove(e)
-        trackPointer(e)
-      }}
-      onPointerLeave={(e) => {
-        handlers.onPointerLeave()
-        resetPointer(e)
-      }}
+      onPointerMove={trackPointer}
+      onPointerLeave={resetPointer}
     >
       {icon && <Icon name={icon} size={iconSize} weight={2} />}
       {children != null && <span className="ui-glass-button__label">{children}</span>}

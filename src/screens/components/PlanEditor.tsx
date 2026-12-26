@@ -279,7 +279,7 @@ export function PlanEditor({ space, weekId, period: periodProp, tasks: server, d
                         </span>
                       )
                     )}
-                    <button type="button" className="tk-info" aria-label={`Details for ${task.title || 'task'}`} onClick={() => openSheet(task.id)}>
+                    <button type="button" className="tk-info" data-liquid aria-label={`Details for ${task.title || 'task'}`} onClick={() => openSheet(task.id)}>
                       <Icon name="info" size={22} />
                     </button>
                   </span>

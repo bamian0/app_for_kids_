@@ -1,5 +1,6 @@
 // iOS page sheets: card from the bottom with a grabber, medium/large detents, drag-to-dismiss with
 // velocity, the presenting view scaling back behind it, and a full-screen variant for flows.
+// One that a tap opened grows out of what was tapped, and flows back into it (SPEC §16); others slide up.
 import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import { createPortal } from 'react-dom'
@@ -8,6 +9,8 @@ import { SheetScopeContext, useUI } from './context.ts'
 import type { SheetDetent, SheetOptions, SheetScope } from './context.ts'
 import { NavReset } from './NavigationStack.tsx'
 import { blurFocusedField } from './keyboard.ts'
+import { colorOf, flow, inView, mix, sourceNow } from './liquid.ts'
+import type { Box, Source } from './liquid.ts'
 import { createVelocityTracker, prefersReducedMotion, rubberband, springs } from './motion.ts'
 import { cx } from './press.ts'
 import './sheet.css'
@@ -41,6 +44,16 @@ export function Sheet(props: SheetProps) {
 }
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v))
+
+/** While it grows out of something, the sheet stays where it's going and only its outline moves. */
+interface Morph {
+  source: Source
+  /** Where `y` is when it's all source; it's all sheet at the detent, or at `end` on the way back. */
+  start: number
+  end: number | null
+  /** The source on screen, as last seen. */
+  box: Box
+}
 
 /** Outside a UIProvider there is no keyboard-aware shell to measure, so the window it is. */
 function useWindowHeight(enabled: boolean) {
@@ -107,14 +120,67 @@ function SheetPresenter({
   detentRef.current = detent
 
   const y = useMotionValue(H)
+  // What's on screen: y, except while the sheet grows out of its source.
+  const place = useMotionValue(H)
+  const [source] = useState(sourceNow)
+  const morph = useRef<Morph | null>(null)
+  const sheetRef = useRef<HTMLDivElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
+  const contentRef = useRef<HTMLDivElement>(null)
+  const veilRef = useRef<HTMLDivElement>(null)
   const anim = useRef<{ stop: () => void } | null>(null)
   const closingVelocity = useRef(0)
   const dragging = useRef(false)
+
+  /** All sheet from here on. */
+  const endMorph = useCallback(() => {
+    morph.current = null
+    panelRef.current?.style.removeProperty('clip-path')
+    panelRef.current?.style.removeProperty('opacity')
+    contentRef.current?.style.removeProperty('transform')
+    veilRef.current?.style.setProperty('opacity', '0')
+  }, [])
+
+  /** Answers where the sheet is meanwhile: in its place at `rest`, or higher if the source is. */
+  const paintMorph = useCallback((m: Morph, t: number, rest: number): number => {
+    const sheet = sheetRef.current
+    const panel = panelRef.current
+    const layer = sheet?.parentElement
+    if (!sheet || !panel || !layer) return rest
+    if (m.source.el.isConnected) {
+      // It may be on the move too: the app behind steps back, a list grows.
+      const r = m.source.el.getBoundingClientRect()
+      if (r.width > 0) m.box = { x: r.left, y: r.top, w: r.width, h: r.height }
+    }
+    const o = layer.getBoundingClientRect()
+    const w = sheet.offsetWidth
+    const h = sheet.offsetHeight
+    // Its lower corners end up off screen.
+    const b = flow({ ...m.box, x: m.box.x - o.left, y: m.box.y - o.top }, { x: 0, y: rest, w, h: h + 44 }, t)
+    const top = Math.min(rest, b.y)
+    b.y -= top
+    const radius = mix(m.source.radius, geo.current.full ? 0 : 38, t)
+    panel.style.clipPath = `inset(${b.y.toFixed(1)}px ${(w - b.x - b.w).toFixed(1)}px ${(h - b.y - b.h).toFixed(1)}px ${b.x.toFixed(1)}px round ${radius.toFixed(1)}px)`
+    // It melts out of the source and back into it.
+    panel.style.opacity = clamp01(t / 0.07).toFixed(3)
+    if (veilRef.current) veilRef.current.style.opacity = (1 - clamp01((t - 0.1) / 0.4)).toFixed(3)
+    // What's in it rides along with the top edge.
+    if (contentRef.current) contentRef.current.style.transform = `translate3d(${(b.x + b.w / 2 - w / 2).toFixed(1)}px, ${b.y.toFixed(1)}px, 0) scale(${mix(0.9, 1, t).toFixed(4)})`
+    return top
+  }, [])
 
   // Derive dim (scrim) and cover (presenting view scale) from the sheet's position.
   useEffect(() => {
     const update = (v: number) => {
       const { positions: p, detents: d, full: f } = geo.current
+      const m = morph.current
+      if (m) {
+        const end = m.end ?? p[detentRef.current]
+        const t = (m.start - v) / Math.max(1, m.start - end)
+        if (t >= 1 && m.end === null) endMorph()
+        else place.set(paintMorph(m, clamp01(t), end))
+      }
+      if (!morph.current) place.set(v)
       if (f) {
         cover.set(0)
         dim.set(0)
@@ -127,12 +193,13 @@ function SheetPresenter({
     }
     update(y.get())
     return y.on('change', update)
-  }, [y, cover, dim])
+  }, [y, place, cover, dim, endMorph, paintMorph])
 
   const runTo = useCallback(
     (target: number, velocity = 0, onDone?: () => void) => {
       anim.current?.stop()
-      const transition = prefersReducedMotion() ? { duration: 0.2, ease: 'easeOut' as const } : { ...springs.sheet, velocity }
+      const spring = target === geo.current.positions.hidden ? springs.sheet : springs.liquid
+      const transition = prefersReducedMotion() ? { duration: 0.2, ease: 'easeOut' as const } : { ...spring, velocity }
       anim.current = animate(y, target, { ...transition, onComplete: onDone })
     },
     [y],
@@ -144,12 +211,20 @@ function SheetPresenter({
   onExitedRef.current = onExited
   useEffect(() => {
     if (open) {
+      if (source && !morph.current && y.get() >= geo.current.positions.hidden) morph.current = { source, start: y.get(), end: null, box: source.box }
       runTo(geo.current.positions[detentRef.current], 0)
     } else {
-      runTo(geo.current.positions.hidden, closingVelocity.current, () => onExitedRef.current())
+      const { hidden } = geo.current.positions
+      // Thrown away it falls; closed, it goes back where it came from, if that's still there.
+      if (source && !morph.current && closingVelocity.current === 0 && !dragging.current && !prefersReducedMotion() && inView(source.el)) {
+        morph.current = { source, start: hidden, end: y.get(), box: source.box }
+        // (It was lit up when it was tapped.)
+        veilRef.current?.style.setProperty('--veil', colorOf(source.el))
+      }
+      runTo(hidden, closingVelocity.current, () => onExitedRef.current())
       closingVelocity.current = 0
     }
-  }, [open, runTo])
+  }, [open, runTo, source, y])
 
   // Follow layout changes (rotation, stacking level) while presented.
   useEffect(() => {
@@ -173,7 +248,6 @@ function SheetPresenter({
   }, [])
 
   // Covered by a sheet above: shrink back like a stacked card.
-  const panelRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const el = panelRef.current
     if (!el) return
@@ -189,7 +263,6 @@ function SheetPresenter({
   }, [above])
 
   // ---- Drag gesture: touch (with scroll handoff) and mouse ----
-  const sheetRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const el = sheetRef.current
     if (!el) return
@@ -230,6 +303,10 @@ function SheetPresenter({
         // Commit an edit in progress (onBlur saves) before the sheet can go away.
         blurFocusedField()
         anim.current?.stop()
+        if (morph.current) {
+          endMorph()
+          y.set(place.get())
+        }
         dragging.current = true
         drag.y0 = yy
         drag.pos0 = y.get()
@@ -298,7 +375,7 @@ function SheetPresenter({
       el.removeEventListener('touchcancel', end)
       el.removeEventListener('pointerdown', onPointerDown)
     }
-  }, [y, H, runTo, requestClose])
+  }, [y, place, H, runTo, requestClose, endMorph])
 
   // Escape closes the top-most dismissible sheet.
   const isTop = myId != null && sheets.length > 0 && sheets[sheets.length - 1].id === myId
@@ -330,11 +407,12 @@ function SheetPresenter({
         aria-modal="true"
         aria-label={ariaLabel}
         className={cx('ui-sheet', full ? 'ui-sheet--full' : 'ui-sheet--card', className)}
-        style={{ y, height: H - largeTop, '--sheet-hidden': `${hiddenBelow}px` } as unknown as CSSProperties}
+        style={{ y: place, height: H - largeTop, '--sheet-hidden': `${hiddenBelow}px` } as unknown as CSSProperties}
       >
         <div ref={panelRef} className="ui-sheet__panel">
           {showGrabber && <div className="ui-sheet__grabber" aria-hidden />}
-          <div className="ui-sheet__content">
+          {source && <div ref={veilRef} className="ui-sheet__veil" style={{ '--veil': source.color || 'transparent' } as CSSProperties} aria-hidden />}
+          <div ref={contentRef} className="ui-sheet__content">
             <SheetScopeContext.Provider value={scope}>
               <NavReset>{children}</NavReset>
             </SheetScopeContext.Provider>

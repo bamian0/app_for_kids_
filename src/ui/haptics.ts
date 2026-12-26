@@ -19,6 +19,9 @@ function ensureSwitch(): HTMLLabelElement | null {
   return label
 }
 
+/** The haptic is a click of the app's own making; nobody tapped there. */
+export const isHaptic = (e: Event): boolean => label !== null && e.target instanceof Node && label.contains(e.target)
+
 const isIOS =
   typeof navigator !== 'undefined' &&
   (/iP(hone|ad|od)/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1))

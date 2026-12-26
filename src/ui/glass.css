@@ -61,7 +61,6 @@
   font: 600 17px/22px var(--font);
   letter-spacing: -0.012em;
   white-space: nowrap;
-  transition: transform 0.45s cubic-bezier(0.3, 1.4, 0.5, 1);
 }
 .ui-glass-button > * {
   position: relative;
@@ -107,14 +106,17 @@
   padding: 0;
 }
 
-/* iOS 26 glass swells and brightens under the finger. */
-.ui-glass-button[data-pressed] {
-  transform: scale(1.07);
-  transition-duration: 0.18s;
-  transition-timing-function: var(--ease-out);
+/* Glass swells under the finger (liquid.ts) and lights up from there. */
+.ui-glass-button::after {
+  transition: opacity 0.35s ease;
 }
-.ui-glass-button[data-pressed]::after {
+.ui-glass-button[data-lit]::after {
+  background: radial-gradient(circle at var(--press-x, 50%) var(--press-y, 50%), rgba(255, 255, 255, var(--press-light)), rgba(255, 255, 255, calc(var(--press-light) * 0.42)) 60%, rgba(255, 255, 255, 0.1) 110%);
   opacity: 1;
+  transition-duration: 0.08s;
+}
+.ui-glass-button--prominent[data-lit]::after {
+  background: radial-gradient(circle at var(--press-x, 50%) var(--press-y, 50%), color-mix(in srgb, var(--on-label) 38%, transparent), transparent 130%);
 }
 
 .ui-glass-button--prominent {

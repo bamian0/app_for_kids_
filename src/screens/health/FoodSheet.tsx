@@ -76,7 +76,7 @@ export function FoodSearch({ date, close }: { date: DateId; close: () => void })
       <div className="h-search">
         <Icon name="search" size={19} weight={2} />
         <TextField variant="filled" value={text} onChange={setText} placeholder="What did you eat?" aria-label="What did you eat?" autoCorrect="off" enterKeyHint="search" />
-        <button type="button" className="h-search__scan" aria-label="Scan a Barcode" onClick={scan}>
+        <button type="button" className="h-search__scan" data-liquid aria-label="Scan a Barcode" onClick={scan}>
           <Icon name="barcode" size={24} weight={1.8} />
         </button>
       </div>

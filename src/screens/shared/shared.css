@@ -254,10 +254,6 @@
   letter-spacing: -0.006em;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: transform 0.15s ease;
-}
-.sg-chip:active {
-  transform: scale(0.96);
 }
 .sg-chip.is-on {
   background: var(--label);

@@ -35,9 +35,23 @@
   overflow: hidden;
   border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
   background: var(--system-grouped-background);
-  box-shadow: 0 -1px 24px rgba(0, 0, 0, 0.1);
+  /* (The second one is more sheet below the screen, for when it springs past its place.) */
+  box-shadow:
+    0 -1px 24px rgba(0, 0, 0, 0.1),
+    0 60px 0 var(--system-grouped-background);
   transform-origin: 50% 0;
   isolation: isolate;
+}
+/* The colour of what it grows out of, while it does. */
+.ui-sheet__veil {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  background:
+    linear-gradient(var(--veil), var(--veil)),
+    var(--system-grouped-background);
+  opacity: 0;
+  pointer-events: none;
 }
 .ui-sheet--full .ui-sheet__panel {
   border-radius: 0;
@@ -47,6 +61,7 @@
 .ui-sheet__content {
   position: absolute;
   inset: 0;
+  transform-origin: 50% 0;
 }
 
 .ui-sheet__grabber {

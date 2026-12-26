@@ -241,6 +241,7 @@ export function GoalFields({
             <button
               key={u}
               type="button"
+              data-liquid
               className={cx('sg-chip', draft.unit.trim() === u && 'is-on')}
               aria-pressed={draft.unit.trim() === u}
               onClick={() => set({ unit: u })}

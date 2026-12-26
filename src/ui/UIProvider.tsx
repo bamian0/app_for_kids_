@@ -12,6 +12,7 @@ import { ToastLayer } from './Toast.tsx'
 import { IridescentEdgeGlow } from './Iridescence.tsx'
 import type { EdgeGlowHandle } from './Iridescence.tsx'
 import { trackKeyboard } from './keyboard.ts'
+import { attachLiquid } from './liquid.ts'
 import { attachUIBridge } from './bridge.ts'
 import './provider.css'
 
@@ -60,6 +61,7 @@ export function UIProvider({ children, theme }: UIProviderProps) {
   // The shell ends at the keyboard's top (--keyboard-inset), so its height is what sheets size to:
   // iOS keeps innerHeight unchanged while the keyboard is up.
   useEffect(() => trackKeyboard(), [])
+  useEffect(() => attachLiquid(document), [])
   useLayoutEffect(() => {
     const el = appRef.current
     if (!el) return

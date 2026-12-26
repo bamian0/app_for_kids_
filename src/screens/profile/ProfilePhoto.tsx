@@ -6,7 +6,6 @@ import { updateMyPhoto } from '../../data/api.ts'
 import { isIOS } from '../../push/index.ts'
 import { ActivityIndicator, Avatar, useAlert, useSheet, useToast } from '../../ui/index.ts'
 import type { DialogAction } from '../../ui/index.ts'
-import { usePress } from '../../ui/press.ts'
 import { openPhoto, PhotoError } from './image.ts'
 import { PhotoCropSheet } from './PhotoCropSheet.tsx'
 import './profile.css'
@@ -36,7 +35,6 @@ export function ProfilePhoto({ name, color, photo, size = 84 }: ProfilePhotoProp
   const { actionSheet, confirm } = useAlert()
   const sheet = useSheet()
   const toast = useToast()
-  const { pressed, handlers } = usePress(true)
   const library = useRef<HTMLInputElement>(null)
   const camera = useRef<HTMLInputElement>(null)
   // The photo being saved (null: being removed), shown in place of the stored one meanwhile.
@@ -113,11 +111,10 @@ export function ProfilePhoto({ name, color, photo, size = 84 }: ProfilePhotoProp
       <button
         type="button"
         className="p-avatar"
+        data-liquid
         aria-label={shown ? 'Change your photo' : 'Add a photo'}
         aria-busy={busy || undefined}
-        data-pressed={pressed || undefined}
         onClick={() => void menu()}
-        {...handlers}
       >
         <span className="p-avatar__clip">
           <Avatar name={name} color={color} photo={shown} size={size} />

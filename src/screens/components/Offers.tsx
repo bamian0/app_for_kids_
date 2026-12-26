@@ -10,7 +10,6 @@ import { formatWeekRange, weekIdFor } from '../../domain/time.ts'
 import type { Offer, Space, UID, WeekId } from '../../domain/types.ts'
 import { Avatar, Button, EmptyState, GlassButton, Icon, Row, Screen, Section, SegmentedControl, cx, haptic, transitionFor, useAlert, useSheet, useToast } from '../../ui/index.ts'
 import type { IconName } from '../../ui/index.ts'
-import { usePress } from '../../ui/press.ts'
 import { ErrorText, StepList, TaskBadge } from './Bits.tsx'
 import { useNow } from './clock.ts'
 import { quoted } from './cancel.ts'
@@ -58,9 +57,8 @@ function OfferBlock({ children, label, steps }: { children: ReactNode; label: st
 }
 
 function RoundButton({ icon, label, strong, disabled, onPress }: { icon: IconName; label: string; strong?: boolean; disabled?: boolean; onPress: () => void }) {
-  const { pressed, handlers } = usePress(!disabled, 0)
   return (
-    <button type="button" className="tk-round" data-strong={strong || undefined} data-pressed={pressed || undefined} aria-label={label} disabled={disabled} onClick={onPress} {...handlers}>
+    <button type="button" className="tk-round" data-liquid data-strong={strong || undefined} aria-label={label} disabled={disabled} onClick={onPress}>
       <Icon name={icon} size={16} weight={2.7} />
     </button>
   )

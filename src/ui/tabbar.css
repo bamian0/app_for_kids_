@@ -81,7 +81,6 @@
   max-width: 100%;
   padding: 4px;
   pointer-events: auto;
-  touch-action: manipulation;
 }
 
 .ui-tab-bar__items {
@@ -89,9 +88,11 @@
   z-index: 2;
   display: grid;
   height: calc(var(--tab-bar-height) - 8px);
+  /* A finger along the bar moves the lens, never the page. */
+  touch-action: none;
 }
 
-/* The selected tab sits on a soft pill that springs from tab to tab. */
+/* The selected tab sits on a soft pill, which lifts off as a lens (lens.css) when it moves. */
 .ui-tab-bar__pill {
   position: absolute;
   top: 0;
@@ -104,41 +105,47 @@
 
 .ui-tab-bar__item {
   position: relative;
+  min-width: 92px;
+  height: 100%;
+  border-radius: 999px;
+}
+/* What a tab shows, apart from the button it is: the lens cuts it away underneath itself. */
+.ui-tab-bar__face {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 2px;
-  min-width: 92px;
+  min-width: 0;
   height: 100%;
   padding: 0 10px;
-  border-radius: 999px;
   color: var(--tab-bar-item);
   transition: color 0.2s ease;
 }
-.ui-tab-bar__item.is-selected {
+.ui-tab-bar__face.is-selected {
   color: var(--label);
 }
 /* Four tabs share the capsule at 375 points: narrower items, the same labels. */
 .ui-tab-bar__items[data-count="4"] .ui-tab-bar__item {
   min-width: min(80px, calc((100vw - 48px) / 4));
+}
+.ui-tab-bar__items[data-count="4"] .ui-tab-bar__face {
   padding: 0 6px;
 }
 /* Five fill it edge to edge. */
 .ui-tab-bar__items[data-count="5"] .ui-tab-bar__item {
   min-width: min(76px, calc((100vw - 48px) / 5));
+}
+.ui-tab-bar__items[data-count="5"] .ui-tab-bar__face {
   padding: 0 2px;
 }
 .ui-tab-bar__glyph {
   position: relative;
   display: inline-flex;
 }
-.ui-tab-bar__icon {
-  transition: transform 0.35s cubic-bezier(0.3, 1.4, 0.5, 1);
-}
 /* The app-icon badge: a red count at the icon's top trailing corner. It sits over the glyph, so the icon and
    the label never move when it comes and goes. */
-.ui-tab-bar__badge {
+.ui-tab-bar__count {
   position: absolute;
   top: -4px;
   left: calc(100% - 9px);
@@ -154,12 +161,8 @@
   text-align: center;
   pointer-events: none;
 }
-.ui-tab-bar__badge.is-wide {
+.ui-tab-bar__count.is-wide {
   padding: 0 4px;
-}
-.ui-tab-bar__item[data-pressed] .ui-tab-bar__icon {
-  transform: scale(0.88);
-  transition-duration: 0.15s;
 }
 .ui-tab-bar__label {
   max-width: 100%;
@@ -169,7 +172,7 @@
   font: 500 10px/12px var(--font);
   letter-spacing: 0.01em;
 }
-.ui-tab-bar__item.is-selected .ui-tab-bar__label {
+.ui-tab-bar__face.is-selected .ui-tab-bar__label {
   font-weight: 600;
 }
 .ui-tab-bar__item:focus-visible {
@@ -202,8 +205,5 @@
     transition:
       opacity 0.2s ease,
       visibility 0s linear 0.2s;
-  }
-  .ui-tab-bar__icon {
-    transition: none;
   }
 }

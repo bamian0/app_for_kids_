@@ -12,7 +12,6 @@ import { addWeeks, isMonthlyReviewWeek, monthIdForWeek, weekIdFor, weekPhase } f
 import type { Space, UID, WeekData, WeekId } from '../domain/types.ts'
 import { Avatar, AvatarStack, Button, EmptyState, GlassButton, Icon, Row, ScoreRing, Screen, Section, cx, useAlert, useNav, useSheet, useTabBar, useToast } from '../ui/index.ts'
 import type { IconName } from '../ui/index.ts'
-import { usePress } from '../ui/press.ts'
 import { Loading } from './components/Bits.tsx'
 import { useNow } from './components/clock.ts'
 import { monthName, wholePercent } from './components/format.ts'
@@ -106,7 +105,7 @@ export function SpacesScreen() {
       trailing={
         <>
           <GlassButton icon="plus" aria-label="New space or join" onClick={addMenu} />
-          <button type="button" className="s-avatar-button" aria-label="Profile" onClick={() => present((close) => <ProfileSheet close={close} onInstallGuide={() => installGuide()} />)}>
+          <button type="button" className="s-avatar-button" data-liquid aria-label="Profile" onClick={() => present((close) => <ProfileSheet close={close} onInstallGuide={() => installGuide()} />)}>
             <Avatar name={myName} color={mine.color} photo={mine.photo} size={36} />
           </button>
         </>
@@ -169,7 +168,6 @@ function SpaceCard({ space, uid, onOpen }: { space: Space; uid: UID; onOpen: () 
   const nowMs = useNow()
   // The cutover in force here (SPEC §12.3): recorded, else the month after the one in progress.
   const dealsFrom = cutoverAt(space, nowMs, useDealsFrom())
-  const { pressed, handlers } = usePress(true, 70)
   const weekId = weekIdFor(nowMs, space.timezone)
   const monthId = monthIdForWeek(weekId)
   // A month that ended less than a week ago: its verdict leads the card.
@@ -257,7 +255,7 @@ function SpaceCard({ space, uid, onOpen }: { space: Space; uid: UID; onOpen: () 
   const others = space.memberIds.length - 1
 
   return (
-    <button type="button" className="s-space-card" data-pressed={pressed || undefined} onClick={onOpen} {...handlers}>
+    <button type="button" className="s-space-card" data-liquid="sink" onClick={onOpen}>
       <span className="s-space-card__top">
         <span className="s-space-card__info">
           <span className="s-space-card__name">{space.name}</span>

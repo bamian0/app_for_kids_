@@ -270,7 +270,7 @@ export function Training({ days, day, today }: { days: HealthDay[]; day: HealthD
           <WorkoutHead
             workout={workout}
             menu={
-              <button type="button" className="m-balance__menu h-workout__menu" aria-label="Workout options" onClick={() => void menu()}>
+              <button type="button" className="m-balance__menu h-workout__menu" data-liquid aria-label="Workout options" onClick={() => void menu()}>
                 <Icon name="ellipsis" size={19} weight={2} />
               </button>
             }
@@ -304,13 +304,13 @@ export function Training({ days, day, today }: { days: HealthDay[]; day: HealthD
           <span className="m-note__text">{day.rest ? 'Resting is part of the plan. Changed your mind? Pick a workout.' : 'Pick one, then tick off each exercise.'}</span>
           <div className="h-chips">
             {workouts?.map((w) => (
-              <button key={w.id} type="button" onClick={() => start(w)}>
+              <button key={w.id} type="button" data-liquid onClick={() => start(w)}>
                 {w.name}
               </button>
             ))}
             {workouts?.length === 0 &&
               STARTERS.map((s) => (
-                <button key={s.name} type="button" onClick={() => startReady(s)}>
+                <button key={s.name} type="button" data-liquid onClick={() => startReady(s)}>
                   {s.name}
                 </button>
               ))}

@@ -1,19 +1,22 @@
-// Segmented control with a sliding capsule thumb, and the 3-way review MarkPicker built on the same track.
-import type { ReactNode } from 'react'
-import { motion } from 'motion/react'
+// Segmented control whose thumb is a lens (Lens.tsx): tap an option or drag to it. And the 3-way review MarkPicker,
+// built on the same track.
 import type { ReviewMark } from '../domain/types.ts'
 import { Icon } from './icons.tsx'
 import type { IconName } from './icons.tsx'
 import { haptic } from './haptics.ts'
-import { springs } from './motion.ts'
+import { LensGlass, LensText, useLens } from './Lens.tsx'
 import { cx } from './press.ts'
 import './segmented.css'
 
 export interface SegmentOption<T extends string> {
   value: T
-  label: ReactNode
+  label: string
   'aria-label'?: string
 }
+
+/** The track's padding, and how far the glass reaches out of it. */
+const PAD = 3
+const REACH = { x: 5, y: 7 }
 
 export interface SegmentedControlProps<T extends string> {
   options: Array<SegmentOption<T>>
@@ -39,22 +42,18 @@ export function SegmentedControl<T extends string>({
 }: SegmentedControlProps<T>) {
   const index = Math.max(0, options.findIndex((o) => o.value === value))
   const n = Math.max(1, options.length)
+  const lens = useLens({ count: n, index, onPick: (i) => onChange(options[i].value), disabled, pad: PAD, reach: REACH, delayMs: 70 })
   return (
     <div
+      {...lens.handlers}
+      ref={lens.track}
       role="radiogroup"
       aria-label={ariaLabel}
       aria-disabled={disabled || undefined}
       className={cx('ui-segmented', `ui-segmented--${size}`, fullWidth && 'ui-segmented--full', className)}
       style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}
     >
-      <motion.span
-        className="ui-segmented__thumb"
-        style={{ width: `calc((100% - 6px) / ${n})` }}
-        initial={false}
-        animate={{ x: `${index * 100}%` }}
-        transition={springs.snappy}
-        aria-hidden
-      />
+      <span ref={lens.thumb} className="ui-segmented__thumb" style={{ width: `calc((100% - 6px) / ${n})`, transform: `translateX(${index * 100}%)` }} aria-hidden />
       {options.map((o) => {
         const selected = o.value === value
         return (
@@ -65,17 +64,26 @@ export function SegmentedControl<T extends string>({
             aria-checked={selected}
             aria-label={o['aria-label']}
             disabled={disabled}
-            className={cx('ui-segmented__option', selected && 'is-selected')}
+            className="ui-segmented__option"
             onClick={() => {
               if (selected) return
               haptic()
               onChange(o.value)
             }}
           >
-            {o.label}
+            <span className={cx('ui-segmented__face', selected && 'is-selected')} data-face>
+              <span className="ui-segmented__label">{o.label}</span>
+            </span>
           </button>
         )
       })}
+      <LensGlass lens={lens}>
+        {options.map((o) => (
+          <span key={o.value} className="ui-segmented__face is-selected">
+            <LensText className="ui-segmented__label">{o.label}</LensText>
+          </span>
+        ))}
+      </LensGlass>
     </div>
   )
 }
@@ -114,19 +122,21 @@ export function MarkPicker({ value, onChange, choices = 'marks', size = 'regular
   const options = choices === 'vote' ? VOTES : MARKS
   const index = options.findIndex((m) => m.value === value)
   const compact = size === 'compact'
+  const lens = useLens({ count: options.length, index, onPick: (i) => onChange(options[i].value), disabled, pad: PAD, reach: REACH, delayMs: 70 })
+  const icon = (m: Choice) => <Icon name={m.icon} size={compact ? 17 : m.icon === 'minusCircle' ? 17 : 15} weight={m.icon === 'halfCircle' || m.icon === 'minusCircle' ? 1.8 : 2.4} />
   return (
     <div
+      {...lens.handlers}
+      ref={lens.track}
       role="radiogroup"
       aria-label={ariaLabel ?? 'Mark'}
       className={cx('ui-segmented ui-mark', choices === 'vote' && 'ui-mark--vote', compact ? 'ui-mark--compact' : 'ui-segmented--full', className)}
       data-mark={index < 0 ? undefined : String(value)}
     >
-      <motion.span
+      <span
+        ref={lens.thumb}
         className="ui-segmented__thumb ui-mark__thumb"
-        style={{ width: `calc((100% - 6px) / ${options.length})` }}
-        initial={false}
-        animate={{ x: `${Math.max(0, index) * 100}%`, opacity: index < 0 ? 0 : 1, scale: index < 0 ? 0.85 : 1 }}
-        transition={springs.snappy}
+        style={{ width: `calc((100% - 6px) / ${options.length})`, transform: `translateX(${Math.max(0, index) * 100}%)`, opacity: index < 0 ? 0 : 1 }}
         aria-hidden
       />
       {options.map((m) => {
@@ -139,7 +149,7 @@ export function MarkPicker({ value, onChange, choices = 'marks', size = 'regular
             aria-checked={selected}
             aria-label={m.label}
             disabled={disabled}
-            className={cx('ui-segmented__option ui-mark__option', selected && 'is-selected')}
+            className="ui-segmented__option ui-mark__option"
             data-value={String(m.value)}
             onClick={() => {
               if (selected) return
@@ -147,11 +157,21 @@ export function MarkPicker({ value, onChange, choices = 'marks', size = 'regular
               onChange(m.value)
             }}
           >
-            <Icon name={m.icon} size={compact ? 17 : m.icon === 'minusCircle' ? 17 : 15} weight={m.icon === 'halfCircle' || m.icon === 'minusCircle' ? 1.8 : 2.4} />
-            {!compact && <span>{m.label}</span>}
+            <span className={cx('ui-segmented__face ui-mark__face', selected && 'is-selected')} data-face>
+              {icon(m)}
+              {!compact && <span className="ui-segmented__label">{m.label}</span>}
+            </span>
           </button>
         )
       })}
+      <LensGlass lens={lens}>
+        {options.map((m) => (
+          <span key={m.label} className="ui-segmented__face ui-mark__face is-selected" data-value={String(m.value)}>
+            {icon(m)}
+            {!compact && <LensText className="ui-segmented__label">{m.label}</LensText>}
+          </span>
+        ))}
+      </LensGlass>
     </div>
   )
 }

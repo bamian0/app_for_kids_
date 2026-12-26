@@ -9,11 +9,25 @@
   font-weight: 600;
   white-space: nowrap;
   transition:
-    transform 0.32s var(--ease-out),
     opacity 0.2s ease,
     background-color 0.2s ease;
   -webkit-user-select: none;
   user-select: none;
+}
+/* It swells under the finger (liquid.ts) and lights up from there. */
+.ui-button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(circle at var(--press-x, 50%) var(--press-y, 50%), color-mix(in srgb, currentColor 34%, transparent), color-mix(in srgb, currentColor 9%, transparent) 110px);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.ui-button[data-lit]::after {
+  opacity: 1;
+  transition-duration: 0.08s;
 }
 
 .ui-button__content {
@@ -39,11 +53,6 @@
 
 .ui-button[data-loading] .ui-button__content {
   visibility: hidden;
-}
-
-.ui-button[data-pressed] {
-  transform: scale(0.965);
-  transition-duration: 0.12s;
 }
 
 .ui-button:disabled {
@@ -94,25 +103,24 @@
   background: var(--label);
   color: var(--on-label);
 }
-.ui-button--filled[data-pressed] {
-  opacity: 0.82;
-}
 .ui-button--gray {
   background: var(--secondary-system-fill);
   color: var(--label);
 }
-.ui-button--gray[data-pressed],
-.ui-button--destructive[data-pressed] {
-  background: var(--system-fill);
+.ui-button--gray::after,
+.ui-button--destructive::after {
+  background: radial-gradient(circle at var(--press-x, 50%) var(--press-y, 50%), color-mix(in srgb, currentColor 15%, transparent), color-mix(in srgb, currentColor 5%, transparent) 110px);
 }
 .ui-button--plain {
   color: var(--tint);
   padding-left: 8px;
   padding-right: 8px;
 }
-.ui-button--plain[data-pressed] {
-  opacity: 0.45;
-  transform: none;
+.ui-button--plain::after {
+  content: none;
+}
+.ui-button--plain[data-lit] {
+  opacity: 0.55;
 }
 .ui-button--destructive {
   background: var(--secondary-system-fill);

@@ -25,6 +25,7 @@ import {
   SegmentedControl,
   Sheet,
   Shimmer,
+  TabView,
   Text,
   TextArea,
   TextFieldRow,
@@ -64,11 +65,37 @@ const TASKS = [
   { id: 't4', title: 'Update the reel' },
 ]
 
+/** gallery.html, or gallery.html?tabs for the tab bar. */
 export function Gallery() {
+  return <UIProvider>{new URLSearchParams(location.search).has('tabs') ? <Tabs /> : <NavigationStack root={<Home />} />}</UIProvider>
+}
+
+type TabId = 'spaces' | 'overview' | 'health' | 'goals' | 'friends'
+
+function Tabs() {
+  const [tab, setTab] = useState<TabId>('spaces')
+  const screen = (title: string) => (
+    <Screen title={title} trailing={<GlassButton icon="plus" aria-label="Add" />}>
+      {PEOPLE.map((p) => (
+        <Section key={p.id}>
+          <Row leading={<Avatar name={p.name} color={p.color} size={38} />} title={p.name} subtitle="4 of 5 tasks" detail="96%" chevron onPress={() => {}} />
+          <Row title="Last week" detail="88%" />
+        </Section>
+      ))}
+    </Screen>
+  )
   return (
-    <UIProvider>
-      <NavigationStack root={<Home />} />
-    </UIProvider>
+    <TabView
+      selected={tab}
+      onSelect={setTab}
+      tabs={[
+        { id: 'spaces', title: 'Spaces', icon: 'squareStack', root: screen('Spaces') },
+        { id: 'overview', title: 'Overview', icon: 'chartBar', root: screen('Overview') },
+        { id: 'health', title: 'Health', icon: 'heart', root: screen('Health') },
+        { id: 'goals', title: 'Goals', icon: 'target', root: screen('Goals') },
+        { id: 'friends', title: 'Friends', icon: 'person2', badge: 2, root: screen('Friends') },
+      ]}
+    />
   )
 }
 

@@ -155,14 +155,14 @@ export function MonthView({ space, profiles: spaceProfiles, onOpenWeek, onOpenMo
   return (
     <>
       <div className="s-month-switch">
-        <button type="button" className="s-month-switch__arrow" aria-label="Previous month" disabled={monthId <= first} onClick={() => setMonthId(addMonths(monthId, -1))}>
+        <button type="button" className="s-month-switch__arrow" data-liquid aria-label="Previous month" disabled={monthId <= first} onClick={() => setMonthId(addMonths(monthId, -1))}>
           <Icon name="chevronLeft" size={20} weight={2.4} />
         </button>
         <div className="s-month-switch__title">
           <span>{formatMonth(monthId)}</span>
           <span className="s-month-switch__sub">{complete ? 'Final' : monthId === current ? 'In progress' : 'Not over yet'}</span>
         </div>
-        <button type="button" className="s-month-switch__arrow" aria-label="Next month" disabled={monthId >= current} onClick={() => setMonthId(addMonths(monthId, 1))}>
+        <button type="button" className="s-month-switch__arrow" data-liquid aria-label="Next month" disabled={monthId >= current} onClick={() => setMonthId(addMonths(monthId, 1))}>
           <Icon name="chevronRight" size={20} weight={2.4} />
         </button>
       </div>

@@ -196,13 +196,9 @@
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  transition: transform 0.2s var(--ease-out);
 }
 .s-avatar-button .ui-avatar {
   box-shadow: 0 0 0 0.5px var(--glass-edge), var(--glass-shadow);
-}
-.s-avatar-button:active {
-  transform: scale(0.92);
 }
 
 .s-cards {
@@ -221,14 +217,6 @@
   background: var(--secondary-system-grouped-background);
   box-shadow: var(--card-shadow);
   text-align: left;
-  transition:
-    transform 0.35s var(--ease-out),
-    background-color 0.35s ease;
-}
-/* Delayed like rows (usePress), so starting a scroll on a card doesn't shrink it. */
-.s-space-card[data-pressed] {
-  transform: scale(0.975);
-  transition-duration: 0.12s;
 }
 .s-space-card__top {
   display: flex;

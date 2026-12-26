@@ -40,7 +40,7 @@ export function ScheduleNotice({ view, onOpen, onDismiss }: ScheduleNoticeProps)
             <span className="sp-line__subtitle">{view.kind === 'own' ? <OwnTimes line={view.subtitle} /> : view.subtitle}</span>
           </span>
         </button>
-        <button type="button" className="sp-close" aria-label="Dismiss" onClick={() => onDismiss(view.seenKey)}>
+        <button type="button" className="sp-close" data-liquid aria-label="Dismiss" onClick={() => onDismiss(view.seenKey)}>
           <span className="sp-close__dot">
             <Icon name="xmark" size={11} weight={3} />
           </span>

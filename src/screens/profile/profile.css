@@ -11,10 +11,6 @@
   color: inherit;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: transform 0.2s var(--ease-out);
-}
-.p-avatar[data-pressed] {
-  transform: scale(0.96);
 }
 .p-avatar__clip {
   position: relative;

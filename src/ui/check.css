@@ -18,7 +18,34 @@
   height: var(--check-size);
 }
 
+/* A rounded square, bigger than the glass, turns as it comes up: its edge is the surface, and it sloshes. */
+.ui-liquid {
+  position: absolute;
+  inset: 2%;
+  overflow: hidden;
+  border-radius: 50%;
+  color: var(--label);
+  pointer-events: none;
+}
+.ui-liquid::before {
+  content: "";
+  position: absolute;
+  top: -60%;
+  left: -60%;
+  width: 220%;
+  height: 220%;
+  border-radius: 38%;
+  background: currentColor;
+  transform: translateY(84%) rotate(0deg);
+  transition: transform 0.32s cubic-bezier(0.25, 0.1, 0.6, 1);
+}
+.ui-liquid[data-full]::before {
+  transform: translateY(0) rotate(200deg);
+  transition: transform 0.75s cubic-bezier(0.2, 0.75, 0.3, 1);
+}
+
 .ui-check__svg {
+  position: relative;
   display: block;
   width: 100%;
   height: 100%;
@@ -32,13 +59,6 @@
   transition: stroke 0.2s ease;
 }
 
-.ui-check__fill {
-  fill: var(--label);
-  transform-origin: 12px 12px;
-  transform: scale(0);
-  transition: transform 0.22s var(--ease-out);
-}
-
 .ui-check__tick {
   fill: none;
   stroke: var(--on-label);
@@ -50,16 +70,12 @@
   transition: stroke-dashoffset 0.12s ease;
 }
 
-.ui-check.is-checked .ui-check__fill {
-  transform: scale(1);
-  transition: transform 0.32s cubic-bezier(0.3, 1.25, 0.5, 1);
-}
 .ui-check.is-checked .ui-check__ring {
   stroke: var(--label);
 }
 .ui-check.is-checked .ui-check__tick {
   stroke-dashoffset: 0;
-  transition: stroke-dashoffset 0.3s cubic-bezier(0.55, 0, 0.35, 1) 0.1s;
+  transition: stroke-dashoffset 0.3s cubic-bezier(0.55, 0, 0.35, 1) 0.22s;
 }
 
 /* Prism glint clipped to the circle. */
@@ -116,9 +132,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ui-check__fill,
+  .ui-liquid::before,
+  .ui-liquid[data-full]::before,
   .ui-check__tick,
-  .ui-check.is-checked .ui-check__fill,
   .ui-check.is-checked .ui-check__tick {
     transition-duration: 0.01s;
     transition-delay: 0s;

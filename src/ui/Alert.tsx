@@ -1,10 +1,13 @@
-// iOS 26 alerts (centered card, capsule buttons side by side or stacked) and action sheets.
+// iOS 26 alerts (centered card, capsule buttons side by side or stacked) and action sheets. Both flow out of
+// what was tapped (SPEC §16).
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, animate, motion, useMotionValue } from 'motion/react'
+import type { TargetAndTransition } from 'motion/react'
 import { useRequiredUI, useUI } from './context.ts'
 import type { DialogAction, DialogKind, DialogSpec } from './context.ts'
+import { sourceNow } from './liquid.ts'
 import { springs } from './motion.ts'
 import { cx } from './press.ts'
 import './alert.css'
@@ -68,6 +71,41 @@ export function useAlert(): UseAlert {
 
 // ---- Rendering ----
 
+/** A drop leaves what was tapped and becomes this: wide first, then tall. Without a tap, `flowed` is false. */
+function useFlowIn() {
+  const ref = useRef<HTMLDivElement>(null)
+  const [source] = useState(sourceNow)
+  const x = useMotionValue(0)
+  const y = useMotionValue(0)
+  const scaleX = useMotionValue(1)
+  const scaleY = useMotionValue(1)
+  const opacity = useMotionValue(source ? 0 : 1)
+  const [exit, setExit] = useState<TargetAndTransition>()
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el || !source) return
+    const r = el.getBoundingClientRect()
+    const dx = source.box.x + source.box.w / 2 - (r.left + r.width / 2)
+    const dy = source.box.y + source.box.h / 2 - (r.top + r.height / 2)
+    const sx = Math.min(0.94, Math.max(0.16, source.box.w / r.width))
+    const sy = Math.min(0.94, Math.max(0.14, source.box.h / r.height))
+    x.set(dx)
+    y.set(dy)
+    scaleX.set(sx)
+    scaleY.set(sy)
+    const playing = [
+      animate(x, 0, springs.liquid),
+      animate(y, 0, springs.liquid),
+      animate(scaleX, 1, { type: 'spring', stiffness: 340, damping: 27 }),
+      animate(scaleY, 1, { type: 'spring', stiffness: 260, damping: 23 }),
+      animate(opacity, 1, { duration: 0.14, ease: 'easeOut' }),
+    ]
+    setExit({ x: dx * 0.3, y: dy * 0.3, scaleX: 0.72, scaleY: 0.66, opacity: 0, transition: { duration: 0.2, ease: [0.4, 0, 0.9, 0.6], opacity: { duration: 0.16 } } })
+    return () => playing.forEach((p) => p.stop())
+  }, [source, x, y, scaleX, scaleY, opacity])
+  return { ref, flowed: source !== null, exit, style: { x, y, scaleX, scaleY, opacity } }
+}
+
 function orderedAlertActions(actions: DialogAction[], row: boolean): DialogAction[] {
   const cancel = actions.filter((a) => a.style === 'cancel')
   const rest = actions.filter((a) => a.style !== 'cancel')
@@ -86,15 +124,21 @@ function AlertCard({ spec, onSelect }: { spec: DialogSpec; onSelect: (a: DialogA
     const cut = [...actionsRef.current.children].some((button) => button.scrollWidth > button.clientWidth + 1)
     if (cut) setStacked(true)
   }, [row, spec])
+  const { ref, flowed, exit, style } = useFlowIn()
   return (
     <motion.div
+      ref={ref}
       className="ui-alert"
       role="alertdialog"
       aria-modal="true"
       aria-label={spec.title}
-      initial={{ opacity: 0, scale: 1.1 }}
-      animate={{ opacity: 1, scale: 1, transition: springs.snappy }}
-      exit={{ opacity: 0, scale: 0.97, transition: { duration: 0.16 } }}
+      {...(flowed
+        ? { style, initial: false, exit }
+        : {
+            initial: { opacity: 0, scale: 1.1 },
+            animate: { opacity: 1, scale: 1, transition: springs.snappy },
+            exit: { opacity: 0, scale: 0.97, transition: { duration: 0.16 } },
+          })}
     >
       {(spec.title || spec.message) && (
         <div className="ui-alert__text">
@@ -126,17 +170,18 @@ function AlertCard({ spec, onSelect }: { spec: DialogSpec; onSelect: (a: DialogA
 function ActionSheetCard({ spec, onSelect }: { spec: DialogSpec; onSelect: (a: DialogAction) => void }) {
   const cancel = spec.actions.find((a) => a.style === 'cancel')
   const rest = spec.actions.filter((a) => a !== cancel)
+  const { ref, flowed, exit, style } = useFlowIn()
   return (
     <motion.div
       className="ui-actionsheet"
       role="dialog"
       aria-modal="true"
       aria-label={spec.title ?? 'Actions'}
-      initial={{ y: '110%' }}
-      animate={{ y: 0, transition: springs.sheet }}
-      exit={{ y: '110%', transition: { duration: 0.24, ease: [0.4, 0, 1, 1] } }}
+      initial={flowed ? false : { y: '110%' }}
+      animate={{ y: 0, transition: springs.liquid }}
+      exit={flowed ? { opacity: 1, transition: { duration: 0.2 } } : { y: '110%', transition: { duration: 0.24, ease: [0.4, 0, 1, 1] } }}
     >
-      <div className="ui-actionsheet__group">
+      <motion.div ref={ref} className="ui-actionsheet__group" style={style} exit={flowed ? exit : undefined}>
         {(spec.title || spec.message) && (
           <div className="ui-actionsheet__header">
             {spec.title && <div className="ui-actionsheet__title">{spec.title}</div>}
@@ -153,11 +198,19 @@ function ActionSheetCard({ spec, onSelect }: { spec: DialogSpec; onSelect: (a: D
             {a.label}
           </button>
         ))}
-      </div>
+      </motion.div>
+      {/* Cancel parts from the rest like a second drop. */}
       {cancel && (
-        <button type="button" className="ui-actionsheet__cancel" onClick={() => onSelect(cancel)}>
+        <motion.button
+          type="button"
+          className="ui-actionsheet__cancel"
+          initial={flowed ? { y: -64, scaleX: 0.6, scaleY: 0.8, opacity: 0 } : false}
+          animate={{ y: 0, scaleX: 1, scaleY: 1, opacity: 1, transition: { type: 'spring', stiffness: 320, damping: 22, delay: 0.09, opacity: { duration: 0.12, delay: 0.09 } } }}
+          exit={flowed ? { y: -40, scaleX: 0.7, opacity: 0, transition: { duration: 0.16 } } : undefined}
+          onClick={() => onSelect(cancel)}
+        >
           {cancel.label}
-        </button>
+        </motion.button>
       )}
     </motion.div>
   )

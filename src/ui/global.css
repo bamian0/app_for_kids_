@@ -56,6 +56,8 @@
   --glass-edge: rgba(0, 0, 0, 0.07);
   --glass-shadow: 0 8px 28px rgba(0, 0, 0, 0.1), 0 1px 3px rgba(0, 0, 0, 0.06);
   --glass-solid: #f9f9fb;
+  /* The light under a finger on glass. */
+  --press-light: 0.95;
   --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
 
   /* Iridescence: light through a prism, used sparingly for moments. Pastel stops picked in OKLCH
@@ -143,6 +145,7 @@
     --glass-edge: rgba(255, 255, 255, 0.1);
     --glass-shadow: 0 8px 28px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.3);
     --glass-solid: #2c2c2e;
+    --press-light: 0.4;
     --card-shadow: none;
     --iris-1: #ffaf7d;
     --iris-2: #ffa1b3;
@@ -194,6 +197,7 @@
   --glass-edge: rgba(255, 255, 255, 0.1);
   --glass-shadow: 0 8px 28px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.3);
   --glass-solid: #2c2c2e;
+  --press-light: 0.4;
   --card-shadow: none;
   --iris-1: #ffaf7d;
   --iris-2: #ffa1b3;

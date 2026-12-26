@@ -64,12 +64,6 @@
 .h-week__day:disabled {
   opacity: 0.45;
 }
-.h-week__day .ui-ring {
-  transition: transform 0.35s var(--ease-out);
-}
-.h-week__day:active .ui-ring {
-  transform: scale(0.92);
-}
 
 /* ---------- Shared type ---------- */
 
@@ -130,7 +124,7 @@
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease;
+  transition: opacity 0.2s ease;
   -webkit-tap-highlight-color: transparent;
 }
 .h-round--gray {
@@ -142,10 +136,6 @@
   height: 54px;
   background: var(--label);
   color: var(--on-label);
-}
-.h-round[data-pressed] {
-  transform: scale(0.9);
-  transition-duration: 0.1s;
 }
 .h-round:disabled {
   opacity: 0.35;
@@ -501,11 +491,7 @@
   color: var(--label);
   font: 600 16px/20px var(--font);
   letter-spacing: -0.01em;
-  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
   -webkit-tap-highlight-color: transparent;
-}
-.h-chips button:active {
-  transform: scale(0.95);
 }
 .h-chips--ideas {
   justify-content: flex-start;
@@ -694,9 +680,6 @@
   position: absolute;
   inset: -4px 0;
 }
-.h-stepper__buttons button:active svg {
-  transform: scale(0.82);
-}
 .h-stepper__buttons button:disabled {
   color: var(--tertiary-label);
 }
@@ -735,12 +718,6 @@
   width: 48px;
   color: var(--label);
   -webkit-tap-highlight-color: transparent;
-}
-.h-search__scan svg {
-  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-.h-search__scan:active svg {
-  transform: scale(0.84);
 }
 .h-left {
   display: flex;
@@ -781,10 +758,6 @@
   height: 34px;
   border-radius: 50%;
   background: var(--tertiary-system-fill);
-  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-.h-find__add:active::before {
-  transform: scale(0.86);
 }
 .h-find__add.is-added {
   color: var(--on-label);

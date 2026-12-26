@@ -113,7 +113,7 @@ function FindRow({ food, title, qty, countKcal, added, onAdd, onOpen }: { food: 
         </span>
         <SugarMark grams={e.sugar} />
       </button>
-      <button type="button" className={cx('h-find__add', added && 'is-added')} aria-label={added ? `${title} added` : `Add ${title}`} onClick={onAdd}>
+      <button type="button" className={cx('h-find__add', added && 'is-added')} data-liquid aria-label={added ? `${title} added` : `Add ${title}`} onClick={onAdd}>
         <Icon name={added ? 'checkmark' : 'plus'} size={18} weight={added ? 2.8 : 2.4} />
       </button>
     </div>

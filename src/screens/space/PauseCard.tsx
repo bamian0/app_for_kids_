@@ -73,7 +73,7 @@ export function PauseCard({ space, view, profiles, askerName, onDismiss }: Pause
       <Section className="sp-pause">
         <div className="sp-line">
           <div className="sp-line__main sp-line__main--static">{head}</div>
-          <button type="button" className="sp-close" aria-label="Dismiss" onClick={() => onDismiss(view.seenKey as string)}>
+          <button type="button" className="sp-close" data-liquid aria-label="Dismiss" onClick={() => onDismiss(view.seenKey as string)}>
             <span className="sp-close__dot">
               <Icon name="xmark" size={11} weight={3} />
             </span>

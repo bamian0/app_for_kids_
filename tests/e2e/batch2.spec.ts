@@ -322,7 +322,8 @@ test('the owner changes the week’s times: notice, read-only for friends, the n
     await signIn(lena, LENA)
     // For a week after a month ends, its verdict leads the Spaces card instead (this runs on the real date): then the
     // notice is on the Space screen only.
-    const verdict = freshVerdictMonth({ timezone: TZ, joinedAt: { [lenaUid]: t0 - 30 * DAY } }, lenaUid, Date.now())
+    // The card goes by the space's times as they are now (the new ones), so the test does too.
+    const verdict = freshVerdictMonth({ timezone: TZ, joinedAt: { [lenaUid]: t0 - 30 * DAY }, schedule: custom }, lenaUid, Date.now())
     const spaceCard = lena.getByRole('button', { name: new RegExp(SPACE.name) }).first()
     if (verdict) await expect(spaceCard).toContainText(`${formatMonth(verdict).split(' ')[0]}: `)
     else await expect(spaceCard).toContainText('New times from next week')

@@ -238,14 +238,14 @@ Known limits:
 
 ## 4. Platform
 - **Hosting**: GitHub Pages from the `gh-pages` branch. `.github/workflows/deploy.yml` runs the unit tests, builds and publishes `dist/` (including a `.nojekyll` file) on a push to `claude/**` or by hand (`workflow_dispatch`). Since batch 2 a push to `main` no longer deploys (§9.14): `main` only carries the reminders schedule and is behind the app branch. The Vite base is `./`.
-- **Rules before the app**: the rules are published by hand in the Firebase console, and every plain push to the app branch deploys. A round that changes `firestore.rules` publishes them first, then pushes; or it pushes with `[skip ci]` and runs the Deploy workflow by hand on the app branch once the rules are live (batch 2 ships this way, §9.14). New rules must keep accepting what old clients write (they keep running for up to about 30 minutes after a deploy, see Updates); a new client against old rules is refused (e.g. steps, money, batch 2's features), which is why the rules go first.
+- **Rules before the app**: the rules always go live before the app that needs them. Since December 26, 2026 the Deploy workflow does it, with the owner's yes ("publish them yourself", only after all tests pass; before that the owner pasted them into the Firebase console). Started by hand on the app branch, its first job compares the live rules with `firestore.rules` (`scripts/rules.ts check`, read only); if they differ it runs the rules tests on the new ones, publishes them with the reminders' service account, reads them back and waits a minute; only then the app is built and published. It refuses when the live rules are no version this repository ever had: someone changed them in the console, and that change has to come into the file first. Its log names the ruleset it replaced, and starting the workflow with the job `rules-restore` and that name goes back to it. `rules-check` only looks. A push never publishes rules: it stops when they changed (commits that aren't ready to go out carry `[skip ci]`). New rules must keep accepting what old clients write (they keep running for up to about 30 minutes after a deploy, see Updates); a new client against old rules is refused, which is why the rules go first.
 - **Bundle** (`vite.config.ts`): vendor chunks `firebase`, `react`, `motion` and `luxon` sit apart from the app chunk, so a typical deploy re-downloads only the app (~70 kB gzip since the second round, plus ~14 kB of CSS). Screens are not route-split: a resumed old client would 404 on lazy chunks removed by the next deploy. `re2js` (only used by Firestore's client-side pipeline regex functions, which the app never calls) is aliased to a stub that throws (`src/stubs/re2js.ts`).
 - **Updates**: each build has an id (the commit SHA on CI) that the build writes into `dist/sw.js` and into the page. iOS resumes Home Screen apps without navigating, so on every return to the app (`visibilitychange`, at most every 30 minutes) the client calls `registration.update()`. When the worker in charge reports a different build than the page, the page reloads, unless a text field is focused or a sheet or alert is open; then a banner says "Updated — tap to reload" and the reload happens on tap or on the next idle return. A first install, or a launch that already loaded the new build, does nothing.
 - **Navigation**: in-app state stack, with no URL routes. GitHub Pages has no rewrites. Query params: `?join=` (a space invite), `?space=` with an optional `&month=` (a push that opens a space, §9.11), since batch 3 `?friend=` (a friend link) and `?goal=` (the check-in push, §11.2, §11.6), each read once at startup, validated and removed from the address bar; plus `?now=` in dev.
 - **Firebase config**: `src/firebase/config.ts`. Until the real web config is pasted in, the app shows a "Not configured yet" screen. With `VITE_EMULATORS=1` it connects to the local emulators (auth 9099, firestore 8080, project `demo-stakes`).
 - **Push**: Web Push (VAPID) works on iOS 16.4+ only when the app is installed to the Home Screen.
   - The client subscribes using `public/config.vapidPublicKey` and stores the subscription under `users/{uid}/push`.
-  - `.github/workflows/reminders.yml` runs hourly at :17 and on manual dispatch. GitHub runs schedules only from the default branch (`main`), so the file lives there, but it checks out the branch the app deploys from (`claude/task-rating-app-feasibility-abixvp`, or the repository variable `APP_BRANCH`) so the live code sends the reminders. It runs `node scripts/reminders.ts` with the `FIREBASE_SERVICE_ACCOUNT` secret and exits 0 when the secret is missing. Since batch 2 its first step re-enables the workflow through the GitHub API on every run (never a commit, never failing the run), so GitHub doesn't pause the schedule after 60 days without repository activity: month results and streaks depend on it (§9.11).
+  - `.github/workflows/reminders.yml` is started four times an hour, at :07, :22, :37 and :52 (hourly at :17 until December 26, 2026), and on manual dispatch; GitHub skips many scheduled starts (§12.16), so it runs every few hours at worst. GitHub runs schedules only from the default branch (`main`), so the file lives there, but it checks out the branch the app deploys from (`claude/task-rating-app-feasibility-abixvp`, or the repository variable `APP_BRANCH`) so the live code sends the reminders. It runs `node scripts/reminders.ts` with the `FIREBASE_SERVICE_ACCOUNT` secret and exits 0 when the secret is missing. Since batch 2 its first step re-enables the workflow through the GitHub API on every run (never a commit, never failing the run), so GitHub doesn't pause the schedule after 60 days without repository activity: month results and streaks depend on it (§9.11).
   - The job creates the VAPID keys in `_private/vapid` if missing and mirrors the public key to `public/config`.
   - It sends each reminder at most once, tracked by docs under `_private/sent/log/{key}`. Copy gives time left relative to now ("locks in 6 hours", "Due in 15 hours"), so it is right in every member's timezone. Once a week doc exists, its stored bounds decide (no "due in" after the stored deadline). The times below are the **usual** schedule's; since batch 2 each window is defined on the week's own times with quiet hours (§9.11, which on the usual times gives exactly these), nothing at all is sent between 00:00 and 08:00 local (a window still open is sent by a later run), and the job looks at last, this and next week.
     - Monday 18:00+ local, until the stored lock: you have no tasks for this week and the list locks in N hours. "Nothing planned = 0%" only for members already in the week doc.
@@ -1707,7 +1707,7 @@ To check it shipped: on a phone with the new build the tab bar has four tabs; Fr
 
 ### 11.15 Known limits
 
-- **A ring or stat is only as fresh as the job**: it updates usually within a few hours after each week's deadline (GitHub skips many of the hourly runs, §12.16), which is when a month-so-far score changes anyway; if the job is down, rings and stats wait (and months before October 2026 have no stats).
+- **A ring or stat is only as fresh as the job**: it updates usually within a few hours after each week's deadline (GitHub skips many of the scheduled runs, §12.16), which is when a month-so-far score changes anyway; if the job is down, rings and stats wait (and months before October 2026 have no stats).
 - **Silent decline is silent in the app, not secret**: the asker's app could read the pair's `declined` state; the app shows it as "Requested" like any pending request, and a cancel waits 30 days either way, so the cooldown gives nothing away.
 - **Asking again is limited, not blocked**: after a cancel, the asker can ask the same person again once every 30 days (each request shows again). Blocking is later. A crafted client can ask any uid it knows once (a code or a shared space reveals one), and can skip the wait by deleting and re-creating its own profile.
 - An accidental Cancel also waits 30 days; the other person can still add the asker at any time.
@@ -1918,7 +1918,7 @@ Between a period's final time and the job's next run the app shows the end as **
 ### 12.6 Who decides, and how fresh
 
 - **The reminders job decides everything owed** (§12.11): it stamps `agreedAt`/`start`, records each finished period in `track` and writes `ended` won/lost/off with admin rights. Clients can't write any of those (the rules), so no client can mark itself won, erase a loss, or end a deal it's losing (withdrawing needs a friend still to agree and no `start` stamp; leaving counts as a miss; deals are never deleted; a crafted client can only harm its own waiting deal).
-- **Freshness**: the job looks at every open deal in a space with `hasDeals` on every run, night included (like the results writer). GitHub starts only some of the hourly runs (§12.16 has the measured gaps), so a period's result and a deal's end are confirmed usually **within a few hours** of the period's final time, at worst about a day later (a week's stored deadline; a month's completion). Until then the app shows the provisional state from what it can compute (`dealState` with the stored `track`, and, for the week the Space screen already loads, that week's own result). After **24 hours** without confirmation (`DEAL_LATE_MS`) it says "Deal results are running late. They’ll catch up." (the owner's sign to check the Actions tab, as for streaks).
+- **Freshness**: the job looks at every open deal in a space with `hasDeals` on every run, night included (like the results writer). GitHub starts only some of the scheduled runs (§12.16 has the measured gaps), so a period's result and a deal's end are confirmed usually **within a few hours** of the period's final time, at worst about a day later (a week's stored deadline; a month's completion). Until then the app shows the provisional state from what it can compute (`dealState` with the stored `track`, and, for the week the Space screen already loads, that week's own result). After **24 hours** without confirmation (`DEAL_LATE_MS`) it says "Deal results are running late. They’ll catch up." (the owner's sign to check the Actions tab, as for streaks).
 - The client and the job run the same pure `dealState` (`src/domain/deals.ts`); they can only differ when a week's stored lock or deadline differs from the computed one and the client lacks that doc (it has this week's and next week's), and then only in provisional text.
 
 ### 12.7 Security rules
@@ -2318,7 +2318,7 @@ To check it shipped: a phone with the new build shows "Nothing at stake after De
 
 ### 12.16 Known limits
 
-- **Results are as fresh as the job**: a period's result and a deal's end are confirmed usually within a few hours of its final time, at worst about a day later (GitHub skips most of the hourly runs. Measured on the 246 runs from October 13 to December 21, 2026: half the gaps were over 6 hours, 1 in 10 over 10 hours, the longest 26; in the last 30 days half were over 8.7 hours. It costs reminders too: on Berlin time, 4 of 10 Monday evenings, 18:00 to midnight, had no run at all, so nobody was told their list was empty. Four starts an hour on `main` would cost nothing: the repository is public and a run takes about 50 reads); until then the app shows them as provisional, and a new deal waits for the confirmation. If the job is down, nothing is decided ("Deal results are running late"), but nothing is lost: it catches up, period by period, when it runs again (at most 4 period loads per space per run).
+- **Results are as fresh as the job**: a period's result and a deal's end are confirmed usually within a few hours of its final time, at worst about a day later (GitHub skips most of the hourly runs. Measured on the 246 runs from October 13 to December 21, 2026: half the gaps were over 6 hours, 1 in 10 over 10 hours, the longest 26; in the last 30 days half were over 8.7 hours. It costs reminders too: on Berlin time, 4 of 10 Monday evenings, 18:00 to midnight, had no run at all, so nobody was told their list was empty. Since December 26, 2026 `main` starts it four times an hour, with the owner's yes; it costs nothing, the repository is public and a run takes about 50 reads); until then the app shows them as provisional, and a new deal waits for the confirmation. If the job is down, nothing is decided ("Deal results are running late"), but nothing is lost: it catches up, period by period, when it runs again (at most 4 period loads per space per run).
 - **Provisional text can differ from the result** only when a week's stored lock or deadline differs from the computed one and the client lacks that doc (it has this and next week's), or for a month's score (the card doesn't load months).
 - **A friend who never agrees blocks your deal** (owner's model: everyone agrees). Withdraw it, or the owner can remove an inactive member. There's no decline and no expiry.
 - **If the job is down for a day or more while people leave and come back twice**, who was in a deal or a week can still read differently: the space doc keeps only each person's last leave, and the job's stamps (§12.11) come with its next run.
@@ -2554,3 +2554,66 @@ Before the ship (2026-12-24): types; unit 1280 in 46 files (the job's own among 
 - **What it would add**: Apple Health knows workouts, steps, weight and sleep. Water, calories and sugar are only in it when another app logs them, so of the four things asked for it could fill in training.
 - **An iPhone app**: 99 USD a year for the Apple Developer Program, for as long as the app should exist. No Mac: GitHub's macOS runners are free for public repositories. The work: a native shell around this build (Capacitor), a Health reader (`@capgo/capacitor-health` 8.7 reads workouts, steps, weight, sleep and calories burned, but not water, calories eaten or sugar), notifications through APNs (Web Push doesn't work inside an app) with the job sending both kinds, and links that open the app. TestFlight: up to 10,000 people by link, a review of the first build, and every build ends after 90 days. The App Store also asks for report, block and a contact (guideline 1.2, for what users post), a privacy policy, and more than a "repackaged website" (4.2). Android friends stay on the web app.
 - **Without an app**: Apple's Shortcuts can read Health samples and POST them as JSON ("Find Health Samples", "Get Contents of URL"); Intervals.icu users do this today. It needs an inbox document only the holder of a long random code can write, and a settings screen with the steps. To test on a real phone first: whether it runs while the iPhone is locked (Health data is encrypted then), and whether it asks before each run.
+
+## 14. Friends add tasks to your list
+
+Asked for by the owner on December 26, 2026: "I want friends in spaces to be able to add tasks for me, whenever". Their answer to how it counts: **after I accept it**. A friend's task shows on your list right away and counts only once you tap Accept, so nobody can make you miss 90% on purpose.
+
+### 14.1 The rules of the game
+
+- Any member of a space can add a task, with steps if they like, to the list of any other member who plays (not a judge, who has no list), at any time.
+- It shows at once on that list, for everyone in the space, as "From Ben", waiting. It isn't scored, can't be ticked and isn't reviewed.
+- **Accept** puts it on the list like any other task: before the lock it can still be edited or deleted; after the lock it is an add (§6.2), final, with the day it was added. It keeps a small "From Ben".
+- **Decline** takes it off the list. Ben sees "Lena passed" until he clears it or adds another; nobody else does.
+- Until it's accepted, its author can take it back.
+- **Which week**: This Week until its reviews open, else Next Week; its author can also pick Next Week. One that is still waiting when its week stops taking tasks moves on to the next one, and goes away after four weeks.
+- At most five waiting at a time from one friend to another. The list's own limit of 25 counts when you accept.
+- Weekly lists only: a month's list takes your own tasks (§14.9).
+
+### 14.2 Data
+
+```
+spaces/{id}/offers/{to}_{by}_{n}    n = 1..5
+  { to, by, task, title, steps?: string[] (1..8), week: weekId, at: ts, no?: ts }
+```
+
+- One doc per task in one of five slots, so five is a limit the rules can hold without counting. A declined one's slot can be used again.
+- `task` is the id the task gets on the list, `f_{by}_` and ten random characters. The list itself then says who a task came from: no new field in a plan, no extra read, and the plan rules (895 of 1000 expressions, §9.9) stay as they are. Someone could give a task of their own such an id with a modified app; that only mislabels their own list.
+- Steps get their ids when the task is accepted. `week` is the week it was meant for; where it shows is worked out (`offerWeek`), never written.
+- Hidden, whatever is stored, when either of the two isn't in the space or joined it again since, when it's on the list already, when the list's owner judges, or after 28 days.
+
+### 14.3 Domain (`src/domain/offers.ts`, pure)
+
+`newOfferTask(by)`, `offeredBy(taskId)`, `offerSlots(to, by)`, `takingWeeks(space, uid, weeks, nowMs)` (this and next week, those whose lists take a task for `uid` now), `offerWeek(offer, taking)`, `standing(offers, space, nowMs)`, `offersOn(...)` (one week's, by member: what this viewer may see of them), `offeredTask(offer)`. `decodeOffer` in `decode.ts` drops what is malformed.
+
+### 14.4 Security rules
+
+In `spaces/{id}`, after the deals block, which nothing above calls: read for members; create by its author, both members, exact keys, `at` the server's time, the week a Monday near now, title 1–120, steps 1–8 of one line each; update either a declined slot written anew by the same author, or `no` set once by the one it's for, alone; delete by either of the two, also when it's gone already (a resent delete must not fail, §13.11).
+
+### 14.5 Data layer (`src/data/offers.ts`)
+
+- `useOffers(space)`: one listener a space. `useOffersForMe(spaces)`: how many wait for you, for the tab's badge.
+- `offerTask(space, to, { task, title, steps, week })`: a transaction over the five slots; at once or not at all. The same `task` again is a retry and changes nothing.
+- `takeBackOffer(space, offer)`, `declineOffer(space, offer)`.
+- Accepting before the lock goes through the list editor, the one writer of that list: `savePlan(space, week, tasks, accepted)` saves the list and deletes the accepted offers in one batch, offline too. After the lock: `acceptOffer(space, week, offer)`, one transaction that appends the task and deletes the offer, and says so if its author took it back meanwhile.
+- Leaving a space deletes your offers there in both directions first, best effort, and so does Delete Account.
+
+### 14.6 Screens and copy
+
+- **Your list**: friends' tasks come first, each with their picture, "From Ben" and two round buttons, Decline and Accept. After the lock Accept asks first, because it's final.
+- **A friend's card**: the row **Add a Task for Lena**, in This Week and Next Week. Tasks waiting for Lena are listed there, in gray; yours open to **Take Back**.
+- **The sheet**: title, steps, This Week or Next Week when both can take it. "Lena sees it right away. It counts once Lena accepts it."
+- The space's card on the Spaces tab says "New task from Ben", and the tab has a badge with how many wait for you.
+
+### 14.7 Reminders
+
+A push, `offer`, between 9:00 and 21:00 local: "New task from Ben", "“Run 5 km” is waiting on your list in Film Club. It counts once you accept it." Several at once are one push. One key per offer (`${spaceId}_${by}@${at}_offer_${to}`). The job also deletes offers that no longer stand (14.2) or were declined two weeks ago.
+
+### 14.8 Deploy order and old clients
+
+Rules first, then the app. Old clients don't show offers; an accepted task looks to them like any other.
+
+### 14.9 Known limits
+
+- Weekly lists only. A month's list closes early and most people have none; the same doc could carry a month later.
+- A push comes with the reminders job, so within an hour or so at best (§12.16), not at once.

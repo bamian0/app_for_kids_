@@ -7,7 +7,7 @@ name: Deploy
 #
 # The rules go first, always (docs/SPEC.md §4): started by hand, this workflow publishes firestore.rules to Firebase
 # when it changed, once the rules tests pass on them, and only then the app. A push never publishes rules: it stops
-# when they changed. The owner allowed this on December 26, 2026 (docs/SPEC.md §14).
+# when they changed. The owner allowed this on December 26, 2026.
 on:
   push:
     branches: ['claude/**']

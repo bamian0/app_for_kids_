@@ -3,8 +3,9 @@
 //   FIREBASE_SERVICE_ACCOUNT='<service account JSON>' APP_URL=https://… node scripts/reminders.ts
 //
 // FIREBASE_SERVICE_ACCOUNT missing: logs and exits 0. DRY_RUN=1: logs what it would send and write, sends
-// and records nothing. FIRESTORE_EMULATOR_HOST set: runs against the emulator (project GCLOUD_PROJECT or
-// demo-stakes), where REMINDERS_NOW=<ISO time> may also fake the clock.
+// and records nothing; not on GitHub, where anyone could read the names and tasks in that log.
+// FIRESTORE_EMULATOR_HOST set: runs against the emulator (project GCLOUD_PROJECT or demo-stakes), where
+// REMINDERS_NOW=<ISO time> may also fake the clock.
 //
 // Firestore reads stay small on the free plan: outside a reminder window a run reads only the spaces and each
 // space's newest month results doc, and a window's data is loaded only while someone with a device still waits
@@ -1502,6 +1503,8 @@ function initFirebase(): App | null {
 }
 
 async function main(): Promise<void> {
+  const dryRun = ['1', 'true'].includes(process.env.DRY_RUN ?? '')
+  if (dryRun && process.env.GITHUB_ACTIONS) throw new Error('A dry run logs people’s names and tasks, and this repository’s logs are public. Run it on your own computer.')
   const app = initFirebase()
   if (!app) {
     console.log('FIREBASE_SERVICE_ACCOUNT is not set, so there is nothing to do. Add it as a repository secret to turn reminders on.')
@@ -1511,7 +1514,6 @@ async function main(): Promise<void> {
   try {
     const fakeNow = process.env.FIRESTORE_EMULATOR_HOST ? Date.parse(process.env.REMINDERS_NOW ?? '') : NaN
     const nowMs = Number.isNaN(fakeNow) ? Date.now() : fakeNow
-    const dryRun = ['1', 'true'].includes(process.env.DRY_RUN ?? '')
     const appUrl = process.env.APP_URL?.trim() || DEFAULT_APP_URL
 
     // Also the recorded month stakes cutover (SPEC §12.11), from the same read of public/config.

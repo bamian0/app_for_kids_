@@ -4,9 +4,11 @@
 // dropped hourly run still sends it on the next run. The sent log (keys from reminderKey) makes
 // sure each one goes out once. Weekly windows follow each week's own times (its schedule, in nominal
 // wall-clock minutes from its Monday) and close at its stored bounds; on the usual times they are
-// exactly the windows from before batch 2 (scripts/reminders-legacy-oracle.ts is the test oracle). Deals (SPEC §12.11)
+// exactly the windows from before batch 2 (scripts/reminders-legacy-oracle.ts is the test oracle), except that since
+// December 27, 2026 the three evening nudges open at 09:00 on their day instead of 18:00. Deals (SPEC §12.11)
 // add two event pushes, `deal` and `deal-end`, and from `dealsFrom` change the verdict, `house` and `stakes`; on spaces
-// without deals and before the cutover the planner decides exactly what scripts/reminders-predeals-oracle.ts decides.
+// without deals and before the cutover the planner decides exactly what scripts/reminders-predeals-oracle.ts decides
+// (again, but for those earlier hours).
 // Friends' tasks (SPEC §14.7) add one more event push, `offer`, on spaces whose offers the job loaded.
 import { DateTime } from 'luxon'
 import { isCancelled } from '../src/domain/cancel.ts'
@@ -265,6 +267,13 @@ export function earlierAwake(m: number): number {
   return t >= 480 && t < 1320 ? m : t >= 1320 ? m - t + 1200 : m - t - 240
 }
 
+/** 09:00 on the day of a moment (nominal minutes from a Monday), or the moment itself when that's earlier. The nudges
+ *  before the lists lock, halfway and before reviews may go out from then on (SPEC §9.11): GitHub starts the job
+ *  hours apart, and 6 of 10 Monday evenings had no run at all. */
+export function sameMorning(m: number): number {
+  return Math.min(m, m - mod(m) + 540)
+}
+
 /** News after a moment (nominal minutes from a Monday) that would land outside `hour`:00–21:00 waits for
  *  `hour`:00. */
 export function laterAwake(m: number, hour = 9): number {
@@ -330,10 +339,16 @@ function weekWindows(space: Space, weekId: WeekId, doc: Week | null): DueWindow[
     if (withList && monthIds) w.monthIds = monthIds
     return w
   }
-  const openTasksAt = at(earlierAwake(s.reviewOpen - 360))
-  // 18:00 on the day halfway between the lock and the review opening, until that midnight.
+  // The two midweek nudges have a nominal moment: 6 hours before reviews open, and 18:00 on the day halfway between
+  // the lock and the review opening (until that midnight). It decides whether there's room for them; they open at
+  // 09:00 that day already, if the lists have locked by then.
+  const openTasks = earlierAwake(s.reviewOpen - 360)
   const mid = Math.floor((s.lock + s.reviewOpen) / 2 / DAY) * DAY
-  const noProgress = win('no-progress', at(mid + 1080), at(mid + DAY))
+  const halfway = mid + 1080
+  const early = (m: number) => {
+    const morning = at(sameMorning(m))
+    return morning >= b.lockAt ? morning : at(m)
+  }
   const lastCallAt = Math.max(b.reviewOpenAt, at(earlierAwake(s.deadline - 240)))
   const review = win('review', Math.max(b.reviewOpenAt, at(laterAwake(s.reviewOpen))), lastCallAt, b.deadlineAt, true)
   const resultsAt = laterAwake(s.deadline)
@@ -346,9 +361,9 @@ function weekWindows(space: Space, weekId: WeekId, doc: Week | null): DueWindow[
   ]
   if (paused) return reviewing
   return [
-    win('plan', at(earlierAwake(s.lock - 360)), b.lockAt),
-    ...(noProgress.opensAt >= b.lockAt && noProgress.closesAt <= openTasksAt ? [noProgress] : []),
-    ...(openTasksAt >= b.lockAt ? [win('open-tasks', openTasksAt, b.reviewOpenAt)] : []),
+    win('plan', at(sameMorning(earlierAwake(s.lock - 360))), b.lockAt),
+    ...(at(halfway) >= b.lockAt && at(mid + DAY) <= at(openTasks) ? [win('no-progress', early(halfway), at(mid + DAY))] : []),
+    ...(at(openTasks) >= b.lockAt ? [win('open-tasks', early(openTasks), b.reviewOpenAt)] : []),
     ...reviewing,
   ]
 }

@@ -16,9 +16,11 @@ afterAll(() => restore())
 const zones = SWEEP_ZONES.slice(0, 2)
 
 it(`decides what the pre-deals planner decided, every hour of October 2026: ${zones.join(', ')}`, () => {
-  const { mismatches, checks, decided, dealEntries } = sweepOctober(zones)
+  const { mismatches, checks, decided, dealEntries, early } = sweepOctober(zones)
   expect(mismatches.slice(0, 5)).toEqual([])
   expect(checks).toBe(zones.length * (744 * 3 + 186 * 3))
   expect(decided).toBeGreaterThan(500)
   expect(dealEntries).toBeGreaterThan(0)
+  // The evening nudges' new hours (09:00 on), left out of the comparison above, were really there.
+  expect(early).toBeGreaterThan(0)
 }, 180_000)

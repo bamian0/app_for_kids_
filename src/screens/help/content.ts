@@ -50,7 +50,7 @@ const points = (n: number) => `${n} ${n === 1 ? 'point' : 'points'}`
 
 /** When reminders come, as the profile's Notifications footer says it; the job sends these (SPEC §4, §9.11, §11.10). */
 export const REMINDER_TIMES =
-  'Monday evening if your list is empty, Wednesday evening if nothing is ticked yet, Thursday evening if tasks are still open, Friday to review, and when results are in. A space with its own times follows them, and you hear when a friend adds a task for you or needs your OK, and when a deal ends. Shared goals remind you to check in as each week ends.'
+  'Monday if your list is empty, Wednesday if nothing is ticked yet, Thursday if tasks are still open, Friday to review, and when results are in. A space with its own times follows them, and you hear when a friend adds a task for you or needs your OK, and when a deal ends. Shared goals remind you to check in as each week ends.'
 
 /** The Help sheet, in the order a newcomer meets things. About three minutes of reading, at most. */
 export function helpSections(rules: HelpRules = RULES): HelpSection[] {
@@ -142,7 +142,7 @@ export function helpSections(rules: HelpRules = RULES): HelpSection[] {
       paragraphs: [
         'Add Stakes to your Home Screen: in Safari, tap Share, then Add to Home Screen.',
         'Reminders only work from the installed app; turn them on in your profile. They nudge you before lists lock and reviews are due, and when results are in.',
-        'On Wednesday evening they nudge you if nothing is ticked yet, and Thursday evening if tasks are still open.',
+        'On Wednesday they nudge you if nothing is ticked yet, and on Thursday if tasks are still open.',
         'The installed app signs in separately from Safari: same email, same password.',
         'Spaces with their own times follow them; shared goals remind you as each week ends.',
       ],

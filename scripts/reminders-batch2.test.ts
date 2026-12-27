@@ -28,6 +28,7 @@ import {
   planWindows,
   reminderKey,
   resultsTarget,
+  sameMorning,
   stakesCandidates,
   windowKeys,
   windowsAround,
@@ -126,6 +127,16 @@ describe('quiet hours', () => {
     expect(earlierAwake(5760 - 360)).toBe(5400) // the usual open-tasks, Thursday 18:00
   })
 
+  it('lets the nudges go out from 09:00 on their day, or from their own moment when that’s earlier', () => {
+    expect(sameMorning(1080)).toBe(540) // Monday 18:00 → 09:00
+    expect(sameMorning(541)).toBe(540)
+    expect(sameMorning(540)).toBe(540)
+    expect(sameMorning(500)).toBe(500) // 08:20 stays
+    expect(sameMorning(5400)).toBe(4320 + 540) // the usual open-tasks: Thursday 09:00
+    expect(sameMorning(-240)).toBe(-1440 + 540) // Sunday 20:00 → that Sunday 09:00
+    expect(sameMorning(-360)).toBe(-1440 + 540)
+  })
+
   it('makes news that would land at night wait for the morning', () => {
     expect(laterAwake(5760)).toBe(5760 + 540) // Friday 00:00 → 09:00
     expect(laterAwake(5760 + 600)).toBe(5760 + 600) // 10:00 stays
@@ -159,23 +170,42 @@ describe('quiet hours', () => {
 })
 
 describe('windows on custom times (design-time §3.2)', () => {
-  it('lock Monday 09:00: next week’s plan push opens Sunday 20:00 (03:00 is quiet) and counts 13 hours', () => {
+  it('lock Monday 09:00: next week’s plan push goes out on Sunday (03:00 is quiet), from 09:00, and counts the hours', () => {
     const schedule = { lock: 540, reviewOpen: 5760, deadline: 7200 }
     const space = makeSpace({ schedule })
     const W = '2026-10-12'
-    expect(only(space, local('2026-10-11T19:59'), 'plan')).toEqual([])
-    expect(dueWindows(space, local('2026-10-11T20:00')).filter((w) => w.kind === 'plan')).toEqual([
-      { kind: 'plan', period: W, weekIds: [W], opensAt: local('2026-10-11T20:00'), closesAt: local('2026-10-12T09:00'), expiresAt: local('2026-10-12T09:00') },
+    expect(only(space, local('2026-10-11T08:59'), 'plan')).toEqual([])
+    expect(dueWindows(space, local('2026-10-11T09:00')).filter((w) => w.kind === 'plan')).toEqual([
+      { kind: 'plan', period: W, weekIds: [W], opensAt: local('2026-10-11T09:00'), closesAt: local('2026-10-12T09:00'), expiresAt: local('2026-10-12T09:00') },
     ])
-    const result = run(space, local('2026-10-11T20:17'), { weeks: [week(W, { members: ['a', 'b', 'c', 'd'], plans: { b: 1 }, schedule })] })
+    const planning = { weeks: [week(W, { members: ['a', 'b', 'c', 'd'], plans: { b: 1 }, schedule })] }
+    expect(lines(run(space, local('2026-10-11T09:17'), planning))[0]).toBe('a | Lock in your week | Your list for Film Club locks in 24 hours. Nothing planned = 0%.')
+    const result = run(space, local('2026-10-11T20:17'), planning)
     expect(lines(result)[0]).toBe('a | Lock in your week | Your list for Film Club locks in 13 hours. Nothing planned = 0%.')
     expect(result.send[0]).toMatchObject({ key: reminderKey('s1', W, 'plan', 'a'), tag: 'plan-s1', url: './' })
   })
 
-  it('reviews open Saturday 09:00: the open-tasks nudge opens Friday 20:00', () => {
+  it('reviews open Saturday 09:00: the open-tasks nudge goes out on Friday, from 09:00', () => {
     const space = makeSpace({ schedule: { lock: 1440, reviewOpen: 7740, deadline: 10080 } })
-    expect(dueWindows(space, local('2026-10-16T20:00'))).toMatchObject([{ kind: 'open-tasks', opensAt: local('2026-10-16T20:00'), closesAt: local('2026-10-17T09:00') }])
-    expect(kinds(space, local('2026-10-16T19:59'))).toEqual([])
+    expect(dueWindows(space, local('2026-10-16T09:00'))).toMatchObject([{ kind: 'open-tasks', opensAt: local('2026-10-16T09:00'), closesAt: local('2026-10-17T09:00') }])
+    expect(kinds(space, local('2026-10-16T08:59'))).toEqual([])
+  })
+
+  it('a nudge on the very day the lists lock keeps its evening, unless they locked before 09:00', () => {
+    const W = '2026-10-12'
+    const openings = (lock: number, reviewOpen: number) =>
+      Object.fromEntries(
+        windowsAround(makeSpace({ schedule: { lock, reviewOpen, deadline: 10080 } }), local('2026-10-15T12:00'))
+          .filter((w) => w.period === W && ['no-progress', 'open-tasks'].includes(w.kind))
+          .map((w) => [w.kind, DateTime.fromMillis(w.opensAt, { zone: TZ }).toFormat('ccc HH:mm')]),
+      )
+    // Reviews open Thursday at midnight. Lists lock that Thursday at noon: nothing is open at 09:00 yet.
+    expect(openings(3 * 1440 + 720, 5760)).toEqual({ 'open-tasks': 'Thu 18:00' })
+    expect(openings(3 * 1440 + 540, 5760)).toEqual({ 'open-tasks': 'Thu 09:00' })
+    expect(openings(3 * 1440 + 541, 5760)).toEqual({ 'open-tasks': 'Thu 18:00' })
+    // Lists lock Monday 09:50 and reviews open Tuesday 14:05: halfway is that same Monday.
+    expect(openings(590, 1440 + 845)).toEqual({ 'no-progress': 'Mon 18:00', 'open-tasks': 'Tue 08:05' })
+    expect(openings(1440, 5760)).toEqual({ 'no-progress': 'Wed 09:00', 'open-tasks': 'Thu 09:00' })
   })
 
   it('reviews due Saturday 02:00: the last call opens Friday 20:00, never before reviews open', () => {
@@ -206,26 +236,28 @@ describe('windows on custom times (design-time §3.2)', () => {
     const schedule = { lock: 1440, reviewOpen: 5760, deadline: 10080 }
     const space = makeSpace({ schedule })
     expect(kinds(space, local('2026-10-19T08:59'))).toEqual([])
+    // The new week's plan push may go out from the same moment.
     expect(dueWindows(space, local('2026-10-19T09:00'))).toMatchObject([
       { kind: 'results', period: '2026-10-12', weekIds: ['2026-10-12'], opensAt: local('2026-10-19T09:00'), closesAt: local('2026-10-21T00:00') },
+      { kind: 'plan', period: '2026-10-19', weekIds: ['2026-10-19'], opensAt: local('2026-10-19T09:00'), closesAt: local('2026-10-20T00:00') },
     ])
     expect(kinds(space, local('2026-10-20T23:59'))).toEqual(['results:2026-10-12'])
     expect(kinds(space, local('2026-10-21T00:00'))).toEqual([])
   })
 
-  it('lists locking at Sunday midnight (m = 0): next week’s plan push opens Sunday 18:00', () => {
+  it('lists locking at Sunday midnight (m = 0): next week’s plan push opens Sunday 09:00', () => {
     const space = makeSpace({ schedule: { lock: 0, reviewOpen: 5760, deadline: 7200 } })
-    expect(only(space, local('2026-10-18T17:59'), 'plan')).toEqual([])
-    expect(dueWindows(space, local('2026-10-18T18:00')).find((w) => w.kind === 'plan')).toMatchObject({ period: '2026-10-19', closesAt: local('2026-10-19T00:00') })
+    expect(only(space, local('2026-10-18T08:59'), 'plan')).toEqual([])
+    expect(dueWindows(space, local('2026-10-18T09:00')).find((w) => w.kind === 'plan')).toMatchObject({ period: '2026-10-19', closesAt: local('2026-10-19T00:00') })
   })
 
   it('no no-progress nudge when the active part is short (lists lock Thursday noon)', () => {
     const space = makeSpace({ schedule: { lock: 3 * 1440 + 720, reviewOpen: 5760, deadline: 7200 } })
     const own = windowsAround(space, local('2026-10-14T12:00')).filter((w) => w.period === '2026-10-12')
     expect(own.map((w) => w.kind)).toEqual(['plan', 'open-tasks', 'review', 'last-call', 'results'])
-    // The usual times have it: Wednesday 18:00 until midnight.
+    // The usual times have it: Wednesday 09:00 until midnight.
     expect(windowsAround(makeSpace(), local('2026-10-14T12:00')).find((w) => w.kind === 'no-progress' && w.period === '2026-10-12')).toMatchObject({
-      opensAt: local('2026-10-14T18:00'),
+      opensAt: local('2026-10-14T09:00'),
       closesAt: local('2026-10-15T00:00'),
     })
   })
@@ -235,11 +267,11 @@ describe('windows on custom times (design-time §3.2)', () => {
     const space = makeSpace({ schedule: { lock: 1200, reviewOpen: 5760, deadline: 7920 } })
     const stored = week('2026-10-12', { members: ['a'] }).week!
     const around = windowsAround(space, local('2026-10-12T12:00'), { weeks: { '2026-10-12': stored } }).filter((w) => w.period === '2026-10-12')
-    expect(around.find((w) => w.kind === 'plan')).toMatchObject({ opensAt: local('2026-10-12T18:00'), closesAt: stored.lockAt })
+    expect(around.find((w) => w.kind === 'plan')).toMatchObject({ opensAt: local('2026-10-12T09:00'), closesAt: stored.lockAt })
     expect(around.find((w) => w.kind === 'last-call')).toMatchObject({ closesAt: stored.deadlineAt })
-    // Without the doc, the space's times: lists lock Monday 20:00, so the plan push opens at 14:00.
+    // Without the doc, the space's times: lists lock Monday 20:00.
     expect(windowsAround(space, local('2026-10-12T12:00')).find((w) => w.kind === 'plan' && w.period === '2026-10-12')).toMatchObject({
-      opensAt: local('2026-10-12T14:00'),
+      opensAt: local('2026-10-12T09:00'),
       closesAt: local('2026-10-12T20:00'),
     })
   })
@@ -532,7 +564,7 @@ describe('event pushes', () => {
     it('goes to whoever still has to say OK, once, only in the daytime, until reviews open', () => {
       expect(only(space, at + 60_000, 'pause-ask')).toEqual([])
       expect(only(space, local('2026-10-15T08:59'), 'pause-ask')).toEqual([])
-      expect(dueWindows(space, local('2026-10-15T09:00'))).toEqual([
+      expect(dueWindows(space, local('2026-10-15T09:00')).filter((w) => w.kind === 'pause-ask')).toEqual([
         { kind: 'pause-ask', period, weekIds: ['2026-10-19'], opensAt: local('2026-10-15T09:00'), closesAt: next.week!.reviewOpenAt, expiresAt: next.week!.reviewOpenAt },
       ])
       const result = run(space, local('2026-10-15T09:17'), { weeks: [next], loads: { '2026-10-19': 'doc' } })
@@ -549,8 +581,9 @@ describe('event pushes', () => {
     })
 
     it('stops once answered: declined or withdrawn requests have no window', () => {
-      expect(kinds(makeSpace({ pause: { ...pause, declinedBy: 'c' } }), local('2026-10-15T09:17'))).toEqual([])
-      expect(kinds(makeSpace({ pause: { ...pause, declinedBy: 'a' } }), local('2026-10-15T09:17'))).toEqual([])
+      expect(only(makeSpace({ pause }), local('2026-10-15T09:17'), 'pause-ask')).toHaveLength(1)
+      expect(only(makeSpace({ pause: { ...pause, declinedBy: 'c' } }), local('2026-10-15T09:17'), 'pause-ask')).toEqual([])
+      expect(only(makeSpace({ pause: { ...pause, declinedBy: 'a' } }), local('2026-10-15T09:17'), 'pause-ask')).toEqual([])
     })
 
     it('a week read just for the request never decides that week’s other pushes', () => {
@@ -652,7 +685,7 @@ describe('event pushes', () => {
       expect(run(space, local('2026-10-14T08:30'), { memberStakes: { b: ben } }).send).toEqual([])
       expect(stakesCandidates(space, { b: ben }, updatedAt + 7 * 86_400_000)).toEqual([])
       // Without the stakes docs loaded, nothing is decided.
-      expect(planWindows({ space, weeks: {} }, local('2026-10-14T12:00')).map((w) => w.kind)).toEqual([])
+      expect(planWindows({ space, weeks: {} }, local('2026-10-14T12:00')).map((w) => w.kind)).toEqual(['no-progress'])
     })
   })
 })

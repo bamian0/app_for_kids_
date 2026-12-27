@@ -82,31 +82,32 @@ describe('dueWindows', () => {
   const berlin = makeSpace()
   const la = makeSpace({ id: 's2', timezone: 'America/Los_Angeles' })
 
-  it('has nothing due in the middle of the week', () => {
-    expect(kinds(berlin, '2026-10-14T10:00Z')).toEqual([])
+  it('has nothing due between the lock and Wednesday morning', () => {
     expect(kinds(berlin, '2026-10-13T08:00Z')).toEqual([])
+    expect(kinds(berlin, '2026-10-13T16:00Z')).toEqual([])
+    expect(kinds(berlin, '2026-10-14T06:59Z')).toEqual([])
   })
 
-  it('opens the plan reminder Monday 18:00 local until the list locks', () => {
-    expect(kinds(berlin, '2026-10-12T15:59Z')).toEqual([])
-    expect(dueWindows(berlin, at('2026-10-12T16:00Z'))).toEqual([
-      { kind: 'plan', period: W, weekIds: [W], opensAt: at('2026-10-12T16:00Z'), closesAt: BOUNDS[W].lockAt, expiresAt: BOUNDS[W].lockAt },
+  it('opens the plan reminder Monday 09:00 local until the list locks', () => {
+    expect(kinds(berlin, '2026-10-12T06:59Z')).toEqual([])
+    expect(dueWindows(berlin, at('2026-10-12T07:00Z'))).toEqual([
+      { kind: 'plan', period: W, weekIds: [W], opensAt: at('2026-10-12T07:00Z'), closesAt: BOUNDS[W].lockAt, expiresAt: BOUNDS[W].lockAt },
     ])
     // A run delayed to 23:59 still sends it.
     expect(kinds(berlin, '2026-10-12T21:59Z')).toEqual(['plan'])
     expect(kinds(berlin, '2026-10-12T22:00Z')).toEqual([])
   })
 
-  it('opens the no-progress nudge Wednesday 18:00 until midnight, the open-tasks nudge Thursday 18:00 until reviews open', () => {
-    expect(kinds(berlin, '2026-10-14T15:59Z')).toEqual([])
-    expect(dueWindows(berlin, at('2026-10-14T16:00Z'))).toEqual([
-      { kind: 'no-progress', period: W, weekIds: [W], opensAt: at('2026-10-14T16:00Z'), closesAt: at('2026-10-14T22:00Z'), expiresAt: at('2026-10-14T22:00Z') },
+  it('opens the no-progress nudge Wednesday 09:00 until midnight, the open-tasks nudge Thursday 09:00 until reviews open', () => {
+    expect(kinds(berlin, '2026-10-14T06:59Z')).toEqual([])
+    expect(dueWindows(berlin, at('2026-10-14T07:00Z'))).toEqual([
+      { kind: 'no-progress', period: W, weekIds: [W], opensAt: at('2026-10-14T07:00Z'), closesAt: at('2026-10-14T22:00Z'), expiresAt: at('2026-10-14T22:00Z') },
     ])
     expect(kinds(berlin, '2026-10-14T21:59Z')).toEqual(['no-progress'])
     expect(kinds(berlin, '2026-10-14T22:00Z')).toEqual([])
-    expect(kinds(berlin, '2026-10-15T15:59Z')).toEqual([])
-    expect(dueWindows(berlin, at('2026-10-15T16:00Z'))).toEqual([
-      { kind: 'open-tasks', period: W, weekIds: [W], opensAt: at('2026-10-15T16:00Z'), closesAt: BOUNDS[W].reviewOpenAt, expiresAt: BOUNDS[W].reviewOpenAt },
+    expect(kinds(berlin, '2026-10-15T06:59Z')).toEqual([])
+    expect(dueWindows(berlin, at('2026-10-15T07:00Z'))).toEqual([
+      { kind: 'open-tasks', period: W, weekIds: [W], opensAt: at('2026-10-15T07:00Z'), closesAt: BOUNDS[W].reviewOpenAt, expiresAt: BOUNDS[W].reviewOpenAt },
     ])
     expect(kinds(berlin, '2026-10-15T21:59Z')).toEqual(['open-tasks'])
     expect(kinds(berlin, '2026-10-15T22:00Z')).toEqual([])
@@ -259,13 +260,14 @@ describe('midweek nudges', () => {
     expect(result.skipped).toEqual([key('open-tasks', 'e')])
   })
 
-  it('open at 18:00 sharp and run to the last minute before midnight', () => {
+  it('open at 09:00 sharp and run to the last minute before midnight', () => {
     const data = week()
-    expect(plan(space, [data], at('2026-10-14T15:59Z')).send).toEqual([])
-    expect(plan(space, [data], at('2026-10-14T16:00Z')).send.map((r) => `${r.kind}:${r.uid}`)).toEqual(['no-progress:a', 'no-progress:b', 'no-progress:d'])
+    expect(plan(space, [data], at('2026-10-14T06:59Z')).send).toEqual([])
+    expect(plan(space, [data], at('2026-10-14T07:00Z')).send.map((r) => `${r.kind}:${r.uid}`)).toEqual(['no-progress:a', 'no-progress:b', 'no-progress:d'])
     expect(plan(space, [data], at('2026-10-14T21:59Z')).send.map((r) => r.uid)).toEqual(['a', 'b', 'd'])
     expect(plan(space, [data], at('2026-10-14T22:00Z'))).toEqual({ send: [], skipped: [] })
-    expect(plan(space, [data], at('2026-10-15T15:59Z'))).toEqual({ send: [], skipped: [] })
+    expect(plan(space, [data], at('2026-10-15T06:59Z'))).toEqual({ send: [], skipped: [] })
+    expect(bodies(plan(space, [data], at('2026-10-15T07:00Z'))).a).toBe('2 of 2 tasks still open | Reviews in Film Club start in 15 hours. Finish what you can before then.')
     expect(bodies(plan(space, [data], at('2026-10-15T16:00Z'))).a).toBe('2 of 2 tasks still open | Reviews in Film Club start in 6 hours. Finish what you can before then.')
     expect(bodies(plan(space, [data], at('2026-10-15T21:59Z'))).a).toBe('2 of 2 tasks still open | Reviews in Film Club start in under an hour. Finish what you can before then.')
     expect(plan(space, [data], at('2026-10-15T22:00Z'))).toEqual({ send: [], skipped: [] })
@@ -306,17 +308,17 @@ describe('midweek nudges', () => {
   })
 
   it('follow the space clock across DST changes', () => {
-    // Berlin is UTC+1 from Sun 2026-10-25: Wednesday 18:00 moves from 16:00Z to 17:00Z.
-    expect(kinds(makeSpace(), '2026-10-21T16:00Z')).toEqual(['no-progress'])
-    expect(kinds(makeSpace(), '2026-10-28T16:59Z')).toEqual([])
-    expect(kinds(makeSpace(), '2026-10-28T17:00Z')).toEqual(['no-progress'])
+    // Berlin is UTC+1 from Sun 2026-10-25: Wednesday 09:00 moves from 07:00Z to 08:00Z.
+    expect(kinds(makeSpace(), '2026-10-21T07:00Z')).toEqual(['no-progress'])
+    expect(kinds(makeSpace(), '2026-10-28T07:59Z')).toEqual([])
+    expect(kinds(makeSpace(), '2026-10-28T08:00Z')).toEqual(['no-progress'])
     // Cairo turns its clocks back at the end of Thursday 2026-10-29 (24:00 UTC+3 becomes 23:00 UTC+2),
-    // so that Thursday evening runs from 18:00 UTC+3 (15:00Z) to Friday 00:00 UTC+2 (22:00Z): 7 hours.
+    // so that Thursday runs from 09:00 UTC+3 (06:00Z) to Friday 00:00 UTC+2 (22:00Z): 16 hours.
     const cairo = makeSpace({ id: 's3', name: 'Nile Crew', timezone: 'Africa/Cairo', memberIds: ['a'] })
     const bounds: Bounds = { startAt: at('2026-10-25T21:00Z'), lockAt: at('2026-10-26T21:00Z'), reviewOpenAt: at('2026-10-29T22:00Z'), deadlineAt: at('2026-10-30T22:00Z') }
-    expect(kinds(cairo, '2026-10-29T14:59Z')).toEqual([])
-    expect(dueWindows(cairo, at('2026-10-29T15:00Z'))).toEqual([
-      { kind: 'open-tasks', period: '2026-10-26', weekIds: ['2026-10-26'], opensAt: at('2026-10-29T15:00Z'), closesAt: bounds.reviewOpenAt, expiresAt: bounds.reviewOpenAt },
+    expect(kinds(cairo, '2026-10-29T05:59Z')).toEqual([])
+    expect(dueWindows(cairo, at('2026-10-29T06:00Z'))).toEqual([
+      { kind: 'open-tasks', period: '2026-10-26', weekIds: ['2026-10-26'], opensAt: at('2026-10-29T06:00Z'), closesAt: bounds.reviewOpenAt, expiresAt: bounds.reviewOpenAt },
     ])
     // 23:30, the second time round.
     expect(kinds(cairo, '2026-10-29T21:30Z')).toEqual(['open-tasks'])

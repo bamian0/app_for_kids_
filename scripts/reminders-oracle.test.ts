@@ -1,6 +1,7 @@
 // On the usual times the batch-2 windows (SPEC §9.11) must be exactly the windows from before batch 2, in every
 // zone: the legacy oracle (scripts/reminders-legacy-oracle.ts, a frozen copy of the old dueWindows) is swept over
-// 2026–2027 at 30-minute steps, and a millisecond before each, on sampled weeks of every month.
+// 2026–2027 at 30-minute steps, and a millisecond before each, on sampled weeks of every month. One thing changed
+// since, on December 27, 2026: the three evening nudges open at 09:00 on their day, no longer at 18:00.
 import { DateTime } from 'luxon'
 import { describe, expect, it } from 'vitest'
 import type { Space } from '../src/domain/types.ts'
@@ -23,6 +24,11 @@ function space(timezone: string): Space {
   return { id: 's1', name: 'Film Club', reward: 'r', penalty: 'p', ownerId: 'a', memberIds: ['a'], joinedAt: {}, timezone, inviteCode: 'ABCD2345', threshold: 90, latePenalty: 5, createdAt: 0 }
 }
 
+const EVENING_NUDGES = new Set<string>(['plan', 'no-progress', 'open-tasks'])
+/** The old windows as they are now: the evening nudges from 09:00 on the same day. */
+const today = (old: LegacyWindow[], zone: string): LegacyWindow[] =>
+  old.map((w) => (EVENING_NUDGES.has(w.kind) ? { ...w, opensAt: DateTime.fromMillis(w.opensAt, { zone }).set({ hour: 9 }).toMillis() } : w))
+
 /** What both describe, without the batch-2 monthly part (`monthIds` names data to load, not a window). */
 const shape = (w: DueWindow | LegacyWindow) => ({ kind: w.kind, period: w.period, weekIds: w.weekIds, opensAt: w.opensAt, closesAt: w.closesAt, expiresAt: w.expiresAt })
 
@@ -39,7 +45,7 @@ function sampledWeeks(): string[] {
 }
 
 describe('legacy oracle sweep', () => {
-  it('gives exactly the windows from before batch 2 on the usual times, 2026–2027, in 8 zones', () => {
+  it('gives exactly the windows from before batch 2 on the usual times, the evening nudges from 09:00, 2026–2027, in 8 zones', () => {
     const started = performance.now()
     let checks = 0
     const mismatches: string[] = []
@@ -57,7 +63,7 @@ describe('legacy oracle sweep', () => {
           const key = t >= turn
           let hit = cache.get(key)
           if (!hit) {
-            hit = { now: windowsAround(s, t), old: legacyWindowsAround(zone, t) }
+            hit = { now: windowsAround(s, t), old: today(legacyWindowsAround(zone, t), zone) }
             cache.set(key, hit)
           }
           return hit
@@ -85,7 +91,7 @@ describe('legacy oracle sweep', () => {
     // dueWindows is windowsAround filtered: spot checks straight through both public functions.
     for (const iso of ['2026-10-12T16:00:00Z', '2026-10-16T07:00:00Z', '2026-10-16T18:00:00Z', '2026-10-17T07:00:00Z', '2026-11-01T09:00:00Z', '2027-01-01T09:30:00Z']) {
       const t = Date.parse(iso)
-      expect(dueWindows(space('Europe/Berlin'), t).map(shape)).toEqual(legacyDueWindows('Europe/Berlin', t).map(shape))
+      expect(dueWindows(space('Europe/Berlin'), t).map(shape)).toEqual(today(legacyDueWindows('Europe/Berlin', t), 'Europe/Berlin').map(shape))
     }
   })
 })

@@ -152,6 +152,48 @@ describe('reminders job', () => {
     expect(push.sent).toHaveLength(3)
   })
 
+  it('the evening nudges go out on the first run from 09:00 on, once; later runs reach whoever needs one by then', async () => {
+    // Runs come hours apart, and some evenings have none (SPEC §9.11).
+    const W = '2026-10-12'
+    await space('s1', ['a', 'b'])
+    await seedWeek(db, 's1', W, { members: ['a', 'b'], plans: { b: 1 } })
+    await device(db, 'a')
+    await device(db, 'b')
+    const push = fakePush()
+    const run = async (iso: string) => {
+      const before = push.sent.length
+      expect(await runReminders({ db, send: push.send, nowMs: at(iso), log: quiet })).toMatchObject({ errors: 0 })
+      return push.lines().slice(before)
+    }
+    const tasks = (uid: string, ids: string[]) => db.doc(`spaces/s1/weeks/${W}/plans/${uid}`).set({ tasks: ids.map((id) => ({ id, title: id })), updatedAt: ts(at('2026-10-12T15:00:00Z')) })
+    const ticks = (uid: string, done: Record<string, boolean>) => db.doc(`spaces/s1/weeks/${W}/progress/${uid}`).set({ done, updatedAt: ts(at('2026-10-13T15:00:00Z')) })
+
+    // Monday: a's list is empty. b empties theirs in the afternoon.
+    expect(await run('2026-10-12T08:47:00Z')).toEqual([])
+    expect(await run('2026-10-12T09:17:00Z')).toEqual(['a | Lock in your week | Your list for s1 locks in 15 hours. Nothing planned = 0%.'])
+    // It lapses when the list locks.
+    expect(push.sent[0].options).toMatchObject({ TTL: 14 * 3600 + 43 * 60 })
+    await tasks('b', [])
+    expect(await run('2026-10-12T18:17:00Z')).toEqual(['b | Lock in your week | Your list for s1 locks in 6 hours. Nothing planned = 0%.'])
+    expect(await run('2026-10-12T22:17:00Z')).toEqual([])
+
+    // Wednesday: a hasn't ticked anything, b has.
+    await tasks('a', ['a1', 'a2'])
+    await tasks('b', ['b1'])
+    await ticks('b', { b1: true })
+    expect(await run('2026-10-13T12:17:00Z')).toEqual([])
+    expect(await run('2026-10-14T08:47:00Z')).toEqual([])
+    expect(await run('2026-10-14T09:17:00Z')).toEqual(['a | Nothing ticked yet | Halfway through the week in s1. 2 tasks to go before Friday.'])
+    expect(await run('2026-10-14T18:17:00Z')).toEqual([])
+
+    // Thursday: a's are still open. b unticks in the afternoon.
+    expect(await run('2026-10-15T08:47:00Z')).toEqual([])
+    expect(await run('2026-10-15T09:17:00Z')).toEqual(['a | 2 of 2 tasks still open | Reviews in s1 start in 15 hours. Finish what you can before then.'])
+    await ticks('b', { b1: false })
+    expect(await run('2026-10-15T18:17:00Z')).toEqual(['b | 1 of 1 task still open | Reviews in s1 start in 6 hours. Finish what you can before then.'])
+    expect(await run('2026-10-15T23:17:00Z')).toEqual([])
+  })
+
   it('a dry run shows a nudge without sending or logging it', async () => {
     await space('s1', ['a'])
     await seedWeek(db, 's1', '2026-10-12', { members: ['a'], plans: { a: 1 } })
@@ -187,7 +229,7 @@ describe('reminders job', () => {
 describe('reminders job, batch 2', () => {
   it('after a recent change of times, reads last, this and next week first and goes by their stored times', async () => {
     // Lists now lock Tuesday at noon, but this week was created on the usual times (too late to retime): its
-    // plan push still opens Monday 18:00 and counts to its stored lock, Tuesday 00:00.
+    // plan push still goes out on Monday and counts to its stored lock, Tuesday 00:00.
     const noteAt = at('2026-10-12T10:00:00Z')
     await space('s1', ['a', 'b', 'c'], {
       schedule: { lock: 2160, reviewOpen: 5760, deadline: 7200 },
@@ -350,7 +392,8 @@ describe('reminders job, batch 2', () => {
   })
 
   it('tells everyone who was there that the house stakes changed, once', async () => {
-    const changed = at('2026-10-14T10:00:00Z')
+    // A Tuesday: no weekly push is due.
+    const changed = at('2026-10-13T10:00:00Z')
     await space('s1', ['a', 'b', 'c'], {
       stakesNote: { by: 'a', at: ts(changed) },
       joinedAt: { a: ts(at('2026-09-01T00:00:00Z')), b: ts(at('2026-09-01T00:00:00Z')), c: ts(changed + 60_000) },
@@ -360,8 +403,8 @@ describe('reminders job, batch 2', () => {
       await profile(db, uid, name)
     }
     const push = fakePush()
-    await runReminders({ db, send: push.send, nowMs: at('2026-10-14T10:17:00Z'), log: quiet })
-    await runReminders({ db, send: push.send, nowMs: at('2026-10-14T11:17:00Z'), log: quiet })
+    await runReminders({ db, send: push.send, nowMs: at('2026-10-13T10:17:00Z'), log: quiet })
+    await runReminders({ db, send: push.send, nowMs: at('2026-10-13T11:17:00Z'), log: quiet })
     expect(push.lines()).toEqual([
       'b | New house stakes in s1 | Anna changed them: “Dinner on me” if you hit 90%, “Coffee for a week” if you miss. They count now, where friends haven’t agreed on their own.',
     ])

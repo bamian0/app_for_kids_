@@ -36,11 +36,13 @@ describe('help content', () => {
     expect(section('scores')).toContain('Settled')
     expect(section('money')).toContain('Only you see this part')
     expect(section('reminders')).toContain('installed app')
-    expect(section('reminders')).toContain('Wednesday evening they nudge you if nothing is ticked yet')
-    expect(section('reminders')).toContain('Thursday evening if tasks are still open')
+    expect(section('reminders')).toContain('On Wednesday they nudge you if nothing is ticked yet')
+    expect(section('reminders')).toContain('on Thursday if tasks are still open')
     // The profile footer gives the same conditions: Wednesday's nudge only when nothing is ticked.
-    expect(REMINDER_TIMES).toContain('Wednesday evening if nothing is ticked yet')
-    expect(REMINDER_TIMES).toContain('Thursday evening if tasks are still open')
+    expect(REMINDER_TIMES).toContain('Wednesday if nothing is ticked yet')
+    expect(REMINDER_TIMES).toContain('Thursday if tasks are still open')
+    // They may come from the morning on (SPEC §9.11), so neither promises an evening.
+    expect(section('reminders') + REMINDER_TIMES).not.toMatch(/evening/i)
   })
 
   it('takes its numbers from the rules it is given', () => {
@@ -76,7 +78,7 @@ describe('help content', () => {
     expect(section('scores')).toContain('marks each one Settled')
     expect(section('reminders')).toContain('Spaces with their own times follow them;')
     expect(REMINDER_TIMES).toBe(
-      'Monday evening if your list is empty, Wednesday evening if nothing is ticked yet, Thursday evening if tasks are still open, Friday to review, and when results are in. A space with its own times follows them, and you hear when a friend adds a task for you or needs your OK, and when a deal ends. Shared goals remind you to check in as each week ends.',
+      'Monday if your list is empty, Wednesday if nothing is ticked yet, Thursday if tasks are still open, Friday to review, and when results are in. A space with its own times follows them, and you hear when a friend adds a task for you or needs your OK, and when a deal ends. Shared goals remind you to check in as each week ends.',
     )
   })
 
@@ -137,8 +139,8 @@ describe('help content', () => {
 
   it('reads in about three minutes', () => {
     const words = helpText.split(/\s+/).filter(Boolean).length
-    // SPEC §14.6: 695 words with friends' tasks; the cap is 700.
-    expect(words).toBe(695)
+    // SPEC §9.11: 694 words since the reminders name days, not evenings; the cap is 700.
+    expect(words).toBe(694)
     expect(words).toBeLessThanOrEqual(700)
     for (const s of sections) for (const p of s.paragraphs) expect(p.length, p).toBeLessThanOrEqual(190)
   })
@@ -262,8 +264,8 @@ describe('help for a space’s own times', () => {
 
   it('stays within the limits', () => {
     const text = custom.flatMap((s) => [s.title, ...s.paragraphs]).join('\n')
-    // SPEC §14.6: 698 words on these times.
-    expect(text.split(/\s+/).filter(Boolean).length).toBe(698)
+    // SPEC §9.11: 697 words on these times.
+    expect(text.split(/\s+/).filter(Boolean).length).toBe(697)
     expect(text).not.toMatch(/['"]/)
     for (const s of custom) for (const p of s.paragraphs) expect(p.length, p).toBeLessThanOrEqual(190)
   })

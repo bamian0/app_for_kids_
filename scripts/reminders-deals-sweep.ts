@@ -2,7 +2,9 @@
 // over a few test files so they run in parallel): on spaces without deals, every hour of October 2026, with verdicts of
 // months up to October and house and stakes notes from before the cutover, the planner decides exactly what the frozen
 // pre-deals planner (scripts/reminders-predeals-oracle.ts) decides, with `dealsFrom` absent and '2026-11'; with deals
-// loaded beside the same inputs it only adds `deal` / `deal-end` entries. Nothing in the app or the job imports this.
+// loaded beside the same inputs it only adds `deal` / `deal-end` entries. One thing changed since: the evening nudges
+// open at 09:00 on their day (December 27, 2026, SPEC §9.11), so in the hours before the oracle opens them they are left
+// out, and must be the only difference. Nothing in the app or the job imports this.
 // The sweep's speed-ups (memoized pure time functions) are in scripts/reminders-deals-sweep-memo.ts.
 import { DateTime } from 'luxon'
 import { DEALS_FROM_MONTH } from '../src/domain/deals.ts'
@@ -14,7 +16,7 @@ import {
   planWindows as oraclePlanWindows,
   type SpaceInput as OracleSpaceInput,
 } from './reminders-predeals-oracle.ts'
-import { dueWindows, planSpace, planWindows, type PlanResult, type SpaceInput } from './reminders-plan.ts'
+import { dueWindows, planSpace, planWindows, type DueWindow, type PlanResult, type SpaceInput } from './reminders-plan.ts'
 
 const HOUR = 3_600_000
 const PROFILES = { a: { name: 'Lena' }, b: { name: 'Sam' }, c: { name: 'Kim' }, d: { name: 'Ana' } }
@@ -120,6 +122,48 @@ const withoutDeals = (r: PlanResult): PlanResult => ({
   skipped: r.skipped.filter((k) => !/_(deal|deal-end)_[^_]+$/.test(k)),
 })
 
+const EVENING_NUDGES = new Set<string>(['plan', 'no-progress', 'open-tasks'])
+type OldWindow = { kind: string; period: string | null; opensAt: number; closesAt: number }
+const idOf = (w: { kind: string; period: string | null }) => `${w.kind}|${w.period}`
+
+/**
+ * The evening nudges the two planners can't agree on, now that ours open at 09:00 on their day: those the oracle hasn't
+ * opened yet, and a plan push it opened by the space's new times where the week was stored on others (ours goes by the
+ * stored lock from the start). One that only the oracle has isn't among them, and so shows as a mismatch.
+ */
+function notYetOld(ours: DueWindow[], old: OldWindow[], input: SpaceInput): Set<string> {
+  const early = new Set<string>()
+  for (const w of ours) {
+    if (!EVENING_NUDGES.has(w.kind)) continue
+    const was = old.find((o) => idOf(o) === idOf(w))
+    const stored = w.period === null ? undefined : input.weeks[w.period]?.week
+    if (!was || (w.kind === 'plan' && was.closesAt !== w.closesAt && w.closesAt === stored?.lockAt)) early.add(idOf(w))
+  }
+  return early
+}
+
+/** Decisions without those nudges (keys are `${spaceId}_${period}_${kind}_${uid}`). */
+function withoutEarly(r: PlanResult, early: ReadonlySet<string>): PlanResult {
+  const kept = (key: string) => {
+    const [, period, kind] = key.split('_')
+    return !early.has(`${kind}|${period}`)
+  }
+  return { send: r.send.filter((s) => kept(s.key)), skipped: r.skipped.filter(kept) }
+}
+
+/** Our windows without those nudges, the others with the oracle's opening when ours is what it should be: 09:00 on that
+ *  day, or the same moment when the oracle's is earlier. Any other opening stays, and so shows as a mismatch. */
+function asBefore(windows: DueWindow[], old: OldWindow[], early: ReadonlySet<string>, zone: string): DueWindow[] {
+  return windows
+    .filter((w) => !early.has(idOf(w)))
+    .map((w) => {
+      const was = EVENING_NUDGES.has(w.kind) ? old.find((o) => idOf(o) === idOf(w)) : undefined
+      if (!was) return w
+      const morning = DateTime.fromMillis(was.opensAt, { zone }).set({ hour: 9, minute: 0 }).toMillis()
+      return w.opensAt === Math.min(was.opensAt, morning) ? { ...w, opensAt: was.opensAt } : w
+    })
+}
+
 export interface SweepResult {
   mismatches: string[]
   checks: number
@@ -127,6 +171,8 @@ export interface SweepResult {
   decided: number
   /** `deal` / `deal-end` entries the deals input added. */
   dealEntries: number
+  /** Decisions about the evening nudges in the hours before the oracle opens them. */
+  early: number
 }
 
 /**
@@ -135,7 +181,7 @@ export interface SweepResult {
  * oracle's planSpace; planWindows and dueWindows against the oracle's every 4 hours.
  */
 export function sweepOctober(zones: string[]): SweepResult {
-  const out: SweepResult = { mismatches: [], checks: 0, decided: 0, dealEntries: 0 }
+  const out: SweepResult = { mismatches: [], checks: 0, decided: 0, dealEntries: 0, early: 0 }
   for (const [z, zone] of zones.entries()) {
     const variant = (SWEEP_ZONES.indexOf(zone) + z) % 3
     const input = octoberInput(zone, variant)
@@ -144,26 +190,33 @@ export function sweepOctober(zones: string[]): SweepResult {
     const first = Date.parse('2026-10-01T00:17:00Z')
     for (let t = first; t <= Date.parse('2026-10-31T23:17:00Z'); t += HOUR) {
       const at = `${zone} v${variant} ${new Date(t).toISOString()}`
-      const want = JSON.stringify(oraclePlanSpace(oracleInput, PROFILES, new Set(), t))
+      const oldWindows = oraclePlanWindows(oracleInput, t)
+      const windows = planWindows(input, t)
+      const early = notYetOld(windows, oldWindows, input)
+      const want = JSON.stringify(withoutEarly(oraclePlanSpace(oracleInput, PROFILES, new Set(), t) as PlanResult, early))
       const parsed = JSON.parse(want) as PlanResult
       out.decided += parsed.send.length + parsed.skipped.length
       const withDealsResult = planSpace(dealsInput, PROFILES, new Set(), t)
       out.dealEntries += withDealsResult.send.length + withDealsResult.skipped.length - withoutDeals(withDealsResult).send.length - withoutDeals(withDealsResult).skipped.length
+      const absent = planSpace(input, PROFILES, new Set(), t)
       const got: [string, PlanResult][] = [
-        ['absent', planSpace(input, PROFILES, new Set(), t)],
-        ['2026-11', planSpace({ ...input, dealsFrom: DEALS_FROM_MONTH }, PROFILES, new Set(), t)],
-        ['deals', withoutDeals(withDealsResult)],
+        ['absent', withoutEarly(absent, early)],
+        ['2026-11', withoutEarly(planSpace({ ...input, dealsFrom: DEALS_FROM_MONTH }, PROFILES, new Set(), t), early)],
+        ['deals', withoutEarly(withoutDeals(withDealsResult), early)],
       ]
+      out.early += absent.send.length + absent.skipped.length - got[0][1].send.length - got[0][1].skipped.length
       for (const [name, result] of got) {
         out.checks += 1
         if (JSON.stringify(result) !== want) out.mismatches.push(`${at} planSpace ${name}`)
       }
       if ((t - first) % (4 * HOUR) !== 0) continue
-      const windows = JSON.stringify(oraclePlanWindows(oracleInput, t))
+      const wantWindows = JSON.stringify(oldWindows.filter((w) => !early.has(idOf(w))))
       out.checks += 3
-      if (JSON.stringify(planWindows(input, t)) !== windows) out.mismatches.push(`${at} planWindows`)
-      if (JSON.stringify(planWindows(dealsInput, t).filter((w) => !DEAL_KINDS.has(w.kind))) !== windows) out.mismatches.push(`${at} planWindows with deals`)
-      if (JSON.stringify(dueWindows(input.space, t)) !== JSON.stringify(oracleDueWindows(input.space, t))) out.mismatches.push(`${at} dueWindows`)
+      if (JSON.stringify(asBefore(windows, oldWindows, early, zone)) !== wantWindows) out.mismatches.push(`${at} planWindows`)
+      if (JSON.stringify(asBefore(planWindows(dealsInput, t).filter((w) => !DEAL_KINDS.has(w.kind)), oldWindows, early, zone)) !== wantWindows) out.mismatches.push(`${at} planWindows with deals`)
+      const due = dueWindows(input.space, t)
+      const oldDue = oracleDueWindows(input.space, t)
+      if (JSON.stringify(asBefore(due, oldDue, notYetOld(due, oldDue, input), zone)) !== JSON.stringify(oldDue)) out.mismatches.push(`${at} dueWindows`)
     }
   }
   return out

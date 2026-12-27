@@ -569,12 +569,13 @@ describe('the deal pushes', () => {
     await seedSpace(db, 's1', ['a', 'b', 'c'], { hasDeals: true })
     await people(['a', 'b', 'c'])
     await settledBefore('s1', ['2026-10'])
-    await seedDeal('s1', 'a', 1, ['b', 'c'], running({ count: 4, parties: ['b', 'c'], checkedAt: ts(at('2026-11-03T03:17:00Z')) }))
+    await seedDeal('s1', 'a', 1, ['b', 'c'], running({ count: 4, parties: ['b', 'c'], checkedAt: ts(at('2026-11-02T03:17:00Z')), createdAt: ts(at('2026-10-26T09:00:00Z')) }))
     await playWeek('s1', '2026-11-02', ['a', 'b', 'c'])
     await scoresWritten(db, 's1', ['2026-10-26'])
     const reads: Record<string, number> = {}
-    reads.night = (await runReminders({ db, send: noPush, nowMs: at('2026-11-05T03:17:00Z'), log: quiet })).reads
-    reads.day = (await runReminders({ db, send: noPush, nowMs: at('2026-11-05T13:17:00Z'), log: quiet })).reads
+    // A Tuesday: no weekly push is due, and the deal is over a week old, so its `deal` push isn't either.
+    reads.night = (await runReminders({ db, send: noPush, nowMs: at('2026-11-03T03:17:00Z'), log: quiet })).reads
+    reads.day = (await runReminders({ db, send: noPush, nowMs: at('2026-11-03T13:17:00Z'), log: quiet })).reads
     reads.close = (await runReminders({ db, send: noPush, nowMs: at('2026-11-07T10:17:00Z'), log: quiet })).reads
     reads.after = (await runReminders({ db, send: noPush, nowMs: at('2026-11-07T11:17:00Z'), log: quiet })).reads
     console.log(`deals reads: ${JSON.stringify(reads)}`)
